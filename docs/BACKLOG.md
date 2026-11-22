@@ -1,5 +1,11 @@
 # BACKLOG - Open issues (as of 2026-07-08, from Will's live TESTHUB play session)
 
+## 🎯 WILL LIVE-PLAY QUEUE 2026-11-22 (NOTED ONLY - Will: do NOT start yet)
+
+**BL-W1122-1 DREAM MASTERY: LEVEL-40 TIER BROKEN, INCL A NAMELESS/ICONLESS UNSELECTABLE SKILL NODE. STATUS: NOTED, NOT STARTED (Will's explicit instruction).** Will (2026-11-22, verbatim): *"there are issues with the dream mastery especially the level 40 skills including lucid dream and a circle one to the right of it that is missing a name and picture, it is unselectable."* And: *"note this but do not start working on it."*
+
+> Decoded for the future lane (observation only, no RCA done): in the DREAM skill tree, at the level-40 tier, (a) **Lucid Dream** has unspecified issues, and (b) the **circle-shaped skill node immediately to Lucid Dream's RIGHT** renders with **no name, no picture/icon, and cannot be selected**. Symptom shape suggests the classic trio to check first when a lane picks it up: missing Text name tag, missing/unresolvable skill bitmap, or the tree slot pointing at a record whose chain does not resolve (unselectable). Candidate history to review before touching anything: the b36-era SVAERA Dream grafts (the Summon Copy / Doppelganger set landed in Dream at appended slots), the b38 mastery-UI audit lane, and the b40 mastery-background fix - one of those waves may have left this slot half-wired, or it may be an SV-original defect surfacing at the 40 tier. PLAYER-SURFACE CHECKLIST law applies in full when fixed (name, icon, selectability, tooltip, in-game confirm). **Do not start without Will's go.**
+
 ## 🎯 WILL LIVE-PLAY QUEUE 2026-08-14 (build91-ship deployed to Steam; these are "do next" per Will)
 
 **WIN Will confirmed:** "all the portals from helos are consistenly working now, i think your fix has addressed the major issues." + "now the portals from helos consistently send you to the same location" (deterministic, not random) => R-248 one-shot-arming ADDRESSED the major scramble. He greenlit shipping this approach to Steam (build91 = canonical, 26 rows). The `feat/lookout-uber` lane merged `main` at `27fd8bc` (build99 ship) on 2026-08-15 - three doc conflicts, all keep-both, zero code conflicts.
