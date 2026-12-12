@@ -2044,6 +2044,14 @@ def fix_mastery_panel_buttons(db: ArzDatabase):
     and xpack3 DLC paths with the full button list. Button references use full
     PascalCase paths to the original skill slot records. BasePane is set to the
     xpack3 base pane used by AE.
+
+    Covers masteries 1-8 ONLY (`range(1, 9)`). Dream (mastery 9) lives in the
+    xpack folder, not ingameui, and its LIVE AE pane is replaced by
+    fix_dream_panel_buttons (R-262 / BL-W1122-1); before R-262 nothing replaced it,
+    so the BASE game's Ragnarok-era Dream pane was the one the game drew. Like this
+    function does for 1-8, the replacement drops the base pane's two Ragnarok
+    buttons (skill+1 Psionic Beam, skill+2 Dream Image), whose skills are in
+    vanilla's DreamSkillTree and not in this mod's tree.
     """
     print("\n=== Patch 10: Register SV-added skill buttons in panel controllers ===")
     total_added = 0
@@ -2109,6 +2117,159 @@ def fix_mastery_panel_buttons(db: ArzDatabase):
 
     print("  Total skill buttons registered: %d" % total_added)
     return total_added
+
+
+# ── R-262 / BL-W1122-1: THE DREAM MASTERY'S LIVE PANE ─────────────────────────
+# Will, 2026-11-22: "there are issues with the dream mastery especially the level
+# 40 skills including lucid dream and a circle one to the right of it that is
+# missing a name and picture, it is unselectable."
+#
+# The AE HUD (records\xpack3\ui\hud\hud_x3.dbr::hudSkillsWindow) opens
+# records\xpack4\ui\skills\skillswindow.dbr, whose skillCtrlPane9 is
+# records\xpack3\ui\skills\mastery 9\panectrl.dbr. The mod never wrote that record
+# (SV 0.98i was an IT-era mod with only the xpack pane, and fix_mastery_panel_buttons
+# covers masteries 1-8), so the BASE game's Dream pane was the live one on every AE
+# build: SV's 20 buttons + two Ragnarok buttons whose skills are NOT in this mod's
+# drxdreamskilltree. skill+2 (Dream Image, square) sat on Lucid Dream's own cell
+# (228,31) and drew over it; skill+1 (Psionic Beam, circle, (428,31)) drew as a
+# nameless, iconless, unselectable circle - Will's report, exactly. The same
+# shadowing hid the mod's skill21..25 buttons (Mind Breaker, Inversion, Troubled
+# Dreams, Psionic Artery, the build36 Dream Image graft), which locked Psionic Burn
+# behind the hidden Psionic Artery forever.
+_DREAM_XP_PANE = r'records\xpack\ui\skills\mastery 9\panectrl.dbr'
+_DREAM_X3_PANE = r'records\xpack3\ui\skills\mastery 9\panectrl.dbr'
+_DREAM_X3_FOLDER = 'records\\xpack3\\ui\\skills\\mastery 9\\'
+_DREAM_TREE = r'records\xpack\skills\dream\drxdreamskilltree.dbr'
+
+
+def _dream_lookup(db, base_db):
+    """Case-insensitive record lookup over db then base_db -> (source db, real name)."""
+    ix_db = {_gnorm(n): n for n in db.record_names()}
+    ix_base = {_gnorm(n): n for n in base_db.record_names()} if base_db is not None else {}
+
+    def find(rec):
+        k = _gnorm(rec)
+        if k in ix_db:
+            return db, ix_db[k]
+        if k in ix_base:
+            return base_db, ix_base[k]
+        return None, None
+    return find
+
+
+def _list_field(db, rec, field):
+    for k, tf in (db.get_fields(rec) or {}).items():
+        if k.split('###')[0] == field:
+            return list(tf.values or []), tf.dtype
+    return [], DATA_TYPE_STRING
+
+
+def fix_dream_panel_buttons(db: ArzDatabase, base_db):
+    """R-262: make the LIVE Dream pane (xpack3 mastery 9) draw the mod's Dream tree.
+
+    1. If the mod does not carry records\\xpack3\\ui\\skills\\mastery 9\\panectrl.dbr,
+       import the BASE record verbatim (dtype-preserving; _import_base_game_record):
+       BasePane = the AE xpack3 base pane, the Dream bars/bitmaps (which already
+       point at the mod's own xpack mastery 9 bitmap records), the tier colours and
+       sound - i.e. exactly what the game draws today, minus the button list.
+    2. Set its tabSkillButtons to the mod's xpack Dream list (mastery + skill01..N),
+       so the AE HUD and the IT HUD draw one and the same tree.
+
+    Fail loud when: the xpack pane is missing; base_db is needed and absent or lacks
+    the record; any entry of the new list is a base xpack3 mastery 9 button (no
+    Ragnarok ghost may re-enter); any entry does not resolve in db UNION base.
+    Idempotent (re-running only re-syncs the list). Prints the dropped ghosts by name.
+    """
+    print("\n=== Patch 10b (R-262 / BL-W1122-1): Dream LIVE pane = the mod's Dream tree ===")
+    if not db.has_record(_DREAM_XP_PANE):
+        raise SystemExit(f"R-262: the mod's Dream pane is missing: {_DREAM_XP_PANE}")
+    if not db.has_record(_DREAM_X3_PANE):
+        if base_db is None:
+            raise SystemExit(
+                "R-262: the base-game arz is REQUIRED (5th build arg) to import the live "
+                f"Dream pane {_DREAM_X3_PANE}; without it the game draws the base pane's "
+                "Ragnarok ghosts over Lucid Dream again")
+        if not _import_base_game_record(db, base_db, _DREAM_X3_PANE):
+            raise SystemExit(f"R-262: the base game has no {_DREAM_X3_PANE} to import - the "
+                             f"live-pane chain changed; re-derive before shipping")
+        print(f"  imported the base live Dream pane verbatim: {_DREAM_X3_PANE}")
+    find = _dream_lookup(db, base_db)
+    old, _old_dt = _list_field(db, _DREAM_X3_PANE, 'tabSkillButtons')
+    new, new_dt = _list_field(db, _DREAM_XP_PANE, 'tabSkillButtons')
+    if not new:
+        raise SystemExit(f"R-262: {_DREAM_XP_PANE} has an empty tabSkillButtons")
+    for b in new:
+        if _gnorm(b).startswith(_DREAM_X3_FOLDER):
+            raise SystemExit(f"R-262: a base xpack3 Dream button would re-enter the live "
+                             f"pane: {b}")
+        if find(b)[0] is None:
+            raise SystemExit(f"R-262: Dream button {b} resolves in neither the mod nor the "
+                             f"base game")
+    newk = {_gnorm(b) for b in new}
+    for b in old:
+        if _gnorm(b) in newk:
+            continue
+        src, real = find(b)
+        sk = ''
+        if src is not None:
+            v = src.get_field_value(real, 'skillName')
+            sk = (v[0] if isinstance(v, list) and v else v) or ''
+        print(f"  dropped base button {b} -> {sk or '?'} (not in drxdreamskilltree; "
+              f"drew as an empty frame)")
+    db.set_field(_DREAM_X3_PANE, 'tabSkillButtons', list(new), new_dt)
+    print(f"  live Dream pane tabSkillButtons: {len(old)} -> {len(new)} "
+          f"(= the mod's xpack Dream list)")
+    return len(new)
+
+
+def _verify_dream_live_pane(db: ArzDatabase, base_db=None):
+    """R-262 fail-loud in-memory twin of tools/gate_mastery_live_panes.py for Dream:
+    the live xpack3 pane exists in the mod, equals the xpack list, every tree skill
+    (slot 2..N) has EXACTLY one live button, no two live buttons share a cell, and no
+    live button draws a skill outside the tree. The artifact gate re-checks all of
+    this (plus names, icons and every other mastery) on the written .arz."""
+    probs = []
+    if not db.has_record(_DREAM_X3_PANE):
+        raise SystemExit(f"R-262 verify: {_DREAM_X3_PANE} is not in the mod arz")
+    x3, _ = _list_field(db, _DREAM_X3_PANE, 'tabSkillButtons')
+    xp, _ = _list_field(db, _DREAM_XP_PANE, 'tabSkillButtons')
+    if [_gnorm(b) for b in x3] != [_gnorm(b) for b in xp]:
+        probs.append('the live xpack3 list differs from the xpack list')
+    find = _dream_lookup(db, base_db)
+    tree = {}
+    for k, tf in (db.get_fields(_DREAM_TREE) or {}).items():
+        fn = k.split('###')[0]
+        if fn.startswith('skillName') and fn[9:].isdigit() and tf.values and str(tf.values[0]).strip():
+            tree[_gnorm(tf.values[0])] = int(fn[9:])
+    if not tree:
+        raise SystemExit(f"R-262 verify: {_DREAM_TREE} has no skills")
+    drawn, cells = {}, {}
+    for b in x3[1:]:                      # [0] is the mastery button
+        src, real = find(b)
+        if src is None:
+            probs.append(f'{b} does not resolve')
+            continue
+        g = lambda f: (lambda v: v[0] if isinstance(v, list) and v else v)(src.get_field_value(real, f))
+        sk, cell = _gnorm(g('skillName') or ''), (g('bitmapPositionX'), g('bitmapPositionY'))
+        if sk not in tree:
+            probs.append(f'{b} draws {sk}, which is NOT in {_DREAM_TREE}')
+        drawn.setdefault(sk, []).append(b)
+        if cell in cells:
+            probs.append(f'{b} and {cells[cell]} share cell {cell}')
+        cells[cell] = b
+    for sk, slot in sorted(tree.items(), key=lambda kv: kv[1]):
+        if slot == 1:
+            continue
+        n = len(drawn.get(sk, []))
+        if n != 1:
+            probs.append(f'tree skillName{slot} {sk} has {n} live buttons (want exactly 1)')
+    if probs:
+        for p in probs:
+            print(f"  R-262 verify FAIL: {p}")
+        raise SystemExit(f"R-262: the live Dream pane is wrong ({len(probs)} problem(s)); "
+                         f"this build does not ship")
+    print(f"  R-262 verify: live Dream pane OK - {len(x3) - 1} skill buttons, every one of the "
+          f"{len(tree) - 1} tree skills drawn exactly once, {len(cells)} distinct cells")
 
 
 def apply_mastery_wave1_broken_fixes(db: ArzDatabase, base_db=None):
@@ -3781,7 +3942,10 @@ _GRAFT_KNOWN_DANGLING = (
 # skillName + a free grid cell in the column with the most room). UI folders are
 # NON-STANDARD in this mod (verified via malepc01 skillTreeN + folder slot idents):
 #   Warfare->ingameui M1, Defense->M2, Earth->M3, Storm->M4, Nature->M8,
-#   Spirit->M7, Dream->xpack M9.
+#   Spirit->M7, Dream->xpack M9. The button RECORDS live in those folders; the pane
+#   the AE HUD DRAWS is records\xpack3\ui\skills\mastery N\panectrl.dbr for every N
+#   (written by fix_mastery_panel_buttons for 1-8 and fix_dream_panel_buttons for
+#   Dream, R-262). A button only in a non-live pane is never drawn.
 _UI_ING = r'records\ingameui\player skills\mastery %d'
 _UI_XP9 = r'records\xpack\ui\skills\mastery 9'
 _TREE_WAR = r'records\skills\warfare\drxwarfareskilltree.dbr'
@@ -3917,7 +4081,9 @@ def _graft_import_closure(db, svaera_db, base_names, roots):
 def _graft_create_ui_slot(db, folder_base, slot_num, skill_ref, x, y, circ, desc):
     """Create a mastery-panel skill button by cloning slot01 of folder_base and
     overriding position/skill/border. Works for BOTH the ingameui and the xpack
-    Dream folders (border textures are shared base-game assets). Fail loud if the
+    Dream folders (border textures are shared base-game assets). Creating the
+    record does NOT make it drawn: it must also be listed in the LIVE xpack3 pane
+    (fix_mastery_panel_buttons / fix_dream_panel_buttons, R-262). Fail loud if the
     template slot or the destination is unexpected (never overwrite an existing
     slot - that would be removal-adjacent)."""
     nm = {_gnorm(n): n for n in db.record_names()}
@@ -3946,10 +4112,14 @@ def _graft_create_ui_slot(db, folder_base, slot_num, skill_ref, x, y, circ, desc
 
 
 def _graft_register_dream_button(db, ui_slot_num):
-    """Register the new Dream (xpack mastery 9) skill button into its panectrl's
-    tabSkillButtons. fix_mastery_panel_buttons only covers ingameui masteries 1-8;
-    the Dream mastery uses the xpack folder + has no xpack3 override, so its single
-    panectrl must be appended to directly. Idempotent + fail-loud if absent."""
+    """Register the new Dream (xpack mastery 9) skill button into the mod's xpack
+    Dream panectrl's tabSkillButtons. fix_mastery_panel_buttons only covers ingameui
+    masteries 1-8. The base game ships the LIVE AE Dream pane (records\\xpack3\\ui\\
+    skills\\mastery 9\\panectrl.dbr); it is replaced by fix_dream_panel_buttons
+    (R-262), which the caller runs right after this to mirror the new button there.
+    (The build36 docstring said Dream "has no xpack3 override"; that premise came from
+    a probe that searched only the MOD arz and was false - docs/MISTAKES.md
+    2026-12-11.) Idempotent + fail-loud if absent."""
     pane = r'records\xpack\ui\skills\mastery 9\panectrl.dbr'
     if not db.has_record(pane):
         raise SystemExit(f"build36 graft: Dream panectrl missing: {pane}")
@@ -4031,10 +4201,14 @@ def graft_svaera_mastery_skills(db: ArzDatabase, base_db, svaera_db):
     print(f"  re-registering ingameui panels for masteries {sorted(touched_ing_masteries)}")
     fix_mastery_panel_buttons(db)
 
-    # 5) Register the Dream button (xpack folder - not covered by the above).
+    # 5) Register the Dream button (xpack folder - not covered by the above), then
+    #    re-sync the LIVE AE Dream pane (xpack3 mastery 9) from it (R-262). Before
+    #    R-262 this step appended to the xpack pane only, which the AE HUD never
+    #    draws, so Dream Image was invisible on every build from build36 to build103.
     if dream_ui_slot is not None:
         added = _graft_register_dream_button(db, dream_ui_slot)
         print(f"  Dream panectrl: +{added} button (xpack mastery 9 skill{dream_ui_slot:02d})")
+        fix_dream_panel_buttons(db, base_db)
 
     print(f"  GRAFT COMPLETE: {wired} player-tree skills wired "
           f"({len(imported)} closure records; {len(_GRAFT_TAGS)} SV-authored tags)")
@@ -4205,6 +4379,10 @@ def _run_prefix(sv098_path, sv09_path, sv041_path, base_path):
 
     fix_broken_mastery_skills(db)
     fix_mastery_panel_buttons(db)
+    # R-262 / BL-W1122-1: Dream's LIVE AE pane (xpack3 mastery 9) = the mod's Dream
+    # list. Runs here (base_db alive) so a SVC_GRAFT_SVAERA=0 build still shows the
+    # four SV skills the base pane hid; the graft re-syncs it after adding skill25.
+    fix_dream_panel_buttons(db, base_db)
     add_dlc_mastery_trees(db)
 
     # MASTERY WAVE 1 (build31): the six broken-class fixes B1-B6 + hygiene.
@@ -4259,6 +4437,10 @@ def _run_prefix(sv098_path, sv09_path, sv041_path, base_path):
     else:
         print("\nBuild36 graft OFF (SVC_GRAFT_SVAERA=0): the 18 SVAERA mastery "
               "skills + Runemaster buffs are NOT applied.")
+
+    # R-262: fail loud unless the LIVE Dream pane draws every Dream tree skill exactly
+    # once, on distinct cells, with no foreign (Ragnarok) skill - graft ON or OFF.
+    _verify_dream_live_pane(db, base_db)
 
     # F7a (build36 fix wave): the Storm mastery-4 panel has Skill06 (Static
     # Charge) and Skill25 (Spellbreaker/Spell Shock) both at grid cell (128,217)
@@ -4859,6 +5041,40 @@ def main():
         raise SystemExit(
             "Unlock-alignment gate FAILED on the written .arz; a mastery button's "
             "skillTier no longer matches its drawn row (b77 gate)")
+
+    # ── R-262 MASTERY LIVE-PANE gate (fail-loud, ARTIFACT proof, BL-W1122-1): every node
+    # the AE HUD actually DRAWS (hud_x3 -> xpack4 skillswindow -> xpack3 mastery N
+    # panectrl, over mod UNION base, because the base layer can shadow the mod) is a real
+    # tree skill with a resolving name tag, description, up/down icon, a cell of its own,
+    # and no tree skill or in-tree prerequisite is left without a live button. Every
+    # mastery gate before it read the mod's own panes, which is how the base Ragnarok
+    # Dream pane shipped a dead circle and a ghost frame over Lucid Dream from the first
+    # AE build to build103. Text = the sources build_text_arc assembles Text.arc from
+    # (Text.arc is built after this arz) UNION the base Text_EN; icons need the mod
+    # Resources beside the output (else that half is reported unavailable, never PASS).
+    from gate_mastery_live_panes import (validate as _validate_live_panes,
+                                         tags_for_build as _live_pane_tags)
+    if not (_game_dir and _game_dir.is_dir() and base_path):
+        _gate_unavailable(
+            'R-262 mastery live-pane',
+            f'needs the base-game database.arz (argv[5]) and its game dir (game={_game_dir})',
+            'pass the base-game database.arz as argv[5]')
+    else:
+        _sv_text = check_build_inputs.resolve('sv098i_text_arc', None)
+        _lp_tags = _live_pane_tags(_sv_text, tags_path, _game_dir)
+        _lp_res = _mod_resources if _mod_resources.is_dir() else None
+        if _validate_live_panes(str(output_path), str(_game_dir), _lp_tags, _lp_res,
+                                base_arz=str(base_path)) != 0:
+            raise SystemExit(
+                "R-262 mastery live-pane gate FAILED on the written .arz; a drawn mastery "
+                "node is nameless / iconless / unselectable, stacked, or a tree skill has no "
+                "live button (see tools/gate_mastery_live_panes.py)")
+        if _lp_res is None:
+            _gate_unavailable(
+                'R-262 mastery live-pane (L5 icon half)',
+                f'needs the mod Resources dir beside the output ({_mod_resources})',
+                'build into the work/ layout (work/<mod>/Database/<mod>.arz with '
+                'work/<mod>/Resources beside it)')
 
     # ── PORTAL-PAGE / ACT-SELECTION DLC-CAP gate (fail-loud): the shipped .arz must
     # override records\ingameui\teleportmap\teleportmap.dbr and
