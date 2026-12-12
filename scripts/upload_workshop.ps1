@@ -82,7 +82,11 @@ if ($rootChildren.Count -ne 1 -or $rootChildren[0].Name -ne 'SoulvizierClassic' 
 #   (2) F7 contract suite against the DIST payload itself (per-artifact
 #       overrides), not the work/ copy. run_contracts exits 0 = clean;
 #       1 = non-whitelisted P0/P1 or module crash; 2 = setup/artifact error.
-Write-Host '=== Push-gate 1/2: dist == work artifact coupling (F9) ===' -ForegroundColor Cyan
+#   (3) R-263 Rune Golem render chain against the DIST pair (dist arz + dist
+#       resources + the game dir): the golem's node picture and its pet mesh /
+#       skins / spawn anim must resolve from the arcs we actually upload
+#       (_DRX_Meshes.arc + _DRX_Textures.arc), never from SVAERA's.
+Write-Host '=== Push-gate 1/3: dist == work artifact coupling (F9) ===' -ForegroundColor Cyan
 $workMod = Join-Path $RepoRoot 'work\SoulvizierClassic'
 $coupled = @(
     @{ Name = 'SoulvizierClassic.arz'; Work = (Join-Path $workMod 'Database\SoulvizierClassic.arz'); Dist = (Join-Path $wrapperDir 'database\SoulvizierClassic.arz') },
@@ -114,7 +118,7 @@ if ($mismatch) {
     exit 1
 }
 
-Write-Host '=== Push-gate 2/2: contract suite against the DIST payload (F7) ===' -ForegroundColor Cyan
+Write-Host '=== Push-gate 2/3: contract suite against the DIST payload (F7) ===' -ForegroundColor Cyan
 $pyExe = Join-Path $env:LOCALAPPDATA 'Programs\Python\Python312\python.exe'
 if (-not (Test-Path $pyExe)) { $pyExe = 'py' }
 $env:PYTHONIOENCODING = 'utf-8'
@@ -129,7 +133,19 @@ if ($LASTEXITCODE -ne 0) {
     Write-Host 'Fix the payload (or add a JUSTIFIED whitelist entry) and re-run. NEVER bypass this gate.' -ForegroundColor Yellow
     exit 1
 }
-Write-Host 'Push-gates PASS (dist == work, contracts clean on dist) - proceeding to upload.' -ForegroundColor Green
+
+Write-Host '=== Push-gate 3/3: Rune Golem render chain against the DIST pair (R-263) ===' -ForegroundColor Cyan
+$gameRoot = Require-Config 'TQAE_ROOT'
+& $pyExe (Join-Path $RepoRoot 'tools\validate_render_chain_golem.py') `
+    (Join-Path $wrapperDir 'database\SoulvizierClassic.arz') `
+    (Join-Path $wrapperDir 'resources') `
+    $gameRoot
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "ERROR: Rune Golem render chain FAILED against dist (exit $LASTEXITCODE) - upload ABORTED." -ForegroundColor Red
+    Write-Host 'The dist payload is missing golem art (_DRX_Meshes.arc / _DRX_Textures.arc). Re-run package_workshop.ps1.' -ForegroundColor Yellow
+    exit 1
+}
+Write-Host 'Push-gates PASS (dist == work, contracts clean on dist, golem renders from dist) - proceeding to upload.' -ForegroundColor Green
 
 Write-Host '=== Upload to Steam Workshop ===' -ForegroundColor Cyan
 

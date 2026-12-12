@@ -699,10 +699,28 @@ A mastery screen is FOUR record families, and only one chain of them is live on 
 
 - **the tree** (what a character can invest in): PC `records\xpack\creatures\pc\malepc01.dbr`
   + `femalepc01.dbr` `skillTree1..12` -> e.g. `records\xpack\skills\dream\drxdreamskilltree.dbr`
-  `skillName1..N` (slot 1 = the mastery skill). Whether saves bind points to tree SLOTS is UNPROVEN (R-262; no
-  repo evidence either way): treat renumbering as unsafe and append instead.
+  `skillName1..N` (slot 1 = the mastery skill). **Save model (R-263, decoded 2026-12-12):** a
+  `Player.chr` skill entry is `skillName` (the skill RECORD PATH string) + `skillLevel` +
+  `skillEnabled` / `skillSubLevel` / `skillActive` / `skillTransition`, with NO slot index
+  (Will's `_big balls` save holds `records\skills\stealth\drxdarklings.dbr` at `skillLevel 1`,
+  and Darklings is `skillName26` of this mod's Occult tree, a slot above the base 25). So
+  APPENDING a slot is save-safe and engine-proven (slots above 25 are read: vanilla AE's
+  Neidan tree uses 29, and `skilltree.tpl` declares 1..33). Renumbering still changes which slot a MODIFIER binds to (below), so it
+  stays a Will call. To add a skill to a BASE-only tree (Runemaster, Neidan), import the base
+  tree record verbatim into the mod first (`import_runemaster_tree`, R-263) and append; never
+  swap the PC pointer.
 - **the buttons** (one `SkillButton.tpl` record per drawn node: `skillName`, `bitmapPositionX/Y`,
   `isCircular`). A button whose skill is NOT in the tree draws as an empty, unselectable frame.
+  **A drawn button needs BOTH a tree slot AND tier == row (R-263):** rows y 403/341/279/217/155/
+  93/31 = rows 1..7, lit at mastery 1/4/10/16/24/32/40; the skill accepts a point at its own
+  `skillTier`. A button on a lower row than its tier is a lit, pictured node that refuses
+  points until the higher level (the build36 Rune Golem: row 4, tier 5). The live-pane gate's
+  L9 `TIER_ROW` checks every pane (a pet modifier / toggled aura is checked through its
+  pet / buff skill); `gate_unlock_alignment` reads panes 1-9 only.
+- **the connector bars** (`skillConnectionOn/Off` on the PARENT skill, one piece per row from
+  the parent's own row down the column: index 0 = the parent's row): `Bottom` at the parent,
+  `Connect` at a row where a dependent sits, `Middle` where the bar only passes, `Top` at the
+  last dependent. A dependent drawn on a plain `Middle` piece reads as a line behind it (R-22).
 - **the pane** (`SkillPaneCtrl.tpl` panectrl, `tabSkillButtons` = the button list, first entry =
   the mastery button). A button not listed in the LIVE pane is never drawn, so its tree skill can
   never get a point.
@@ -724,8 +742,9 @@ dead Psionic Beam circle at (428,31), a dead Dream Image frame on Lucid Dream's 
 - Judge a mastery change on the UNION of mod + base following the HUD chain, never by reading
   the mod arz's own panes: `py tools/gate_mastery_live_panes.py <arz> <Text.arc> <Resources>
   <game dir> --table N` prints pane N as the player sees it (node table) and fails on any
-  nameless / iconless / unselectable / stacked node, hidden tree skill or hidden prerequisite.
-  It runs in the build's post-write battery.
+  nameless / iconless / unselectable / stacked node, hidden tree skill, hidden prerequisite or
+  (L9, R-263) a node drawn on a row its tier does not match. It runs in the build's post-write
+  battery.
 - Pane -> tree is by the mastery button's skill (== tree `skillName1`), never by index
   (vanilla pane 7 is Spirit = `skillTree8`).
 - A skill MODIFIER binds to the nearest lower-indexed non-modifier TREE slot (b70), so a new
