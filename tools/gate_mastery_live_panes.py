@@ -64,6 +64,14 @@ THE INVARIANTS (per live button, then per tree)
                       (else the dependent skill is visible but locked forever - Psionic Burn).
                       Dependencies OUTSIDE the tree are info only (vanilla points some at
                       weapon-pool skills).
+  L9 TIER_ROW         (R-263) the row a button is drawn on (y 403..31 = rows 1..7, lit at
+                      mastery 1/4/10/16/24/32/40) equals the skill's own non-zero skillTier
+                      (the level at which it accepts a point); a button off the row lattice
+                      with a tier is a finding too. When the skill has NO skillTier of its own
+                      (a pet modifier / toggled aura), the tier is read through petSkillName /
+                      buffSkillName (the ALT arm). The Rune Golem was drawn on row 4 with
+                      skillTier 5 (lit at 16, refusing points until 24); gate_unlock_alignment
+                      reads panes 1-9 only, so nothing saw it. Vanilla AE: 0 findings.
   Structural: PANE_MISSING / NO_TREE (a live pane or its tree does not resolve) always fail.
 
 EXCEPTIONS: a named, pinned list (`EXCEPTIONS`), one BL debt id per (pane, kind, subject),
@@ -75,7 +83,9 @@ USAGE
   py tools/gate_mastery_live_panes.py <mod.arz> <mod Text.arc> <mod Resources dir> <game dir>
       [--table N]           also print pane N's node table (e.g. --table 9 for Dream)
   py tools/gate_mastery_live_panes.py --control <pre-fix.arz> <Text.arc> <Resources> <game>
-      exit 0 iff the gate is RED with EXACTLY the pinned build103 Dream signature
+      [--sig build103|build104]
+      exit 0 iff the gate is RED with EXACTLY the pinned signature (default build103 =
+      the Dream findings + the Rune Golem pair; build104 = the Rune Golem pair alone)
   py tools/gate_mastery_live_panes.py --base-control <game dir>
       the vanilla TQAE database.arz alone (no mod, no exceptions) must be GREEN
   py tools/gate_mastery_live_panes.py --negtest <fixed.arz> <Text.arc> <Resources> <game>
@@ -105,19 +115,27 @@ INFO_KINDS = {'info_DEP_OUTSIDE_TREE'}
 # Subject: the skill record for skill kinds; '<skill>:<field>' for ICON; the button record
 # for BUTTON_RECORD / SKILL_EMPTY; 'x,y' for DUPCELL.
 EXCEPTIONS = {
-    (r'records\xpack3\ui\skills\mastery 10\panectrl.dbr', 'NOT_IN_TREE',
-     r'records\xpack2\skills\runemaster\_drx_runegolem.dbr'):
-        ('BL-R262-DEBT-2', "Runemaster Rune Golem (build36 lane A aadbcc5): its button is "
-         "registered but _create_rune_golem never appended it to the base RuneMaster_SkillTree, "
-         "so it draws blank + unselectable. FIX-2 (+1 record) is the follow-up lane; Will has "
-         "not reported it yet."),
     (r'records\xpack3\ui\skills\mastery 6\panectrl.dbr', 'ICON',
      r'records\skills\hunting\drxtempest_expose.dbr:skilldownbitmapname'):
         ('BL-R262-DEBT-3', "Hunting Flayer has no skillDownBitmapName (up icon resolves). "
          "GOLDEN-FROZEN (Will's hand-tuning, A7): report only, Will's call."),
+    (r'records\xpack3\ui\skills\mastery 8\panectrl.dbr', 'TIER_ROW',
+     r'records\skills\nature\drx_nymph_petmodifier_rootwave.dbr'):
+        ('BL-R263-DEBT-5', "Nature Sylvan Protection (build36 graft, a pet modifier with no "
+         "skillTier of its own) is drawn on row 5 (328,155) but its pet skill "
+         "drx_nymph_petskill_rootwave carries skillTier 6 (L9 ALT arm). R-263 default 7: a "
+         "named exception, fixed in its own lane (not the Rune Golem lane)."),
 }
 
-# The pinned build103 `eca50cdf` signature (--control): exactly these FAILING findings.
+_GOLEM = r'records\xpack2\skills\runemaster\_drx_runegolem.dbr'
+# The pinned FAILING signatures for --control (--sig picks one).
+#   build103 `eca50cdf`: the R-262 Dream findings + the Rune Golem pair.
+#   build104 `c034c271`: the Rune Golem pair alone (R-263: drawn but in no tree slot, and
+#                        drawn on row 4 while its skillTier is 5).
+_GOLEM_SIG = {
+    ('10', 'NOT_IN_TREE', _GOLEM),
+    ('10', 'TIER_ROW', _GOLEM),
+}
 CONTROL_SIGNATURE = {
     ('9', 'NOT_IN_TREE', r'records\xpack3\skills\allmasteries\dream_psionictouch_staffbeammod.dbr'),
     ('9', 'NOT_IN_TREE', r'records\xpack3\skills\allmasteries\dream_summoncopy.dbr'),
@@ -128,7 +146,8 @@ CONTROL_SIGNATURE = {
     ('9', 'HIDDEN_TREE_SKILL', r'records\xpack\skills\dream\drxsandsofsleep_troubleddreams.dbr'),
     ('9', 'HIDDEN_TREE_SKILL', r'records\xpack\skills\dream\drx_summoncopy.dbr'),
     ('9', 'DEP_HIDDEN', r'records\xpack\skills\dream\drxpsionictouch_psionicburn.dbr'),
-}
+} | _GOLEM_SIG
+CONTROL_SIGNATURES = {'build103': CONTROL_SIGNATURE, 'build104': set(_GOLEM_SIG)}
 
 _ROW_FROM_Y = {403: 1, 341: 2, 279: 3, 217: 4, 155: 5, 93: 6, 31: 7}
 _COL_FROM_X = {128: 1, 228: 2, 328: 3, 428: 4, 528: 5, 628: 6}
@@ -436,6 +455,23 @@ def run(ov, tags, resolver, intended=None):
                         if row[_rk] is None and _a:
                             row[_rk] = _first(_a.get(_fk))
                 row['dep'] = _first(sf.get('skillDependancy')) or ''
+                # L9 TIER_ROW (R-263): drawn row == the tier at which the skill accepts a
+                # point. Own skillTier first (non-zero only); with none of its own, the
+                # buff / pet skill's tier (the ALT arm, row['tier'] above).
+                _own = _first(sf.get('skillTier'))
+                _t9, _via = None, ''
+                if _own is not None:
+                    if int(_own) != 0:
+                        _t9 = int(_own)
+                elif row['tier'] not in (None, 0):
+                    _t9, _via = int(row['tier']), ' (via its buff / pet skill)'
+                if _t9 is not None and _ROW_FROM_Y.get(y) != _t9:
+                    F(pn, pane, 'TIER_ROW', sn, '%s @(%s,%s) -> %s is drawn on row %s (lit at '
+                      'mastery %s) but its skillTier is %d%s (accepts a point at %s)'
+                      % (tail, x, y, sn, _ROW_FROM_Y.get(y, 'OFF-GRID'),
+                         _TIER_THRESHOLD.get(_ROW_FROM_Y.get(y), '?'), _t9, _via,
+                         _TIER_THRESHOLD.get(_t9, '?')), wl)
+                    row['status'].append('TIER_ROW')
                 if norm(sn) not in slots:
                     F(pn, pane, 'NOT_IN_TREE', sn, '%s @(%s,%s) -> %s is not in %s (drawn as a '
                       'blank frame, unselectable)' % (tail, x, y, sn, tree), wl)
@@ -587,21 +623,26 @@ def _sig(findings):
     return {(str(f.pane_no), f.kind, norm(f.subject)) for f in findings}
 
 
-def control(arz_path, text_arc, mod_resources, game_dir):
+def control(arz_path, text_arc, mod_resources, game_dir, sig='build103'):
+    if sig not in CONTROL_SIGNATURES:
+        raise SystemExit('gate_mastery_live_panes: unknown --sig %r (have %s)'
+                         % (sig, sorted(CONTROL_SIGNATURES)))
+    want = CONTROL_SIGNATURES[sig]
     ov = load_context(arz_path, game_dir)
     tags = tags_standalone(text_arc, game_dir)
     findings, rows = run(ov, tags, EngineArcResolver(mod_resources, game_dir))
-    rc, failing = report(findings, EXCEPTIONS, 'CONTROL (pre-fix) ' + str(arz_path))
-    print_table(rows, 9)
+    rc, failing = report(findings, EXCEPTIONS, 'CONTROL (pre-fix, %s) %s' % (sig, arz_path))
+    print_table(rows, 9 if sig == 'build103' else 10)
     got = _sig(failing)
-    print('\nCONTROL: expected signature %d findings, got %d failing' % (len(CONTROL_SIGNATURE), len(got)))
-    for s in sorted(CONTROL_SIGNATURE - got):
+    print('\nCONTROL (%s): expected signature %d findings, got %d failing'
+          % (sig, len(want), len(got)))
+    for s in sorted(want - got):
         print('  MISSING from gate output:', s)
-    for s in sorted(got - CONTROL_SIGNATURE):
+    for s in sorted(got - want):
         print('  UNEXPECTED in gate output:', s)
-    if rc == 1 and got == CONTROL_SIGNATURE:
+    if rc == 1 and got == want:
         print('CONTROL RESULT: PASS - the gate is RED on the pre-fix arz with exactly the '
-              'pinned Dream signature')
+              'pinned %s signature' % sig)
         return 0
     print('CONTROL RESULT: FAIL')
     return 1
@@ -628,6 +669,15 @@ def negtest(arz_path, text_arc, mod_resources, game_dir):
     S08 = r'records\xpack\ui\skills\mastery 9\skill08.dbr'
     LD = r'records\xpack\skills\dream\drxluciddream.dbr'
     TREE = r'records\xpack\skills\dream\drxdreamskilltree.dbr'
+    # R-263 (pane 10, Runemaster): the live tree the golem is appended to + its button
+    RM_TREE = r'records\xpack2\skills\runemaster\runemaster_skilltree.dbr'
+    RG_BTN = r'records\xpack2\ui\skills\mastery 10\skill23.dbr'
+    # the L9 ALT exception (Nature Sylvan Protection): its pet skill's tier
+    ROOTWAVE = r'records\skills\nature\drx_nymph_petmodifier_rootwave.dbr'
+    _rw_pet = ov.f1(ROOTWAVE, 'petSkillName')
+    if not _rw_pet:
+        raise SystemExit('negtest: %s has no petSkillName (the L9 ALT exception moved?)'
+                         % ROOTWAVE)
 
     def pf(rec):
         f = ov.fields(rec)
@@ -662,22 +712,32 @@ def negtest(arz_path, text_arc, mod_resources, game_dir):
             p[norm(rec)] = None
         return m
 
+    # want = {(pane, kind)}: the plant must turn exactly that pane RED with that kind
+    # (pane 0 = the STALE-exception arm). Kinds are read over EVERY pane (R-263 widened
+    # the filter beyond pane 9 for the Runemaster plants).
     plants = [
-        ('re-add the base ghost skill+1 (skill not in tree)', m_ghost, {'NOT_IN_TREE'}, {}),
-        ('stack Temporal Rift onto Lucid Dream cell (228,31)', m_dup, {'DUPCELL'}, {}),
-        ('delist Mind Breaker (skill21) from the live pane', m_drop('\\skill21.dbr'), {'HIDDEN_TREE_SKILL'}, {}),
-        ('delist Psionic Artery (skill24): Psionic Burn locked', m_drop('\\skill24.dbr'), {'HIDDEN_TREE_SKILL', 'DEP_HIDDEN'}, {}),
-        ('unresolved name tag on Lucid Dream', m_field(LD, 'skillDisplayName', 'tagSVCNoSuchTagR262'), {'NAME_UNRESOLVED'}, {}),
-        ('empty name on Lucid Dream', m_field(LD, 'skillDisplayName', ''), {'NAME_EMPTY'}, {}),
-        ('unresolved description tag on Lucid Dream', m_field(LD, 'skillBaseDescription', 'tagSVCNoSuchDescR262'), {'DESC_UNRESOLVED'}, {}),
-        ('unresolved up icon on Lucid Dream', m_field(LD, 'skillUpBitmapName', r'XPack\UI\Icons\Skills\NoSuchIconR262.tex'), {'ICON'}, {}),
-        ('empty down icon on Lucid Dream', m_field(LD, 'skillDownBitmapName', ''), {'ICON'}, {}),
-        ('button points at a missing skill record', m_field(S15, 'skillName', r'records\xpack\skills\dream\drxnosuchskillr262.dbr'), {'SKILL_RECORD'}, {}),
-        ('button record itself deleted', m_delete(S15), {'BUTTON_RECORD'}, {}),
-        ('tree slot 15 emptied (Lucid Dream out of the tree)', m_field(TREE, 'skillName15', ''), {'NOT_IN_TREE'}, {}),
-        ('stale exception (a pinned debt that does not fire)', lambda p: None, {'STALE'},
+        ('re-add the base ghost skill+1 (skill not in tree)', m_ghost, {(9, 'NOT_IN_TREE')}, {}),
+        ('stack Temporal Rift onto Lucid Dream cell (228,31)', m_dup, {(9, 'DUPCELL')}, {}),
+        ('delist Mind Breaker (skill21) from the live pane', m_drop('\\skill21.dbr'), {(9, 'HIDDEN_TREE_SKILL')}, {}),
+        ('delist Psionic Artery (skill24): Psionic Burn locked', m_drop('\\skill24.dbr'), {(9, 'HIDDEN_TREE_SKILL'), (9, 'DEP_HIDDEN')}, {}),
+        ('unresolved name tag on Lucid Dream', m_field(LD, 'skillDisplayName', 'tagSVCNoSuchTagR262'), {(9, 'NAME_UNRESOLVED')}, {}),
+        ('empty name on Lucid Dream', m_field(LD, 'skillDisplayName', ''), {(9, 'NAME_EMPTY')}, {}),
+        ('unresolved description tag on Lucid Dream', m_field(LD, 'skillBaseDescription', 'tagSVCNoSuchDescR262'), {(9, 'DESC_UNRESOLVED')}, {}),
+        ('unresolved up icon on Lucid Dream', m_field(LD, 'skillUpBitmapName', r'XPack\UI\Icons\Skills\NoSuchIconR262.tex'), {(9, 'ICON')}, {}),
+        ('empty down icon on Lucid Dream', m_field(LD, 'skillDownBitmapName', ''), {(9, 'ICON')}, {}),
+        ('button points at a missing skill record', m_field(S15, 'skillName', r'records\xpack\skills\dream\drxnosuchskillr262.dbr'), {(9, 'SKILL_RECORD')}, {}),
+        ('button record itself deleted', m_delete(S15), {(9, 'BUTTON_RECORD')}, {}),
+        ('tree slot 15 emptied (Lucid Dream out of the tree)', m_field(TREE, 'skillName15', ''), {(9, 'NOT_IN_TREE')}, {}),
+        ('stale exception (a pinned debt that does not fire)', lambda p: None, {(0, 'STALE')},
          {(norm(X3), 'NOT_IN_TREE', r'records\xpack\skills\dream\drxluciddream.dbr'):
           ('BL-NEGTEST', 'planted stale exception')}),
+        # R-263 / L9 + the Rune Golem (pane 10)
+        ('L9: Lucid Dream skillTier 7 -> 6 (drawn on row 7)', m_field(LD, 'skillTier', 6), {(9, 'TIER_ROW')}, {}),
+        ('R-263: Runemaster tree skillName26 emptied (golem delisted)', m_field(RM_TREE, 'skillName26', ''), {(10, 'NOT_IN_TREE')}, {}),
+        ('R-263: Rune Golem button back on row 4 (y 217, tier 5)', m_field(RG_BTN, 'bitmapPositionY', 217), {(10, 'TIER_ROW')}, {}),
+        ('R-263: golem name tag unresolved', m_field(_GOLEM, 'skillDisplayName', 'x2tagNoSuchGolemR263'), {(10, 'NAME_UNRESOLVED')}, {}),
+        ('R-263: golem down icon unresolved', m_field(_GOLEM, 'skillDownBitmapName', r'_DRX_Textures\Xpack2\UI\skills\runemaster\nosuch_r263.tex'), {(10, 'ICON')}, {}),
+        ('L9 ALT: Sylvan Protection pet tier aligned -> its exception goes STALE', m_field(_rw_pet, 'skillTier', 5), {(0, 'STALE')}, {}),
     ]
     findings0, _ = run(ov, tags, res, intended)
     rc0, _ = report(findings0, EXCEPTIONS, 'NEGTEST baseline (unplanted) ' + str(arz_path))
@@ -691,7 +751,7 @@ def negtest(arz_path, text_arc, mod_resources, game_dir):
         exc.update(extra_exc)
         fs, _ = run(ovp, tags, res, intended_visible(ovp) if patch else intended)
         failing, _, _, stale = classify(fs, exc)
-        kinds = {f.kind for f in failing if f.pane_no == 9} | ({'STALE'} if stale else set())
+        kinds = {(f.pane_no, f.kind) for f in failing} | ({(0, 'STALE')} if stale else set())
         red = bool(failing or stale)
         hit = want <= kinds
         results.append(red and hit)
@@ -715,11 +775,16 @@ def main(argv):
         i = args.index('--table')
         table = [int(args[i + 1])]
         del args[i:i + 2]
+    sig = 'build103'
+    if '--sig' in args:
+        i = args.index('--sig')
+        sig = args[i + 1]
+        del args[i:i + 2]
     try:
         if args[:1] == ['--base-control'] and len(args) == 2:
             return base_control(args[1])
         if args[:1] == ['--control'] and len(args) == 5:
-            return control(*args[1:])
+            return control(*args[1:], sig=sig)
         if args[:1] == ['--negtest'] and len(args) == 5:
             return negtest(*args[1:])
         if len(args) == 4 and not args[0].startswith('--'):

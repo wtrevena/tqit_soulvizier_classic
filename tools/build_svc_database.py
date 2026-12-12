@@ -3484,6 +3484,49 @@ def add_dlc_mastery_trees(db: ArzDatabase):
     return patched
 
 
+def import_runemaster_tree(db: ArzDatabase, base_db):
+    """R-263 (Will 2026-12-12, "yes fix rune golem"; BL-R262-DEBT-2): import the LIVE
+    Runemaster skill tree (the record the PCs' skillTree11 names, written above by
+    add_dlc_mastery_trees) VERBATIM from the base game, so the Rune Golem can be
+    APPENDED to it as skillName26 by apply_svc_patches._create_rune_golem (which runs
+    after base_db is freed). Until build104 the mod never carried this record, so the
+    drawn golem button pointed at a skill in no tree: a blank, unselectable frame.
+
+    Verbatim = dtype-preserving (_import_base_game_record): templateName SkillTree.tpl,
+    ActorName, Class SkillTree, FileDescription, skillName1..25 (STRING) and
+    skillLevel1..25 (INT 0). Slots 1..25 must equal the pinned base tree
+    (apply_svc_patches._RG_TREE_BASE_PIN, case-insensitive) and there may be no slot
+    above 25: a base drift fails LOUD here instead of moving invested points. The PC
+    pointer is unchanged (engine record lookup is case-insensitive; the same mechanism
+    as every other base-record override, e.g. menhirwall). Idempotent."""
+    from apply_svc_patches import (_RG_TREE, _RG_TREE_BASE_PIN, _rg_tree_slots,
+                                   _rg_tree_base_problems)
+    print("\n=== Patch 9b (R-263 / BL-R262-DEBT-2): import the live Runemaster tree ===")
+    if not db.has_record(_RG_TREE):
+        if base_db is None:
+            raise SystemExit(
+                "R-263: the base-game arz is REQUIRED (5th build arg) to import the live "
+                f"Runemaster tree {_RG_TREE}; without it the Rune Golem is drawn as a blank, "
+                "unselectable frame again")
+        if not _import_base_game_record(db, base_db, _RG_TREE):
+            raise SystemExit(f"R-263: the base game has no {_RG_TREE} to import")
+        print(f"  imported the base Runemaster tree verbatim: {_RG_TREE}")
+    if not db.has_record(_RG_TREE):
+        raise SystemExit(f"R-263: {_RG_TREE} is not in the mod arz after the import")
+    slots = _rg_tree_slots(db)
+    probs = _rg_tree_base_problems(slots)
+    over = sorted(i for i in slots if i > len(_RG_TREE_BASE_PIN))
+    if over:
+        probs.append(f"unexpected slot(s) above {len(_RG_TREE_BASE_PIN)}: {over}")
+    if probs:
+        raise SystemExit("R-263: the base Runemaster tree drifted from the pin (an "
+                         "existing slot would move under invested points): "
+                         + '; '.join(probs))
+    print(f"  Runemaster tree slots 1..{len(_RG_TREE_BASE_PIN)} == the pinned base tree "
+          f"(the golem is appended as slot {len(_RG_TREE_BASE_PIN) + 1} later)")
+    return len(slots)
+
+
 def _import_record_fields(dest_db, dest_path, src_db, src_fields):
     """Replace ALL fields of dest_path in dest_db with src_fields from another db.
 
@@ -4384,6 +4427,10 @@ def _run_prefix(sv098_path, sv09_path, sv041_path, base_path):
     # four SV skills the base pane hid; the graft re-syncs it after adding skill25.
     fix_dream_panel_buttons(db, base_db)
     add_dlc_mastery_trees(db)
+    # R-263 / BL-R262-DEBT-2: the live Runemaster tree (PC skillTree11) becomes a mod
+    # record here, while base_db is alive, so _create_rune_golem can APPEND the golem
+    # as slot 26 later (base_db is freed before the extended patches run).
+    import_runemaster_tree(db, base_db)
 
     # MASTERY WAVE 1 (build31): the six broken-class fixes B1-B6 + hygiene.
     # Needs base_db for the B6 anim-table restoration.
@@ -5004,6 +5051,20 @@ def main():
             raise SystemExit(
                 "Summon-pet render-chain validation FAILED on the written .arz; "
                 "this build does not ship (A9 gate)")
+        # ── A9b RUNE GOLEM render chain (R-263, fail-loud): the golem is a MASTERY
+        # summon, so the soul-scoped A9 above never sees it. Its 20 pet tiers' mesh,
+        # skins, spawn anim, party icons, the mesh's own shader/texture refs and the
+        # skill-bar icons must resolve from OUR shipped arcs (_DRX_Meshes.arc +
+        # _DRX_Textures.arc in the Resources beside the output) + base, never SVAERA's
+        # unshipped arcs - else the node has no picture or the golem is invisible.
+        # Same availability rule as A9 (this branch); also run by the push gate on
+        # the dist pair (scripts/upload_workshop.ps1).
+        from validate_render_chain_golem import validate as _validate_render_golem
+        if _validate_render_golem(str(output_path), str(_mod_resources),
+                                  str(_game_dir)) != 0:
+            raise SystemExit(
+                "Rune Golem render-chain validation FAILED on the written .arz; "
+                "this build does not ship (A9b gate, R-263)")
     else:
         # Without BOTH the game dir and the mod's staged Resources beside the
         # output (the standard work/ layout), mod-side art cannot be resolved

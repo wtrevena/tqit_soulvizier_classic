@@ -1,5 +1,25 @@
 # WILL'S TEST GUIDE - build40-dev bosses + SV areas (Helos traveler hub; deployed to DEV + DEV2 2026-07-14)
 
+> # 🗿 R-263 THE RUNE GOLEM (branch `fix/rune-golem-tree`, 2026-12-12: built and gated, NOT yet vetted, merged or shipped; ships as build105)
+>
+> Your word (2026-12-12): *"yes fix rune golem"*. **Fixed at the root.** The golem's button had been drawn since build36, but the golem was never put into the Runemaster skill TREE, so the game showed a blank frame you could not click (the same fault as the old Dream circle). It was also drawn one row too low for the level it actually unlocks at. Both are fixed, and a gate now fails the build if either comes back.
+>
+> **When it lands (full quit of TQ + a Steam restart first), open the Runemaster skill tree. Where it is:** the **right-hand column, row 5 from the bottom**, two rows above **Menhir Wall** (row 3) and one row below **Guardian Stones** (row 6, the top of that column). The row it used to sit on (row 4) is now empty; Menhir Wall's bar passes through it and has a junction at the golem.
+>
+> **What it needs:** Runemaster mastery level **24** and **1 point in Menhir Wall**.
+>
+> **What you should see:**
+> - A square node named **Runic Golem** with its own picture, lit once you reach Runemaster 24.
+> - Hover: the tooltip "Call for a Runic Golem with a special affinity for energy. Two Golems can be summoned at higher levels." plus the Catalyst line (it raises the Energy of nearby allies).
+> - Click **+**: it takes a point (max 16 from points; up to 20 with +skill gear).
+> - Cast it (the same cast motion as Menhir Wall): a stone golem appears next to you, follows you, and fights. It is a **temporary** summon (SVAERA's design): about **19 seconds** at skill level 1, rising to 25 s at 20, on a 15 s cooldown, so you can briefly have two out by recasting. From skill level 6 each cast calls **two** golems.
+> - When it expires it falls with a stone thud (no special death effect).
+> - **Your Runemaster characters keep every point they have.** Nothing was moved or removed; the golem is added at the end of the tree.
+>
+> **FAIL criterion:** the node is still a blank frame, has no name or picture, will not take a point at 24 after Menhir Wall (or takes one BEFORE Menhir Wall), or the cast does nothing / no golem appears / the golem is invisible / it stands still and never attacks. Say which. If it never appears, the fallback is a different summon type (a permanent pet like Guardian Stones' class), which is its own small lane (`BL-R263-DEBT-1`).
+>
+> **Choices made for you, each reversible on your word:** (1) the golem moved up to row 5 (unlocks at 24, its real level) instead of lowering it to unlock at 16; (2) Menhir Wall's bar gets a junction at the golem; (3) the golem stays temporary (19-25 s), not permanent; (4) its name stays "Runic Golem" (SVAERA's text); (5) two of its attack procs (Cleave, Exploding Strikes) may never fire because the golem has no animation for them: noted, not changed (`BL-R263-DEBT-2`); (6) its retaliation passive is probably inert (no level set): noted (`BL-R263-DEBT-3`); (7) Nature's Sylvan Protection is drawn one row below the level its pet skill unlocks at: a named gate exception, its own later fix (`BL-R263-DEBT-5`).
+
 > # 🌙 R-262 THE DREAM MASTERY TREE (build104, 2026-12-11: vetted, merged, ON DEV AND ON STEAM)
 >
 > Your report (2026-11-22): *"there are issues with the dream mastery especially the level 40 skills including lucid dream and a circle one to the right of it that is missing a name and picture, it is unselectable."* **Found and fixed at the root.** The game was not drawing this mod's Dream screen at all: on Anniversary Edition it draws a Dream screen the base game ships, which the mod had never replaced (the other eight masteries were replaced long ago). That base screen carried two Ragnarok buttons whose skills are not in this mod's Dream tree: the nameless circle you saw (vanilla's "Psionic Beam"), and an empty square frame (vanilla's "Dream Image") sitting exactly on top of Lucid Dream. It also left out five of this mod's own Dream skills. Nothing about Lucid Dream itself was wrong; its record is identical to the original SV 0.98i.
@@ -1649,6 +1669,10 @@ NOT BUILT: Cold Tombs (empty shell upstream; the Neferkha set-piece replaces it 
   the Runemaster skill TREE, so the node is a blank frame you cannot put a point in (the same class as the
   Dream circle). Not fixed yet: `BL-R262-DEBT-2`, a small follow-up lane. If you have a Runemaster, tell us
   whether you see a blank square in the right-hand column, fourth row up from the bottom.]**
+  **[FIXED 2026-12-12, R-263 (branch `fix/rune-golem-tree`, ships as build105): the golem is now a real tree
+  skill, in the RIGHT-HAND column, ROW 5 from the bottom, TWO rows above Menhir Wall (it was drawn one row too
+  low, on row 4); it unlocks at Runemaster level 24 after 1 point in Menhir Wall. Checklist: the R-263 block
+  at the top of this guide.]**
 - 18 new mastery skills across 6 trees (Slam, Lightning Dash, Doppelganger, Fire Nova, ...).
 - Post-Hades: NO "Portal to the North" - a Victory Portal instead; USING IT SHOULD UNLOCK EPIC
   (the one engine-runtime unknown - please confirm). Your existing post-Hades char self-heals.

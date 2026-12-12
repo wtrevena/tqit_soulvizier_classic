@@ -15497,8 +15497,9 @@ _OBS_GUAR_RELIC_TIER = {
 
 # ── RUNE GOLEM (SVAERA Runemaster graft; docs/SVAERA_MASTERY_COMPARISON.md §3/§5.2) ──
 # Will signed off 2026-07-10 ("yes make them"). This is the doc's deferred, D5-blocked
-# item: a durable elite Runemaster construct pet whose mesh lived only in SVAERA's
-# unshipped ~430MB _DRX_Meshes.arc. The render closure was proven CLEAN and extracted
+# item: a TEMPORARY elite Runemaster construct pet (spawnObjectsTimeToLive 19-25 s on a
+# 15 s cooldown, two golems from skill level 6; SVAERA's design, kept by R-263 default 3)
+# whose mesh lived only in SVAERA's unshipped ~430MB _DRX_Meshes.arc. The render closure was proven CLEAN and extracted
 # into two shipped minimal arcs (assets/runegolem/_DRX_Meshes.arc = mesh + 3 skins +
 # glow + spawn anim, 6 files; _DRX_Textures.arc = 4 skill-bar icons); EVERY other art
 # ref resolves in base AE (the mesh's own shader Shaders\standardglowskinned.ssh is
@@ -15512,10 +15513,18 @@ _OBS_GUAR_RELIC_TIER = {
 # render closure is added: the Menhir-Wall prerequisite -> vanilla menhirwall (present
 # on our base-inherited Runemaster tree at UI skill21); the custom death/summon .pfx FX
 # (in the unshipped _DRX_Effects.arc) and custom sound paks -> dropped / base stone
-# sound. Appended as a NEW Runemaster tree slot (UI skill23, grid 628,217 = directly
-# above Menhir Wall) - additive, character-safe (never renumbers an existing slot,
-# never swaps the tree pointer to SVAERA's _drx tree, so no invested points are
-# stranded). Summon cast anim = ThunderClap (covered by the G0 anim-row completion).
+# sound. R-263 (Will 2026-12-12, "yes fix rune golem"; BL-R262-DEBT-2): the golem is
+# skillName26 of the LIVE Runemaster tree (records\xpack2\skills\runemaster\
+# runemaster_skilltree.dbr, PC skillTree11), which the mod imports VERBATIM from the
+# base game (build_svc_database.import_runemaster_tree) and to which _create_rune_golem
+# APPENDS slot 26 - slots 1..25 stay byte-identical, so no invested point moves, and
+# the PC pointer is never swapped to SVAERA's _drx tree. Builds up to build104 drew the
+# button but never wrote that slot (the old comment here claimed one), so the node was a
+# blank, unselectable frame. Its button Skill23 sits at (628,155) = right column, row 5
+# = skillTier 5 = unlocks at Runemaster 24 (SVAERA's row), two rows above Menhir Wall
+# (its prerequisite) on Menhir Wall's connector bar, which gets a Connect junction at
+# the golem's row. Summon cast anim = ThunderClap (bound in every weapon row of both PC
+# anim tables; proven in-build by _verify_runemaster_golem_button).
 _RG_SNAPSHOT = (Path(__file__).resolve().parent.parent / 'assets' / 'runegolem'
                 / 'runegolem_svaera_snapshot.json')
 _RG_SUMMON = r'records\xpack2\skills\runemaster\_drx_runegolem.dbr'
@@ -15527,6 +15536,85 @@ _RG_STONE_SOUND = r'Records\Sounds\SoundPak\Armor\StoneImpactPak.dbr'  # base (p
 _RG_UI_BTN = r'records\XPack2\ui\skills\mastery 10\Skill23.dbr'
 _RG_PANE_XPACK2 = r'records\xpack2\ui\skills\mastery 10\panectrl.dbr'
 _RG_PANE_XPACK3 = r'records\xpack3\ui\skills\mastery 10\panectrl.dbr'
+# R-263: the LIVE Runemaster tree (base casing; the PCs' skillTree11 names it as
+# 'Records\XPack2\skills\RuneMaster\RuneMaster_SkillTree.dbr', engine lookup is
+# case-insensitive). Imported verbatim by build_svc_database.import_runemaster_tree.
+_RG_TREE = r'records\xpack2\skills\runemaster\runemaster_skilltree.dbr'
+_RG_TREE_SLOT = 26
+# The base tree's 25 slots, pinned (base TQAE database.arz, decoded 2026-12-12). The
+# import and every verify compare against this, case-insensitively: a base drift fails
+# loud instead of silently shifting a slot under invested points.
+_RG_TREE_BASE_PIN = (
+    r'records\xpack2\skills\RuneMaster\RuneMaster_Mastery.dbr',
+    r'records\xpack3\skills\allmasteries\rune_magicmaelstrom.dbr',
+    r'records\xpack2\skills\runemaster\liferune.dbr',
+    r'records\xpack2\skills\runemaster\lightweight.dbr',
+    r'records\xpack2\skills\runemaster\arcattack.dbr',
+    r'records\xpack2\skills\runemaster\arcattack_unleash.dbr',
+    r'records\xpack2\skills\runemaster\mines.dbr',
+    r'records\xpack2\skills\runemaster\mines_damage.dbr',
+    r'records\xpack3\skills\allmasteries\rune_mines_field.dbr',
+    r'records\skills\default\mp_taunt.dbr',
+    r'records\xpack2\skills\runemaster\runeweapon.dbr',
+    r'records\xpack2\skills\runemaster\runeweapon_bonus.dbr',
+    r'records\xpack2\skills\runemaster\runeweapon_sustain.dbr',
+    r'records\xpack2\skills\runemaster\runeweapon_conversion.dbr',
+    r'records\xpack2\skills\runemaster\explodingstrikes.dbr',
+    r'records\xpack2\skills\runemaster\explodingstrikes_embers.dbr',
+    r'records\xpack2\skills\runemaster\hailofaxes.dbr',
+    r'records\xpack2\skills\runemaster\forceshield.dbr',
+    r'records\xpack2\skills\runemaster\ManaAbsorb.dbr',
+    r'records\xpack2\skills\runemaster\shamanrage.dbr',
+    r'records\xpack2\skills\runemaster\shamanrage_frighten.dbr',
+    r'records\xpack2\skills\runemaster\menhirwall.dbr',
+    r'records\xpack2\skills\runemaster\menhiraltar.dbr',
+    r'records\xpack2\skills\runemaster\runecircle.dbr',
+    r'records\xpack2\skills\runemaster\runecircle_aftershock.dbr',
+)
+_RG_PC_RECORDS = (r'records\xpack\creatures\pc\malepc01.dbr',
+                  r'records\xpack\creatures\pc\femalepc01.dbr')
+# Button cell: right column, row 5 (y 155) = skillTier 5 = unlock at Runemaster 24.
+_RG_BTN_X, _RG_BTN_Y = 628, 155
+_RG_ROW_FROM_Y = {403: 1, 341: 2, 279: 3, 217: 4, 155: 5, 93: 6, 31: 7}
+# Menhir Wall (row 3) is the golem's prerequisite; its connector bar runs rows 3..6 to
+# Guardian Stones. Index = row offset from Menhir Wall, so [2] is the golem's row 5.
+_RG_MENHIR_TREE_SLOT = 22
+_RG_MENHIR_BTN = r'records\XPack2\ui\skills\mastery 10\Skill21.dbr'
+_RG_CONNECT_ON = r'InGameUI\Icons\Skills\SkillBars\SkillBarConnectOn01.tex'
+_RG_CONNECT_OFF = r'InGameUI\Icons\Skills\SkillBars\SkillBarConnectOff01.tex'
+_RG_TAGS = ('x2tagNewSkillRunes001', 'x2tagNewSkillRunesDescription001')
+
+
+def _rg_norm(p):
+    return str(p).replace('/', '\\').lower().strip()
+
+
+def _rg_first(v):
+    if isinstance(v, list):
+        return v[0] if v else None
+    return v
+
+
+def _rg_tree_slots(db):
+    """{slot number: normalised skill path} over every non-empty skillNameN of the
+    mod's Runemaster tree record ({} when the record is absent)."""
+    out = {}
+    for key, tf in (db.get_fields(_RG_TREE) or {}).items():
+        fn = key.split('###')[0]
+        if fn.startswith('skillName') and fn[9:].isdigit() and tf.values \
+                and str(tf.values[0]).strip():
+            out[int(fn[9:])] = _rg_norm(tf.values[0])
+    return out
+
+
+def _rg_tree_base_problems(slots):
+    """Problems with slots 1..25 vs the pinned base tree (case-insensitive)."""
+    probs = []
+    for i, want in enumerate(_RG_TREE_BASE_PIN, start=1):
+        if slots.get(i) != _rg_norm(want):
+            probs.append(f"{_RG_TREE} skillName{i} = {slots.get(i)!r}, the pinned base "
+                         f"slot is {want!r} (an existing slot moved or changed)")
+    return probs
 
 
 def _rg_runemaster_base_buttons():
@@ -15590,48 +15678,195 @@ def _rg_wire_runemaster_panel(db):
           "mastery-10 panectrl overrides, +1 button each, additive)")
 
 
-def _verify_runemaster_golem_button(db):
-    """A8 golem-panel gate (fail-loud, build36 round-2). If the Rune Golem summon
-    skill exists (the graft ran) its Skill23 button MUST be registered in BOTH
-    mastery-10 panectrl overrides' tabSkillButtons, and the button must point at the
-    summon - else the skill is orphaned off the Runemaster tree (the vet's P2). The
-    gate is vacuously OK when the golem was not built (snapshot absent)."""
+def _verify_runemaster_golem_button(db, tags=None):
+    """A8 golem gate (fail-loud; build36 round-2, extended by R-263 / BL-R262-DEBT-2).
+    If the Rune Golem summon skill exists (the graft ran), every player surface the
+    in-memory db can prove must hold - else the golem is a blank frame, an unlit node,
+    or a summon that never appears:
+      (1) Skill23 points at the summon and is registered in BOTH mastery-10 panectrl
+          overrides' tabSkillButtons (the vet's build36 P2);
+      (2) the mod carries the live Runemaster tree, slots 1..25 == the pinned base
+          tree, skillName26 == the golem as its ONLY occurrence, no slot above 26
+          (the build36-to-build104 defect: drawn, never in the tree);
+      (3) both PC records' skillTree11 normalise to that tree (never SVAERA's _drx);
+      (4) Skill23 sits at (628,155) and the golem's skillTier == that row (5): a
+          button drawn on a lower row lights before the skill accepts a point;
+      (5) the prerequisite Menhir Wall is tree slot 22 and its button Skill21 is on
+          the live xpack3 pane (else the golem is locked forever);
+      (6) Menhir Wall's connector [2] (the golem's row) is the Connect piece in both
+          skillConnectionOn and skillConnectionOff (no bare line behind the node);
+      (7) spawnObjects / skillManaCost / spawnObjectsTimeToLive /
+          spawnObjectsNumberOfRings each cover skillUltimateLevel; every pet resolves
+          as Class Pet with a mesh, a resolving controller and a description tag;
+      (8) the name + description tags (and each pet's description) are authored in
+          `tags` (skipped only when tags is None, said loudly);
+      (9) the summon's skillSpecialAnimationName is bound in a weapon row of the PC
+          anim tables (castability; validate_player_skill_anims' token union).
+    Vacuously OK when the golem was not built (snapshot absent). The artifact gate
+    tools/gate_mastery_live_panes.py re-checks the drawn node on the written arz over
+    mod UNION base (name, icons, cells, L9 tier-vs-row)."""
     if not db.has_record(_RG_SUMMON):
         print("  RUNEMASTER-GOLEM-BUTTON gate: golem not built (skipped)")
         return
     problems = []
+    names = {_rg_norm(n): n for n in db.record_names()}
+
+    def rec(p):
+        return names.get(_rg_norm(p))
+
+    def val(r, f):
+        return db.get_field_value(r, f) if r else None
+
+    def lst(r, f):
+        v = val(r, f)
+        if v is None:
+            return []
+        return list(v) if isinstance(v, list) else [v]
+
+    # (1) button + panes
     if not db.has_record(_RG_UI):
         problems.append(f"golem summon exists but its UI button {_RG_UI} is missing")
     else:
-        sk = db.get_field_value(_RG_UI, 'skillName')
-        sk0 = (sk[0] if isinstance(sk, list) else sk) or ''
-        if str(sk0).replace('/', '\\').lower() != _RG_SUMMON.replace('/', '\\').lower():
+        sk0 = _rg_first(val(_RG_UI, 'skillName')) or ''
+        if _rg_norm(sk0) != _rg_norm(_RG_SUMMON):
             problems.append(f"{_RG_UI}: skillName={sk0!r} != golem summon {_RG_SUMMON}")
-    want = _RG_UI_BTN.replace('/', '\\').lower()
+    want = _rg_norm(_RG_UI_BTN)
     for pane in (_RG_PANE_XPACK2, _RG_PANE_XPACK3):
         if not db.has_record(pane):
             problems.append(f"{pane}: panectrl override MISSING")
             continue
-        btns = db.get_field_value(pane, 'tabSkillButtons') or []
-        if not any(str(b).replace('/', '\\').lower() == want for b in btns):
+        btns = lst(pane, 'tabSkillButtons')
+        if not any(_rg_norm(b) == want for b in btns):
             problems.append(f"{pane}: Skill23 not in tabSkillButtons ({len(btns)} buttons)")
+    # (2) tree membership
+    if not db.has_record(_RG_TREE):
+        problems.append(f"the live Runemaster tree {_RG_TREE} is not in the mod arz "
+                        f"(import_runemaster_tree did not run) - the golem is in no tree")
+    else:
+        slots = _rg_tree_slots(db)
+        problems += _rg_tree_base_problems(slots)
+        at = sorted(i for i, p in slots.items() if p == _rg_norm(_RG_SUMMON))
+        if at != [_RG_TREE_SLOT]:
+            problems.append(f"{_RG_TREE}: the golem is at slot(s) {at}, want exactly "
+                            f"[{_RG_TREE_SLOT}] (else its node is a blank, unselectable "
+                            f"frame, or an existing slot was renumbered)")
+        over = sorted(i for i in slots if i > _RG_TREE_SLOT)
+        if over:
+            problems.append(f"{_RG_TREE}: unexpected slot(s) above {_RG_TREE_SLOT}: {over}")
+    # (3) both PCs point skillTree11 at that tree
+    for pc in _RG_PC_RECORDS:
+        r = rec(pc)
+        t = _rg_first(val(r, 'skillTree11')) if r else None
+        if not r:
+            problems.append(f"PC record {pc} missing")
+        elif _rg_norm(t or '') != _rg_norm(_RG_TREE):
+            problems.append(f"{pc} skillTree11={t!r}, want {_RG_TREE} (the tree the golem "
+                            f"is appended to)")
+    # (4) cell vs tier
+    x = _rg_first(val(_RG_UI, 'bitmapPositionX')) if db.has_record(_RG_UI) else None
+    y = _rg_first(val(_RG_UI, 'bitmapPositionY')) if db.has_record(_RG_UI) else None
+    if (x, y) != (_RG_BTN_X, _RG_BTN_Y):
+        problems.append(f"{_RG_UI} is drawn at ({x},{y}), want ({_RG_BTN_X},{_RG_BTN_Y})")
+    tier = _rg_first(val(_RG_SUMMON, 'skillTier'))
+    if tier is None or int(tier) != _RG_ROW_FROM_Y.get(y, -1):
+        problems.append(f"golem skillTier={tier} but its button row (y {y}) is "
+                        f"{_RG_ROW_FROM_Y.get(y)} (the node would light before it "
+                        f"accepts a point, or never)")
+    # (5) prerequisite on the tree + drawn
+    dep = _rg_first(val(_RG_SUMMON, 'skillDependancy')) or ''
+    if _rg_norm(dep) != _rg_norm(_RG_MENHIR_BASE):
+        problems.append(f"golem skillDependancy={dep!r}, want {_RG_MENHIR_BASE}")
+    if db.has_record(_RG_TREE) and _rg_tree_slots(db).get(_RG_MENHIR_TREE_SLOT) \
+            != _rg_norm(_RG_MENHIR_BASE):
+        problems.append(f"Menhir Wall is not tree slot {_RG_MENHIR_TREE_SLOT}")
+    if db.has_record(_RG_PANE_XPACK3) and not any(
+            _rg_norm(b) == _rg_norm(_RG_MENHIR_BTN) for b in lst(_RG_PANE_XPACK3,
+                                                                 'tabSkillButtons')):
+        problems.append(f"Menhir Wall's button {_RG_MENHIR_BTN} is not on the live pane "
+                        f"(the golem would be locked forever)")
+    # (6) connector junction at the golem's row
+    if not db.has_record(_RG_MENHIR_BASE):
+        problems.append(f"{_RG_MENHIR_BASE} is not overridden in the mod")
+    else:
+        for fld, piece in (('skillConnectionOn', _RG_CONNECT_ON),
+                           ('skillConnectionOff', _RG_CONNECT_OFF)):
+            bar = lst(_RG_MENHIR_BASE, fld)
+            if len(bar) != 4 or _rg_norm(bar[2]) != _rg_norm(piece):
+                problems.append(f"menhirwall {fld}={bar}: [2] (the golem's row 5) must "
+                                f"be {piece}")
+    # (7) per-level arrays + the pet chain
+    ult = _rg_first(val(_RG_SUMMON, 'skillUltimateLevel')) or 0
+    mx = _rg_first(val(_RG_SUMMON, 'skillMaxLevel')) or 0
+    if not ult or int(ult) < int(mx or 0):
+        problems.append(f"golem skillUltimateLevel={ult} < skillMaxLevel={mx}")
+    for fld in ('spawnObjects', 'skillManaCost', 'spawnObjectsTimeToLive',
+                'spawnObjectsNumberOfRings'):
+        n = len(lst(_RG_SUMMON, fld))
+        if n < int(ult or 0):
+            problems.append(f"golem {fld} has {n} entries < skillUltimateLevel {ult} "
+                            f"(levels above {n} summon nothing / read past the array)")
+    pet_tags = set()
+    for i, p in enumerate(lst(_RG_SUMMON, 'spawnObjects'), start=1):
+        r = rec(p)
+        if not r:
+            problems.append(f"pet tier {i} {p} does not resolve")
+            continue
+        if (_rg_first(val(r, 'Class')) or '') != 'Pet':
+            problems.append(f"pet tier {i} {r}: Class={_rg_first(val(r, 'Class'))!r} != Pet")
+        if not str(_rg_first(val(r, 'mesh')) or '').strip():
+            problems.append(f"pet tier {i} {r}: empty mesh (invisible golem)")
+        ctl = _rg_first(val(r, 'controller')) or ''
+        if not ctl or not rec(ctl):
+            problems.append(f"pet tier {i} {r}: controller {ctl!r} does not resolve")
+        d = _rg_first(val(r, 'description')) or ''
+        if not d:
+            problems.append(f"pet tier {i} {r}: no description (nameless pet)")
+        else:
+            pet_tags.add(d)
+    # (8) text
+    if tags is None:
+        print("  RUNEMASTER-GOLEM-BUTTON gate: tag check NOT run (no tags passed)")
+    else:
+        for t in sorted(set(_RG_TAGS) | pet_tags):
+            if not str(tags.get(t, '')).strip():
+                problems.append(f"tag {t} is not authored (nameless / blank tooltip)")
+        for f, t in (('skillDisplayName', _RG_TAGS[0]), ('skillBaseDescription', _RG_TAGS[1])):
+            if _rg_first(val(_RG_SUMMON, f)) != t:
+                problems.append(f"golem {f}={_rg_first(val(_RG_SUMMON, f))!r} != {t}")
+    # (9) castability: the summon anim token is bound in the PC anim tables
+    from validate_player_skill_anims import _anim_token_union
+    toks = _anim_token_union(db, names)
+    anim = str(_rg_first(val(_RG_SUMMON, 'skillSpecialAnimationName')) or '').strip()
+    if toks is None:
+        problems.append("PC anim tables missing (castability unprovable)")
+    elif anim and anim.lower() not in toks:
+        problems.append(f"golem skillSpecialAnimationName {anim!r} is bound in no weapon "
+                        f"row of the PC anim tables (the cast aborts)")
     if problems:
         for p in problems:
             print(f"  RUNEMASTER-GOLEM-BUTTON OFFENDER: {p}")
         raise SystemExit(f"RUNEMASTER-GOLEM-BUTTON gate FAILED: {len(problems)} issue(s) "
-                         "- the Rune Golem skill would be orphaned off the Runemaster panel")
-    print("  RUNEMASTER-GOLEM-BUTTON gate OK: Skill23 wired into both mastery-10 "
-          "panectrl overrides -> the golem skill appears on the Runemaster tree")
+                         "- the Rune Golem would be a blank, unlit or unsummonable node")
+    print(f"  RUNEMASTER-GOLEM-BUTTON gate OK: Skill23 at ({x},{y}) on both mastery-10 "
+          f"panes; golem = {_RG_TREE} skillName{_RG_TREE_SLOT} (slots 1..25 == base pin), "
+          f"tier {tier} == row; prerequisite Menhir Wall slot {_RG_MENHIR_TREE_SLOT} drawn; "
+          f"connector junction set; {len(lst(_RG_SUMMON, 'spawnObjects'))} pet tiers >= "
+          f"ultimate {ult}; anim {anim!r} bound")
 
 
 def _create_rune_golem(db, tags):
     """Graft the SVAERA Rune Golem onto our vanilla Runemaster tree from a committed
     faithful snapshot: 35 records (summon skill + 20-tier pet ladder + 7 pet-skills +
-    6 stat passives + AI controller) + 1 appended UI tree slot + 6 Text tags. Render
-    art ships in assets/runegolem/*.arc (staged into Resources by bootstrap/deploy);
-    the D5 render closure is proven by tools/validate_render_chain_golem.py. Cosmetic
-    SVAERA-only deps are repointed/dropped to base (menhir prereq -> vanilla; FX/sounds
-    -> base) so only the render closure is a new asset. Additive + character-safe."""
+    6 stat passives + AI controller) + 1 UI SkillButton (Skill23 at (628,155), right
+    column row 5 = skillTier 5 = unlock at Runemaster 24) + the tree slot (skillName26
+    of the imported base RuneMaster_SkillTree, R-263) + a Connect junction on Menhir
+    Wall's connector bar at the golem's row + 6 Text tags. The golem is a TEMPORARY
+    summon (19-25 s, SVAERA's design). Render art ships in assets/runegolem/*.arc
+    (staged into Resources by bootstrap/deploy); the D5 render closure is proven by
+    tools/validate_render_chain_golem.py (in the post-write battery and the push gate).
+    Cosmetic SVAERA-only deps are repointed/dropped to base (menhir prereq -> vanilla;
+    FX/sounds -> base) so only the render closure is a new asset. Additive +
+    character-safe: slots 1..25 are never touched (the golem is APPENDED at 26)."""
     import json
     S, I = DATA_TYPE_STRING, DATA_TYPE_INT
     if not _RG_SNAPSHOT.exists():
@@ -15683,9 +15918,13 @@ def _create_rune_golem(db, tags):
         db._modified.add(pet_path)
         created += 1
 
-    # 3) appended UI tree slot (clone-shape of base skill21/MenhirWall; grid 628,217 =
-    #    one row above Menhir Wall). Base ships skill01..22 contiguous -> skill23 is the
-    #    next enumerated slot; UI records store an EMPTY record-type header.
+    # 3) the golem's UI SkillButton (clone-shape of base skill21/MenhirWall). Base ships
+    #    skill01..22 contiguous -> skill23 is the next enumerated button; UI records store
+    #    an EMPTY record-type header. Cell (628,155) = right column, row 5: the row MUST
+    #    equal the skill's skillTier (5, unlock at Runemaster 24) or the node lights
+    #    before it accepts a point (R-263; builds up to build104 drew it at (628,217) =
+    #    row 4). (628,155) is free on the live pane; it is SVAERA's own row. This is the
+    #    golem's own authored record, so the explicit INT dtype is correct.
     _ensure_record(db, _RG_UI, '')
     for name, dt, vals in (
         ('templateName', S, [r'database\Templates\InGameUI\SkillButton.tpl']),
@@ -15693,8 +15932,8 @@ def _create_rune_golem(db, tags):
         ('bitmapNameDown', S, [r'InGameUI\SkillButtonBorderDown01.tex']),
         ('bitmapNameInFocus', S, [r'InGameUI\SkillButtonBorderOver01.tex']),
         ('bitmapNameUp', S, [r'InGameUI\SkillButtonBorder01.tex']),
-        ('bitmapPositionX', I, [628]),
-        ('bitmapPositionY', I, [217]),
+        ('bitmapPositionX', I, [_RG_BTN_X]),
+        ('bitmapPositionY', I, [_RG_BTN_Y]),
         ('isCircular', I, [0]),
         ('skillName', S, [_RG_SUMMON]),
         ('skillOffsetX', I, [4]),
@@ -15705,7 +15944,71 @@ def _create_rune_golem(db, tags):
     db._modified.add(_RG_UI)
     created += 1
 
-    # 3b) REGISTER Skill23 in the Runemaster (mastery 10) skill PANEL so the button
+    # 3a) THE TREE SLOT (R-263, Will 2026-12-12 "yes fix rune golem"; BL-R262-DEBT-2).
+    #     The engine draws the frame from the button but the picture, tooltip and the
+    #     point button from the TREE skill: a drawn skill in no tree slot is a blank,
+    #     unselectable frame (build36..build104). APPEND the golem as skillName26 of the
+    #     live tree (imported verbatim from base by build_svc_database.
+    #     import_runemaster_tree while base_db was alive). Slots 1..25 are never touched,
+    #     so every invested Runemaster point resolves as before (saves store skill
+    #     record paths, not slot indexes). skillName26 / skillLevel26 are NEW fields on
+    #     an imported (not cloned) record, so the explicit dtype is required here; the
+    #     cloned-record dtype lesson does not apply. skillLevel26 0 mirrors slots 1..25.
+    if not db.has_record(_RG_TREE):
+        raise SystemExit(f"Rune Golem: {_RG_TREE} is not in the mod arz - "
+                         f"build_svc_database.import_runemaster_tree did not run, so the "
+                         f"golem would be drawn as a blank, unselectable frame")
+    slots = _rg_tree_slots(db)
+    base_probs = _rg_tree_base_problems(slots)
+    if base_probs:
+        raise SystemExit("Rune Golem: the imported Runemaster tree drifted from the pinned "
+                         "base: " + '; '.join(base_probs))
+    at = sorted(i for i, p in slots.items() if p == _rg_norm(_RG_SUMMON))
+    if any(i != _RG_TREE_SLOT for i in at):
+        raise SystemExit(f"Rune Golem: the golem already sits in tree slot(s) {at}; only "
+                         f"slot {_RG_TREE_SLOT} is allowed (never renumber)")
+    if _RG_TREE_SLOT in slots and slots[_RG_TREE_SLOT] != _rg_norm(_RG_SUMMON):
+        raise SystemExit(f"Rune Golem: {_RG_TREE} skillName{_RG_TREE_SLOT} is already "
+                         f"{slots[_RG_TREE_SLOT]!r} - the tree changed under the graft")
+    over = sorted(i for i in slots if i > _RG_TREE_SLOT)
+    if over:
+        raise SystemExit(f"Rune Golem: {_RG_TREE} has unexpected slot(s) {over} above "
+                         f"{_RG_TREE_SLOT}")
+    db.set_field(_RG_TREE, f'skillName{_RG_TREE_SLOT}', _RG_SUMMON, S)
+    db.set_field(_RG_TREE, f'skillLevel{_RG_TREE_SLOT}', 0, I)
+    db._modified.add(_RG_TREE)
+    print(f"  Rune Golem: appended to the live Runemaster tree as skillName{_RG_TREE_SLOT} "
+          f"(slots 1..25 untouched, == the pinned base tree)")
+
+    # 3b) MENHIR WALL CONNECTOR JUNCTION (R-263 default 2). Menhir Wall (row 3) draws a
+    #     bar down rows 3..6 to Guardian Stones; index = row offset, so [2] is row 5 =
+    #     the golem's cell. A plain 'middle' piece there is a line running behind the
+    #     golem (R-22: no lines behind one another); the Connect piece marks the golem
+    #     as Menhir Wall's dependent (the vanilla runeweapon shape; SVAERA does the
+    #     same). Existing STRING fields on the lane B override: NO dtype (preserved).
+    if not db.has_record(_RG_MENHIR_BASE):
+        raise SystemExit(f"Rune Golem: {_RG_MENHIR_BASE} is not overridden in the mod "
+                         f"(_apply_runemaster_buffs imports it) - cannot set the junction")
+    for fld, piece in (('skillConnectionOn', _RG_CONNECT_ON),
+                       ('skillConnectionOff', _RG_CONNECT_OFF)):
+        v = db.get_field_value(_RG_MENHIR_BASE, fld)
+        bar = list(v) if isinstance(v, list) else ([v] if v else [])
+        shape = [str(b).replace('/', '\\').rsplit('\\', 1)[-1].lower() for b in bar]
+        ok_shape = (len(bar) == 4 and shape[0].startswith('skillbarbottom')
+                    and shape[1].startswith('skillbarmiddle')
+                    and (shape[2].startswith('skillbarmiddle')
+                         or _rg_norm(bar[2]) == _rg_norm(piece))
+                    and shape[3].startswith('skillbartop'))
+        if not ok_shape:
+            raise SystemExit(f"Rune Golem: menhirwall {fld} = {bar} is not the vanilla "
+                             f"[Bottom, middle, middle, Top] bar - re-derive the junction")
+        if _rg_norm(bar[2]) != _rg_norm(piece):
+            bar[2] = piece
+            db.set_field(_RG_MENHIR_BASE, fld, bar)
+    db._modified.add(_RG_MENHIR_BASE)
+    print("  Rune Golem: Menhir Wall connector [2] (row 5) = Connect junction (On + Off)")
+
+    # 3c) REGISTER Skill23 in the Runemaster (mastery 10) skill PANEL so the button
     #     is not orphaned (TQ shows only panectrl-listed buttons; no auto-discovery).
     #     build36 round-2 P2 fix - see _rg_wire_runemaster_panel for the full why.
     _rg_wire_runemaster_panel(db)
@@ -15724,7 +16027,8 @@ def _create_rune_golem(db, tags):
     tags['x2tagNewSkillRunesPet002'] = 'Cleave'
 
     print(f"  Rune Golem: {created} records (summon + 20-tier pet ladder + 7 pet-skills "
-          f"+ 6 passives + AI controller + UI slot23); render closure in "
+          f"+ 6 passives + AI controller + UI button Skill23 at ({_RG_BTN_X},{_RG_BTN_Y})) "
+          f"+ tree skillName{_RG_TREE_SLOT}; render closure in "
           f"assets/runegolem/_DRX_Meshes.arc + _DRX_Textures.arc; menhir prereq -> "
           f"vanilla, cosmetic FX/sounds -> base; 6 tags")
 
@@ -19464,12 +19768,18 @@ def apply_all_extended_patches(db, force_full_drops=True, _defer_gates=False):
     _create_broodmother_nest(db, tags)
 
     # RUNE GOLEM (SVAERA Runemaster graft; docs/SVAERA_MASTERY_COMPARISON.md). The
-    # doc's deferred D5-blocked item: a durable elite construct pet grafted onto our
-    # vanilla Runemaster tree from a committed faithful snapshot, its render closure
-    # shipped in assets/runegolem/*.arc. Independent of the boss/soul machinery (not a
-    # soul, not a boss), so it neither trips nor needs the clone-shape / soul gates; it
-    # IS covered by validate_render_chain_golem + validate_player_skill_anims (its
-    # ThunderClap summon anim rides the G0 anim-row completion).
+    # doc's deferred D5-blocked item: a temporary (19-25 s) elite construct pet grafted
+    # onto our vanilla Runemaster tree (appended as skillName26, R-263) from a committed
+    # faithful snapshot, its render closure shipped in assets/runegolem/*.arc.
+    # Independent of the boss/soul machinery (not a soul, not a boss), so it neither
+    # trips nor needs the clone-shape / soul gates. COVERAGE (R-263): the in-memory
+    # _verify_runemaster_golem_button (A8, run_registry_gates: tree slot, cell vs tier,
+    # prerequisite, connector, per-level arrays, pet chain, tags, ThunderClap bound);
+    # on the WRITTEN arz validate_render_chain_golem (post-write battery beside A9 +
+    # the push gate on the dist pair) and gate_mastery_live_panes (the drawn node, L9
+    # tier-vs-row); validate_player_skill_anims covers it standalone now that it is a
+    # tree slot (the in-build anim check runs before this group exists). NOT covered:
+    # contracts_summons / validate_summon_pets are soul-scoped (BL-R263-DEBT-4).
     print("\n=== RUNE GOLEM: Runemaster construct pet (SVAERA graft) ===")
     _create_rune_golem(db, tags)
 
@@ -19737,8 +20047,8 @@ def run_registry_gates(db, tags, force_full_drops=True):
     # The golem SkillButton is useless unless it is listed in the Runemaster
     # mastery-10 panectrl(s); prove Skill23 is wired into both DLC-tier overrides
     # so the summon skill is actually selectable on the tree (the vet's P2).
-    print("\n=== build36 A8: Rune Golem panel-button gate ===")
-    _verify_runemaster_golem_button(db)
+    print("\n=== build36 A8 / R-263: Rune Golem panel-button + tree-slot gate ===")
+    _verify_runemaster_golem_button(db, tags)
 
     # ── Boss-kit clone-shape invariant (fail-loud, B-TOXEUS-2) ────────────────
     # After all boss authoring: every registered boss-kit clone must keep its
