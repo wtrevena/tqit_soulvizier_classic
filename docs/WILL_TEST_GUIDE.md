@@ -1,10 +1,10 @@
 # WILL'S TEST GUIDE - build40-dev bosses + SV areas (Helos traveler hub; deployed to DEV + DEV2 2026-07-14)
 
-> # 🗿 R-263 THE RUNE GOLEM (build105, 2026-12-12: vetted, merged, ON DEV (with the golem's two art files DEV had been missing) and packaged; Steam upload pending)
+> # 🗿 R-263 THE RUNE GOLEM (build105, 2026-12-12: vetted, merged, ON DEV (with the golem's two art files DEV had been missing) AND ON STEAM)
 >
 > Your word (2026-12-12): *"yes fix rune golem"*. **Fixed at the root.** The golem's button had been drawn since build36, but the golem was never put into the Runemaster skill TREE, so the game showed a blank frame you could not click (the same fault as the old Dream circle). It was also drawn one row too low for the level it actually unlocks at. Both are fixed, and a gate now fails the build if either comes back.
 >
-> **build105 is on DEV now (Custom Quest SoulvizierClassicDEV) and lands on Steam with the main session's upload: full quit of TQ + a Steam restart first, then open the Runemaster skill tree. Where it is:** the **right-hand column, row 5 from the bottom**, two rows above **Menhir Wall** (row 3) and one row below **Guardian Stones** (row 6, the top of that column). The row it used to sit on (row 4) is now empty; Menhir Wall's bar passes through it and has a junction at the golem.
+> **build105 is on DEV (Custom Quest SoulvizierClassicDEV) and on Steam (uploaded 2026-12-12): full quit of TQ + a Steam restart first, then open the Runemaster skill tree. Where it is:** the **right-hand column, row 5 from the bottom**, two rows above **Menhir Wall** (row 3) and one row below **Guardian Stones** (row 6, the top of that column). The row it used to sit on (row 4) is now empty; Menhir Wall's bar passes through it and has a junction at the golem.
 >
 > **What it needs:** Runemaster mastery level **24** and **1 point in Menhir Wall**.
 >
