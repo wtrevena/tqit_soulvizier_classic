@@ -35,10 +35,15 @@ from arz_patcher import ArzDatabase  # noqa: E402
 _ROW_FROM_Y = {403: 1, 341: 2, 279: 3, 217: 4, 155: 5, 93: 6, 31: 7}
 _TIER_THRESHOLD = {1: 1, 2: 4, 3: 10, 4: 16, 5: 24, 6: 32, 7: 40}
 
-# masteries 1-8 UI dir + m9 (Dream) xpack dir; each has a panectrl.dbr.
+# masteries 1-8 UI dir (fix_mastery_panel_buttons writes the live xpack3 copies from
+# these lists) + m9 (Dream) = the LIVE AE pane, records\xpack3\ui\skills\mastery 9\
+# (R-262: the AE HUD draws xpack4 skillswindow -> xpack3 mastery N panectrl; until
+# R-262 the mod never wrote the Dream one, so this gate read the non-live xpack pane
+# and could not see what the player saw). The Dream pane MUST be in the mod arz.
 _PANECTRL = ([("records\\ingameui\\player skills\\mastery %d\\panectrl.dbr" % m, m)
               for m in range(1, 9)]
-             + [("records\\xpack\\ui\\skills\\mastery 9\\panectrl.dbr", 9)])
+             + [("records\\xpack3\\ui\\skills\\mastery 9\\panectrl.dbr", 9)])
+_REQUIRED_PANES = {9}
 
 # ── REQ-EXCEEDS-ROW WAIVER MANIFEST (13; b74 audit §5) ────────────────────────
 # skill basename (no .dbr, lowercase) -> SV-faithful citation. Each is tier==row
@@ -100,6 +105,9 @@ def validate(arz_path, plant_drift=False):
     for pc_path, mslot in _PANECTRL:
         pc = R(pc_path)
         if pc is None:
+            if mslot in _REQUIRED_PANES:
+                fails.append("m%d live pane %s is NOT in the mod arz (the base game's pane "
+                             "would be drawn instead - R-262)" % (mslot, pc_path))
             continue
         lst = db.get_field_value(pc, "tabSkillButtons") or []
         if not isinstance(lst, list):

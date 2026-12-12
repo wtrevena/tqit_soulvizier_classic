@@ -1,5 +1,24 @@
 # WILL'S TEST GUIDE - build40-dev bosses + SV areas (Helos traveler hub; deployed to DEV + DEV2 2026-07-14)
 
+> # 🌙 R-262 THE DREAM MASTERY TREE (branch `fix/dream-mastery-tree`, 2026-12-11; NOT yet vetted, merged or shipped - lands as build104)
+>
+> Your report (2026-11-22): *"there are issues with the dream mastery especially the level 40 skills including lucid dream and a circle one to the right of it that is missing a name and picture, it is unselectable."* **Found and fixed at the root.** The game was not drawing this mod's Dream screen at all: on Anniversary Edition it draws a Dream screen the base game ships, which the mod had never replaced (the other eight masteries were replaced long ago). That base screen carried two Ragnarok buttons whose skills are not in this mod's Dream tree: the nameless circle you saw (vanilla's "Psionic Beam"), and an empty square frame (vanilla's "Dream Image") sitting exactly on top of Lucid Dream. It also left out five of this mod's own Dream skills. Nothing about Lucid Dream itself was wrong; its record is identical to the original SV 0.98i.
+>
+> **Once build104 is on DEV or Steam: full quit of TQ + a Steam restart first, then open the Dream skill tree. What you should see:**
+> - **Top row (mastery level 40), left to right:** **Dream Image** (square, far-left column, NEW), **Lucid Dream** (circle, 2nd column, its own picture, NO square frame over it), **Phantasm** (square, 3rd column), **an EMPTY 4th column** (the nameless circle is GONE), **Temporal Rift** (circle, 5th column).
+> - **Lucid Dream** shows its name on hover and takes a point when you click + (it needs mastery level 40 and Temporal Flux, whose chain is Premonition -> Distortion Field -> Temporal Flux down the same column).
+> - **Five nodes you have never seen on Anniversary Edition, each with a name and a picture:** **Mind Breaker** (square, 4th column, 2nd row from the bottom = mastery level 4), **Inversion** (circle, 4th column, 3rd row = level 10, its modifier), **Troubled Dreams** (circle, 3rd column, 3rd row = level 10, the Sands of Sleep modifier), **Psionic Artery** (circle, 5th column, 2nd row = level 4, the Psionic Touch modifier), **Dream Image** (top-left, level 40, the summon added in build36 that was never visible until now).
+> - **Psionic Burn** (circle, 5th column, 4th row) is finally learnable: it requires **one point in Psionic Artery**, which you could never see before, so it was locked forever.
+> - **Your characters keep every Dream point they have.** No skill slot moved and no skill was removed.
+>
+> **FAIL criterion:** any blank / empty frame anywhere in the Dream tree, any node without a name or picture, Lucid Dream not clickable, or Psionic Burn still locked after a point in Psionic Artery. Say which node (column and row from the bottom).
+>
+> **Choices made for you, each reversible on your word:**
+> - **The circle was vanilla's Psionic Beam, and it is now gone, not repaired into a working skill.** No character could ever put a point in it (the skill was never in this mod's tree), and build36 had already decided not to port it: it needs a weapon animation our characters do not have, and making it work means inserting it mid-tree, which shifts every later Dream slot (a save-safety risk to builds you have invested). If you WANT a working Psionic Beam there, say so and it becomes its own lane (`BL-R262-DEBT-1`).
+> - **Dream Image stays where build36 put it** (top of the far-left column). Vanilla puts it where Lucid Dream sits in this mod (`BL-R262-DEBT-6`).
+>
+> **Two side findings from sweeping every other mastery the same way (not changed in this fix):** the **Runemaster Rune Golem** node is the same kind of blank, unselectable frame (`BL-R262-DEBT-2`, a small follow-up), and **Hunting's Flayer** has no "unlearned" picture (Hunting is your hand-tuned, frozen mastery, so it is your call: `BL-R262-DEBT-3`). Every other mastery is clean.
+
 > # 🧰 R-261 THE FIVE CHESTS - COUNT THE ITEMS (branch `fix/chest-generosity`, 2026-09-11; NOT yet merged or shipped; nothing in the database changes - build103 already carries the chests)
 >
 > Your five chest reports of 08-14 ("wtf did you do to all the chests", the Obsidian Hoards, "aphoryteus dread hoard", Propontis "two items", Tantalus, and the gift box "3x") were re-checked byte by byte against the ORIGINAL Soulvizier 0.98i database. **All six are already at or above the original in what you have on DEV and Steam right now (build103), and have been since build95 (08-15).** What this lane adds is a gate that reads the original SV numbers on every build and refuses to ship if any of these chests ever pays less again.
@@ -1436,6 +1455,10 @@ merged in git but NOT yet built/deployed; do these after the next DB build lands
   (Warfare Fissure, Defense Perfect Block, Earth Fire Nova / Burning Bolts / Flame Arch, Storm Frost Nova,
   Dream Image, Nature "Sylvan Protection"): every button now shows an icon AND a name. The **Dream** mastery
   screen should have a real background (not a black pane). Screenshots welcome.
+  **[CORRECTED 2026-12-11, R-262: the Dream Image half of this line was never true in-game. Its button was
+  only added to a Dream pane the AE game does not draw, so Dream Image did not appear at all from build36 to
+  build103. It appears from build104 (top-left of the Dream tree); see the R-262 section at the top of this
+  guide.]**
 - **Earth Fury cooldown.** The Anapaest / Gigantes Earth Fury soul skill should recharge in **5 seconds**
   (not 16). (Regression fix - it was 16s in build37-dev.)
 - **Enslaver frequency.** Toxeus the Enslaver should now appear roughly **once per act** (was ~6), and you
@@ -1622,6 +1645,10 @@ NOT BUILT: Cold Tombs (empty shell upstream; the Neferkha set-piece replaces it 
   Makaria Venom Cloud 8s; Anapaest Earth Fury 5s. Soul of the Eldest physres now 30/45/60.
 - Vort the Red IS RED (wild + summon). Soul descriptions render in-game now (114+ souls).
 - Rune Golem: button on the Runemaster tree above Menhir Wall, summonable, renders.
+  **[CORRECTED 2026-12-11, R-262: NOT true as shipped. The button is drawn, but the golem was never added to
+  the Runemaster skill TREE, so the node is a blank frame you cannot put a point in (the same class as the
+  Dream circle). Not fixed yet: `BL-R262-DEBT-2`, a small follow-up lane. If you have a Runemaster, tell us
+  whether you see a blank square in the right-hand column, fourth row up from the bottom.]**
 - 18 new mastery skills across 6 trees (Slam, Lightning Dash, Doppelganger, Fire Nova, ...).
 - Post-Hades: NO "Portal to the North" - a Victory Portal instead; USING IT SHOULD UNLOCK EPIC
   (the one engine-runtime unknown - please confirm). Your existing post-Hades char self-heals.

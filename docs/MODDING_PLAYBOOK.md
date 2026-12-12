@@ -693,6 +693,45 @@ name/desc tag referenced by the `.arz` is missing from `Text.arc`
 `tag...` string in-game. The build passes today (every referenced authoritative tag
 resolves).
 
+### 8.6 Mastery skill trees: which pane the game DRAWS (R-262, 2026-12-11)
+
+A mastery screen is FOUR record families, and only one chain of them is live on AE:
+
+- **the tree** (what a character can invest in): PC `records\xpack\creatures\pc\malepc01.dbr`
+  + `femalepc01.dbr` `skillTree1..12` -> e.g. `records\xpack\skills\dream\drxdreamskilltree.dbr`
+  `skillName1..N` (slot 1 = the mastery skill). Saves bind points to tree SLOTS: never renumber.
+- **the buttons** (one `SkillButton.tpl` record per drawn node: `skillName`, `bitmapPositionX/Y`,
+  `isCircular`). A button whose skill is NOT in the tree draws as an empty, unselectable frame.
+- **the pane** (`SkillPaneCtrl.tpl` panectrl, `tabSkillButtons` = the button list, first entry =
+  the mastery button). A button not listed in the LIVE pane is never drawn, so its tree skill can
+  never get a point.
+- **the window + HUD** that pick the pane. On AE: `records\xpack3\ui\hud\hud_x3.dbr` (and
+  `hud_x3_new.dbr`) `::hudSkillsWindow` -> `records\xpack4\ui\skills\skillswindow.dbr` ("MUST be
+  used in X3") `::skillCtrlPaneN` -> **`records\xpack3\ui\skills\mastery N\panectrl.dbr`** for
+  every N (1-10; pane 11 = `records\xpack4\ui\skills\mastery 11\`). The `records\xpack\...` and
+  `records\ingameui\...` panes are the IT-era ones and are NOT drawn on AE.
+
+**The base layer can SHADOW the mod.** The mod DB stacks over the base `database.arz`, so a
+live pane the mod does not override is the BASE game's pane. That is exactly how Dream shipped
+broken from the first AE build to build103: SV 0.98i only had the xpack pane,
+`fix_mastery_panel_buttons` covered masteries 1-8, so the base Ragnarok Dream pane was live (a
+dead Psionic Beam circle at (428,31), a dead Dream Image frame on Lucid Dream's own cell
+(228,31), and the mod's skill21..25 never drawn). Rules:
+- Any lane that adds or moves a mastery node writes the LIVE xpack3 pane (or the function that
+  mirrors it: `fix_mastery_panel_buttons` for 1-8, `fix_dream_panel_buttons` for Dream). Writing
+  only the xpack or ingameui list ships an invisible node.
+- Judge a mastery change on the UNION of mod + base following the HUD chain, never by reading
+  the mod arz's own panes: `py tools/gate_mastery_live_panes.py <arz> <Text.arc> <Resources>
+  <game dir> --table N` prints pane N as the player sees it (node table) and fails on any
+  nameless / iconless / unselectable / stacked node, hidden tree skill or hidden prerequisite.
+  It runs in the build's post-write battery.
+- Pane -> tree is by the mastery button's skill (== tree `skillName1`), never by index
+  (vanilla pane 7 is Spirit = `skillTree8`).
+- A skill MODIFIER binds to the nearest lower-indexed non-modifier TREE slot (b70), so a new
+  modifier must be inserted right after its parent, which renumbers every later slot. That is a
+  save-safety question (unproven), which is why appending is the default and a mid-tree insert
+  needs Will.
+
 ---
 
 ## 9. The build -> verify -> deploy loop
