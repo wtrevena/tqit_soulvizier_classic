@@ -1,10 +1,10 @@
 # WILL'S TEST GUIDE - build40-dev bosses + SV areas (Helos traveler hub; deployed to DEV + DEV2 2026-07-14)
 
-> # 🌙 R-262 THE DREAM MASTERY TREE (branch `fix/dream-mastery-tree`, 2026-12-11; NOT yet vetted, merged or shipped - lands as build104)
+> # 🌙 R-262 THE DREAM MASTERY TREE (build104, 2026-12-11: vetted, merged, ON DEV NOW; Steam once the main session uploads it)
 >
 > Your report (2026-11-22): *"there are issues with the dream mastery especially the level 40 skills including lucid dream and a circle one to the right of it that is missing a name and picture, it is unselectable."* **Found and fixed at the root.** The game was not drawing this mod's Dream screen at all: on Anniversary Edition it draws a Dream screen the base game ships, which the mod had never replaced (the other eight masteries were replaced long ago). That base screen carried two Ragnarok buttons whose skills are not in this mod's Dream tree: the nameless circle you saw (vanilla's "Psionic Beam"), and an empty square frame (vanilla's "Dream Image") sitting exactly on top of Lucid Dream. It also left out five of this mod's own Dream skills. Nothing about Lucid Dream itself was wrong; its record is identical to the original SV 0.98i.
 >
-> **Once build104 is on DEV or Steam: full quit of TQ + a Steam restart first, then open the Dream skill tree. What you should see:**
+> **build104 is on DEV now (Steam to follow): full quit of TQ + a Steam restart first, then open the Dream skill tree. What you should see:**
 > - **Top row (mastery level 40), left to right:** **Dream Image** (square, far-left column, NEW), **Lucid Dream** (circle, 2nd column, its own picture, NO square frame over it), **Phantasm** (square, 3rd column), **an EMPTY 4th column** (the nameless circle is GONE), **Temporal Rift** (circle, 5th column).
 > - **Lucid Dream** shows its name on hover and takes a point when you click + (it needs mastery level 40 and Temporal Flux, whose chain is Premonition -> Distortion Field -> Temporal Flux down the same column).
 > - **Five nodes you have never seen on Anniversary Edition, each with a name and a picture:** **Mind Breaker** (square, 4th column, 2nd row from the bottom = mastery level 4), **Inversion** (circle, 4th column, 3rd row = level 10, its modifier), **Troubled Dreams** (circle, 3rd column, 3rd row = level 10, the Sands of Sleep modifier), **Psionic Artery** (circle, 5th column, 2nd row = level 4, the Psionic Touch modifier), **Dream Image** (top-left, level 40, the summon added in build36 that was never visible until now).
