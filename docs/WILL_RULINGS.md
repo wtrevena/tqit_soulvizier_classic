@@ -10211,6 +10211,7 @@ All on branch `fix/dream-mastery-tree`, 2026-12-11. Baseline = build103 `eca50cd
 - **`validate_tags`** PASS (all 463 authoritative tags in Text.arc); **`validate_player_skill_anims`** PASS (46 anim-carrying tree skills; 1 pre-existing inert-modifier note, Neidan `splash`).
 - **Full contract suite, set-diffed on (contract, severity, subject):** the shipped set (arz `eca50cdf`, Text `1be898a0`, Levels `08f3639e`, Quests `6271ceb2`, staged Resources) **0 P0 / 0 P1 / 4516 P2**; the fixed set (arz `c034c271`, rebuilt Text `1be898a0`, same Levels/Quests, the scratch Resources copy) **0 P0 / 0 P1 / 4516 P2**; **only-in-new 0, only-in-base 0**, GATE PASS both.
 - **Golden:** no Occult / Hunting record is in the diff; A7 PASS on the arz and on the arz+Text pair.
+- **Provenance (added after commit `a782783`):** a THIRD cold build, from the committed `a782783` tree (same env, `SVC_REQUIRE_GATES=1`, Resources copy beside the output), exit 0 = arz **`c034c27115de07cea1802433fbcdbea1`** again (det-3x); `R-262 verify` OK and the live-pane gate PASS in order in its log. The only edits between the det-2x builds and that commit were report-side in `tools/gate_mastery_live_panes.py` (stdout flush, node-table tier lookup, one negtest expectation), none of which can reach the arz.
 
 ### 6. WILL DECISIONS - THE DEFAULTS TAKEN (each reversible on his word)
 
