@@ -699,7 +699,8 @@ A mastery screen is FOUR record families, and only one chain of them is live on 
 
 - **the tree** (what a character can invest in): PC `records\xpack\creatures\pc\malepc01.dbr`
   + `femalepc01.dbr` `skillTree1..12` -> e.g. `records\xpack\skills\dream\drxdreamskilltree.dbr`
-  `skillName1..N` (slot 1 = the mastery skill). Saves bind points to tree SLOTS: never renumber.
+  `skillName1..N` (slot 1 = the mastery skill). Whether saves bind points to tree SLOTS is UNPROVEN (R-262; no
+  repo evidence either way): treat renumbering as unsafe and append instead.
 - **the buttons** (one `SkillButton.tpl` record per drawn node: `skillName`, `bitmapPositionX/Y`,
   `isCircular`). A button whose skill is NOT in the tree draws as an empty, unselectable frame.
 - **the pane** (`SkillPaneCtrl.tpl` panectrl, `tabSkillButtons` = the button list, first entry =
