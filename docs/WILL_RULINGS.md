@@ -10302,3 +10302,16 @@ Context: the R-262 sweep (`BL-R262-DEBT-2`) found the Runemaster Rune Golem was 
 ### 7. DEBTS (registered in `docs/BACKLOG.md`, R-263 block at the tail)
 
 `BL-R262-DEBT-2` CLOSED by this lane at merge (in-game half carried by `BL-R263-DEBT-1`); `BL-R262-DEBT-11` (DEV parity) closes at the build105 DEV deploy; new: `BL-R263-DEBT-1` (P1, Will / in-game), `-2` (P2, pet anim tokens), `-3` (P3, retaliation level), `-4` (P2, tooling: summon contracts scope), `-5` (P3, Nature tier drift, gate exception), `-6` (P1, vet + build105 ship + the DEV arc copy), `-7` (P3, tooling: bootstrap stages the golem arcs after the DB build), `-8` (P3, tooling: the contract suite's `upstream_dir` default is empty in a worktree).
+
+## R-264 [2026-12-13] PENDING (recon running; lane not yet cut. The Rune Golem's summon skill is re-classed from `Skill_DefensiveGround` to the standard pet summon type `Skill_SpawnPet`, the `BL-R263-DEBT-1` fallback, now Will's direct order)
+
+**ORIGIN (Will, verbatim):**
+
+> (2026-12-13) "use the standard pet sommon type. what is the golem? is that the earth rock monster? should it be a permanent summon? also are there any other issues across the other masteries that we need to fix?"
+
+Context: build105 (R-263) shipped the golem as SVAERA's ground-placed summon (`Skill_DefensiveGround` spawning Class Pet), a shape with no base-game or in-mod precedent. Will's order replaces it with the standard pet summon type before any in-game test of the old shape.
+
+- **DECIDED BY WILL:** the summon type = the standard pet summon type (`Skill_SpawnPet`).
+- **ASKED BY WILL, NOT YET DECIDED BY HIM:** whether the golem is a permanent summon. Until he rules, any build takes a named default (recorded here when taken) that he may overrule; it is never to be recorded as his decision.
+- **ASKED BY WILL, ANSWER OWED:** what the golem is and whether it is the earth rock monster; whether other masteries have issues that need fixing (an all-mastery audit of build105 is running; findings are reported to Will and registered as debts, NOT fixed without his word; Occult and Hunting stay golden, report only).
+- R-26 (never remove or renumber skills) binds the lane: the golem stays tree slot 26 at the same record path.
