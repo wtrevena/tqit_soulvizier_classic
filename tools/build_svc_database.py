@@ -3174,7 +3174,7 @@ def apply_mastery_wave2_boosts(db: ArzDatabase, base_db=None):
     print("  NEIDAN deathbomb: skillCastChance 33 -> 45 (x16; corpse-explosion clear engine)")
 
     print("  Mastery Wave 2 boosts applied "
-          "(Warfare 4, Nature 4, Spirit 4, Dream 6, RuneMaster 2, Neidan 4)")
+          "(Warfare 4, Nature 4, Spirit 4, Dream 6, RuneMaster 2, Neidan 3)")
 
 
 def fix_broken_mastery_skills(db: ArzDatabase):

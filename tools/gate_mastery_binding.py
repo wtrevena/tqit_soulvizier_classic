@@ -32,11 +32,16 @@ THE ARMS
   B3 PET_CARRY  a pet modifier's (petSkillName) parent spawns pets (spawnObjects) and every
                 resolving pet tier lists that pet skill in a skillNameN (else the modifier has
                 nothing to raise). Vanilla's one exception: Arc Discharge (16 of 20 wisps).
+                Where a tier carries it: its skillLevelN is 0 when present (vanilla 420 of
+                420: the modifier's points drive it), and a pet skill of a class vanilla
+                always triggers (PET_TRIGGERED_CLASSES) is named by a specialAttackNSkillName
+                on that tier (vanilla: every such tier; an untriggered attack is never cast).
   B4 DEP_CHAIN  a modifier's in-tree skillDependancy is its own parent or another modifier of
                 that same parent (vanilla 0 hits).
   B5 SHARED     no skill record sits in two mastery trees (vanilla, SV, SVAERA: 0).
-EXCEPTIONS: a named, pinned list, one debt id per (arm, subject); an exception that does not
-fire is STALE = FAIL. Golden panes 5 (Occult) / 6 (Hunting): B2..B5 findings are reported and
+EXCEPTIONS: a named, pinned list, one debt id per (arm, subject); a COLUMN exception also pins
+the cell the button is drawn at today, so it covers that one drawing and no other. An
+exception that does not fire is STALE = FAIL. Golden panes 5 (Occult) / 6 (Hunting): B2..B5 findings are reported and
 never fail (Will's hand-tuning under the A7 freeze); B1 fails everywhere.
 
 USAGE
@@ -62,29 +67,38 @@ from gate_mastery_live_panes import (Overlay, load_context, pc_trees, live_windo
 PIN_PATH = Path(__file__).resolve().parent / 'mastery_modifier_parents.json'
 MOD_CLASSES = ('Skill_Modifier', 'Skill_ProjectileModifier')
 ARMS = ('PIN', 'COLUMN', 'PET_CARRY', 'DEP_CHAIN', 'SHARED')
+# B3: pet-skill classes that vanilla AE names in a specialAttackNSkillName on EVERY pet tier
+# that carries them under a pet modifier (measured 2026-12-14 over all vanilla pet modifiers:
+# 174 tiers, 0 untriggered). Passives, toggles, auras and secondaries run without a trigger.
+PET_TRIGGERED_CLASSES = ('Skill_AttackProjectile', 'Skill_AttackProjectileAreaEffect',
+                         'Skill_AttackProjectileBurst', 'Skill_AttackSpell', 'Skill_AttackWave',
+                         'Skill_AttackWeapon', 'Skill_BuffRadius')
 
 _SPIRIT_DREAM_SHARED = ('drxsandsofsleep', 'drxsandsofsleep_troubleddreams', 'drxdistortionwave',
                         'drxdistortionwave_chaoticresonance',
                         'drxdistortionwave_psionicimmolation')
-# (arm, subject lower) -> (debt id, why). Subject = the modifier record (B1..B4) or the shared
-# record (B5).
+# (arm, subject lower) -> (debt id, why[, (x, y)]). Subject = the modifier record (B1..B4) or
+# the shared record (B5). The optional third item pins a COLUMN exception to the cell the
+# button is drawn at: drawn anywhere else, the finding FAILS and the exception goes STALE.
 EXCEPTIONS = {
     ('COLUMN', r'records\skills\warfare\drx_ancestralmod.dbr'):
         ('BL-R265-WIRING-1', "Lasting Legacy now modifies Ancestral Horn (R-265/R-266) but stays "
          "drawn at (328,31): the horn is on the top row (628,31), so vanilla's cell (directly "
-         "above the horn) does not exist; which top-row cell is Will's call (WIRING-1 question)."),
+         "above the horn) does not exist; which top-row cell is Will's call (WIRING-1 question).",
+         (328, 31)),
     ('COLUMN', r'records\skills\spirit\drxdeathchillaura_ravagesoftime.dbr'):
-        ('LAYOUT-1', "Ravages of Time (modifies Insidious Miasma, column 3) drawn in column 4 by "
-         "b77. The build107 LAYOUT lane moves it back to (328,279); DROP this exception when "
-         "that lane merges (it then goes STALE)."),
+        ('BL-R265-WIRING-3', "LAYOUT-1: Ravages of Time (modifies Insidious Miasma, column 3) "
+         "drawn in column 4 by b77. The build107 LAYOUT lane moves it back to (328,279); DROP "
+         "this exception when that lane merges (it then goes STALE).", (428, 279)),
     ('COLUMN', r'records\skills\spirit\drxdeathchillaura_necrosis.dbr'):
-        ('LAYOUT-1', "Necrosis (modifies Insidious Miasma, column 3) drawn in column 4 by b77. "
-         "The build107 LAYOUT lane moves it back to (328,155); DROP this exception when that "
-         "lane merges (it then goes STALE)."),
+        ('BL-R265-WIRING-3', "LAYOUT-1: Necrosis (modifies Insidious Miasma, column 3) drawn in "
+         "column 4 by b77. The build107 LAYOUT lane moves it back to (328,155); DROP this "
+         "exception when that lane merges (it then goes STALE).", (428, 155)),
 }
 for _t in _SPIRIT_DREAM_SHARED:
     EXCEPTIONS[('SHARED', r'records\xpack\skills\dream\%s.dbr' % _t)] = (
-        'STRUCTURE-4', "Patch 11.C cross-graft: the record sits in Spirit slots 26-30 and in the "
+        'BL-R265-WIRING-2', "STRUCTURE-4: Patch 11.C cross-graft: the record sits in Spirit "
+        "slots 26-30 and in the "
         "Dream tree. Cloning it would strand points saved under the shared path; what a Spirit "
         "plus Dream character sees is an in-game check owed (point in Sands of Sleep from the "
         "Spirit pane, check the Dream pane, save, reload).")
@@ -167,10 +181,11 @@ def load_pin(path=PIN_PATH):
 
 # --------------------------------------------------------------------------- arms
 class Finding:
-    __slots__ = ('arm', 'pn', 'subject', 'msg')
+    __slots__ = ('arm', 'pn', 'subject', 'msg', 'cell')
 
-    def __init__(self, arm, pn, subject, msg):
+    def __init__(self, arm, pn, subject, msg, cell=None):
         self.arm, self.pn, self.subject, self.msg = arm, pn, norm(subject), msg
+        self.cell = cell     # (x, y) of the drawn modifier, COLUMN findings only
 
     def key(self):
         return (self.arm, self.subject)
@@ -227,13 +242,15 @@ def run(ov, pin=None):
                 if pp is None:
                     F.append(Finding('COLUMN', pn, m, 'slot %d %s is drawn at (%s,%s) but its '
                                      'parent %s (slot %d) is not drawn'
-                                     % (i, _tail(m), pm[2], pm[3], _tail(par[1]), par[0])))
+                                     % (i, _tail(m), pm[2], pm[3], _tail(par[1]), par[0]),
+                                     (pm[2], pm[3])))
                 elif pm[0] != pp[0] or pm[0] is None or (pm[1] or 0) <= (pp[1] or 0):
                     F.append(Finding('COLUMN', pn, m, 'slot %d %s drawn at (%s,%s) c%s r%s, but it '
                                      'modifies slot %d %s drawn at (%s,%s) c%s r%s (vanilla: same '
                                      'column, higher row)'
                                      % (i, _tail(m), pm[2], pm[3], pm[0], pm[1], par[0],
-                                        _tail(par[1]), pp[2], pp[3], pp[0], pp[1])))
+                                        _tail(par[1]), pp[2], pp[3], pp[0], pp[1]),
+                                     (pm[2], pm[3])))
             mf = ov.fields(raw) or {}
             # B3 PET_CARRY
             ps = _first(mf.get('petSkillName'))
@@ -248,20 +265,48 @@ def run(ov, pin=None):
                                                                       _tail(par[1]), par[0])))
                 else:
                     miss, n = [], 0
+                    lvl, untrig = [], []
+                    pcls = str(ov.f1(ps, 'Class') or '')
                     for pet in pets:
                         pf = ov.fields(pet)
                         if pf is None:
                             continue
                         n += 1
-                        carried = any(k.startswith('skillName') and k[9:].isdigit() and v
-                                      and norm(_first(v)) == norm(ps) for k, v in pf.items())
-                        if not carried:
+                        ks = [k[9:] for k, v in pf.items() if k.startswith('skillName')
+                              and k[9:].isdigit() and v and norm(_first(v)) == norm(ps)]
+                        if not ks:
                             miss.append(_tail(pet))
+                            continue
+                        for j in ks:
+                            lv = _first(pf.get('skillLevel' + j))
+                            try:
+                                nz = lv not in (None, '') and float(lv) != 0
+                            except (TypeError, ValueError):
+                                nz = True
+                            if nz:
+                                lvl.append('%s skillLevel%s=%s' % (_tail(pet), j, lv))
+                        if pcls in PET_TRIGGERED_CLASSES and not any(
+                                k.startswith('specialAttack') and k.endswith('SkillName') and v
+                                and norm(_first(v)) == norm(ps) for k, v in pf.items()):
+                            untrig.append(_tail(pet))
                     if miss:
                         F.append(Finding('PET_CARRY', pn, m, '%s raises pet skill %s, but %d of %d '
                                          'pet tiers of %s do not list it (%s)'
                                          % (_tail(m), _tail(ps), len(miss), n, _tail(par[1]),
                                             ', '.join(miss[:4]) + (' ...' if len(miss) > 4 else ''))))
+                    if lvl:
+                        F.append(Finding('PET_CARRY', pn, m, '%s raises pet skill %s, but %d pet '
+                                         'tier slot(s) of %s carry it at a nonzero own level '
+                                         '(vanilla: 0, the modifier points drive it): %s'
+                                         % (_tail(m), _tail(ps), len(lvl), _tail(par[1]),
+                                            ', '.join(lvl[:4]) + (' ...' if len(lvl) > 4 else ''))))
+                    if untrig:
+                        F.append(Finding('PET_CARRY', pn, m, '%s raises pet skill %s (%s), but %d of '
+                                         '%d pet tiers of %s carry it with no '
+                                         'specialAttackNSkillName trigger, so the pet never casts '
+                                         'it (%s)' % (_tail(m), _tail(ps), pcls, len(untrig), n,
+                                                      _tail(par[1]), ', '.join(untrig[:4])
+                                                      + (' ...' if len(untrig) > 4 else ''))))
             # B4 DEP_CHAIN
             dep = norm(_first(mf.get('skillDependancy')) or '')
             if dep and dep in slot_of:
@@ -290,7 +335,8 @@ def run(ov, pin=None):
 def classify(findings, exceptions):
     failing, reported, excepted, fired = [], [], [], set()
     for f in findings:
-        if f.key() in exceptions:
+        e = exceptions.get(f.key())
+        if e is not None and (len(e) < 3 or e[2] == f.cell):
             fired.add(f.key())
             excepted.append(f)
         elif f.arm != 'PIN' and f.pn in GOLDEN_PANES:
@@ -308,13 +354,14 @@ def report(findings, exceptions, label):
     for f in sorted(failing, key=lambda f: (f.pn, f.arm, f.subject)):
         print('  FAIL  pane %-2d [%s] %s' % (f.pn, f.arm, f.msg))
     for f in sorted(excepted, key=lambda f: (f.pn, f.arm)):
-        d, why = exceptions[f.key()]
+        d, why = exceptions[f.key()][:2]
         print('  EXCEPTED pane %-2d [%s] %s -> %s: %s' % (f.pn, f.arm, f.msg, d, why))
     for f in sorted(reported, key=lambda f: (f.pn, f.arm)):
         print('  GOLDEN-REPORT (%s) pane %-2d [%s] %s' % (GOLDEN_PANES[f.pn], f.pn, f.arm, f.msg))
     for k in stale:
-        print('  FAIL  [STALE_EXCEPTION] %s %s no longer fires - remove it and close %s'
-              % (k[0], k[1], exceptions[k][0]))
+        print('  FAIL  [STALE_EXCEPTION] %s %s no longer fires%s - remove it and close %s'
+              % (k[0], k[1], ' at its pinned cell %s' % (exceptions[k][2],)
+                 if len(exceptions[k]) > 2 else '', exceptions[k][0]))
     ok = not failing and not stale
     print('RESULT: %s - %d failing, %d excepted, %d golden reported, %d stale'
           % ('PASS' if ok else 'FAIL', len(failing), len(excepted), len(reported), len(stale)))
@@ -477,7 +524,10 @@ def negtest(arz_path, game_dir):
     SPLASH = r'records\xpack4\skills\neidan\splash.dbr'
     HAM = r'records\skills\warfare\drxhamstring.dbr'
     LL = r'records\skills\warfare\drx_ancestralmod.dbr'
+    LL_BTN = r'records\ingameui\player skills\mastery 1\skill28.dbr'
     RW = r'records\skills\nature\drx_nymph_petmodifier_rootwave.dbr'
+    RWP = r'records\skills\nature\drx_nymph_petskill_rootwave.dbr'
+    NYMPH20 = r'records\skills\nature\pet\sylvannymph_20.dbr'
 
     def pf(rec):
         f = ov.fields(rec)
@@ -507,6 +557,14 @@ def negtest(arz_path, game_dir):
                 f[field] = [val]
         return m
 
+    def m_untrigger(p):  # every nymph tier keeps the root wave but loses its trigger
+        for t in range(1, 21):
+            NY = r'records\skills\nature\pet\sylvannymph_%02d.dbr' % t
+            f = p.setdefault(norm(NY), pf(NY))
+            for k in [k for k, v in f.items() if k.startswith('specialAttack')
+                      and k.endswith('SkillName') and v and norm(_first(v)) == norm(RWP)]:
+                f.pop(k)
+
     def m_ocount(p):     # Occult: move the last modifier one slot up past its parent (swap)
         f = p.setdefault(norm(OCC), pf(OCC))
         nm = names(f)
@@ -535,6 +593,14 @@ def negtest(arz_path, game_dir):
          {('PIN', norm(RW)), ('COLUMN', norm(RW)), ('PET_CARRY', norm(RW))}, {}),
         ('sylvannymph_07 drops the root wave (skillName5)', m_field(NYMPH07, 'skillName5', None),
          {('PET_CARRY', norm(RW))}, {}),
+        ('all 20 nymph tiers lose the root wave trigger (specialAttack3SkillName)', m_untrigger,
+         {('PET_CARRY', norm(RW))}, {}),
+        ('sylvannymph_20 carries the root wave at its own level 3 (skillLevel5)',
+         m_field(NYMPH20, 'skillLevel5', 3), {('PET_CARRY', norm(RW))}, {}),
+        ('Lasting Legacy button moved to (128,403): its cell-pinned exception does not cover it',
+         lambda p: (m_field(LL_BTN, 'bitmapPositionX', 128)(p),
+                    m_field(LL_BTN, 'bitmapPositionY', 403)(p)),
+         {('COLUMN', norm(LL)), ('STALE', norm(LL))}, {}),
         ('splash requires Shen Pao again (Wave 2 dependency)',
          m_field(SPLASH, 'skillDependancy', r'records\xpack4\skills\neidan\shenpao.dbr'),
          {('DEP_CHAIN', norm(SPLASH))}, {}),

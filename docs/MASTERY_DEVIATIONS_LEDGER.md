@@ -148,11 +148,16 @@ Audit diagnosis: cleanest tree; only real deficit = pet uptime. *(MASTERY_AUDIT_
   `skillDependancy → drxonslaught_ignorepain`. Tag `tagSkillName011` "Hamstring". build107 (R-265/R-266):
   inserted at slot 15, right after Onslaught's modifiers 12..14, so it modifies Onslaught (old slots
   15..25 moved to 16..26); from the first port to build105 it sat at slot 26 and bound to Ancestral Horn.
-- `drx_clubslam.dbr` - **Slam**, slot 28 (27 until build105) / UI M1 skill26 (328,31). SVAERA graft (`d10f04c`); a
+- `drx_clubslam.dbr` - **Slam**, slot 28 (27 until build105) / UI M1 skill26, live cell (328,403) (the graft
+  draws it at (328,31); `tools/patches/mastery_unlock_alignment.py` moves it to column 3 row 1). SVAERA graft (`d10f04c`); a
   cyclops-club ground-slam line AoE (`Skill_AttackWave`, anim `Hew`). **Depends on GROUP 0** (§2).
-- `drx_clubslam_fissure.dbr` - **Fissure**, slot 29 (28 until build105) / UI skill27 (328,217, circular). Slam modifier.
-- `drx_ancestralmod.dbr` - **Lasting Legacy**, slot 27 / UI skill28 (328,341, circular). Ancestral-Horn modifier.
+- `drx_clubslam_fissure.dbr` - **Fissure**, slot 29 (28 until build105) / UI skill27, live cell (328,341, circular;
+  graft cell (328,217), moved to row 2 by `mastery_unlock_alignment`). Slam modifier.
+- `drx_ancestralmod.dbr` - **Lasting Legacy**, slot 27 / UI skill28, live cell (328,31, circular; graft cell (328,341),
+  moved to row 7 by `mastery_unlock_alignment`). Ancestral-Horn modifier.
   build107 (R-265/R-266): slot 27 directly after Ancestral Horn (26); at slot 29 to build105 it bound to Slam.
+  Its drawing stays at (328,31) as a NAMED DEFAULT: vanilla draws it directly above the horn, but the horn
+  is on the top row (628,31), so that cell does not exist; the cell is Will's call (`BL-R265-WIRING-1`).
 - New SV tags authored via the data path: `tagSlam_NAME/DESC`, `tagSlam_FissureNAME/DESC`.
 
 **(b) MODIFIED (Wave 2, `e57ca7e`):**
@@ -445,8 +450,11 @@ for Neidan is the shared anim rows. So Neidan = **anim-only adoption + our own t
 
 **(a) ADDED:** none (0 new skills).
 **(b) MODIFIED (Wave-2 base→mod overrides, `e57ca7e`):** `neidanmastery` Life 900→1050;
-`terracotta_servant` petLimit `[1×9,2]` → `[1×7,2,2,3]`; `deathbomb` `skillCastChance` 33→45; `splash`
-+`skillDependancy = shenpao` (attaches the previously dead unattached ML40 modifier).
+`terracotta_servant` petLimit `[1×9,2]` → `[1×7,2,2,3]`; `deathbomb` `skillCastChance` 33→45. Until build105
+Wave 2 also gave `splash` (Spreading Influence) `+skillDependancy = shenpao`; build107 (R-265/R-266) deletes that
+step: by tree order splash modifies Huangdi's Favor (vanilla, SVAERA and its own text agree), so the Shen Pao
+lock only gated it behind an unrelated skill. The mod no longer carries a splash record; the game serves the
+vanilla one, which has no dependency.
 **(c) ANIM/GRANTED:** Neidan **Shen Pao** + **Smoke Cloud** (`Ensnare`) and **Chi Realignment**
 (`ThunderClap`) become fully castable via C4/GROUP-0 (§2) - the audit's #1 Neidan fix.
 **(d) UI/PANEL:** none.
