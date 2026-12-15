@@ -86,14 +86,20 @@ EXCEPTIONS = {
          "drawn at (328,31): the horn is on the top row (628,31), so vanilla's cell (directly "
          "above the horn) does not exist; which top-row cell is Will's call (WIRING-1 question).",
          (328, 31)),
-    ('COLUMN', r'records\skills\spirit\drxdeathchillaura_ravagesoftime.dbr'):
-        ('BL-R265-WIRING-3', "LAYOUT-1: Ravages of Time (modifies Insidious Miasma, column 3) "
-         "drawn in column 4 by b77. The build107 LAYOUT lane moves it back to (328,279); DROP "
-         "this exception when that lane merges (it then goes STALE).", (428, 279)),
-    ('COLUMN', r'records\skills\spirit\drxdeathchillaura_necrosis.dbr'):
-        ('BL-R265-WIRING-3', "LAYOUT-1: Necrosis (modifies Insidious Miasma, column 3) drawn in "
-         "column 4 by b77. The build107 LAYOUT lane moves it back to (328,155); DROP this "
-         "exception when that lane merges (it then goes STALE).", (428, 155)),
+    # build107 integration (BL-R265-WIRING-3 CLOSED): the two transient LAYOUT-1 exceptions
+    # for Ravages of Time / Necrosis are DELETED (the layout lane draws them back in Insidious
+    # Miasma's column 3, so they went STALE); the layout lane's NAMED DEFAULT re-homes the
+    # Spirit-pane copies of Distortion Wave's two shared Dream modifiers off column 3 instead,
+    # so they carry the cell-pinned COLUMN exceptions now (BL-R266-LAYOUT-1, Will's review).
+    ('COLUMN', r'records\xpack\skills\dream\drxdistortionwave_chaoticresonance.dbr'):
+        ('BL-R266-LAYOUT-1', "LAYOUT-1 NAMED DEFAULT (R-266): the Spirit-pane copy of Chaotic "
+         "Resonance (modifies Distortion Wave, column 3) sits on (428,279), the only free tier-3 "
+         "cell, so Insidious Miasma's upgrades return to SV 0.98i's cells; correct in the Dream "
+         "pane. Way back: the four b77 cells in mastery_unlock_alignment _MOVES.", (428, 279)),
+    ('COLUMN', r'records\xpack\skills\dream\drxdistortionwave_psionicimmolation.dbr'):
+        ('BL-R266-LAYOUT-1', "LAYOUT-1 NAMED DEFAULT (R-266): the Spirit-pane copy of Psionic "
+         "Immolation (modifies Distortion Wave, column 3) sits on (228,155), a free tier-5 cell "
+         "off every line; correct in the Dream pane. Way back: the four b77 cells.", (228, 155)),
 }
 for _t in _SPIRIT_DREAM_SHARED:
     EXCEPTIONS[('SHARED', r'records\xpack\skills\dream\%s.dbr' % _t)] = (
@@ -453,6 +459,14 @@ CONTROL_SIGNATURE = {
     ('DEP_CHAIN', r'records\skills\warfare\drxhamstring.dbr'),
     ('DEP_CHAIN', r'records\xpack4\skills\neidan\splash.dbr'),
     ('STALE', r'records\skills\warfare\drx_ancestralmod.dbr'),
+    # build107 integration: build105 draws Ravages of Time / Necrosis in column 4 (b77; the
+    # layout lane's LAYOUT-1 finding, no longer excepted), and draws Chaotic Resonance /
+    # Psionic Immolation in Distortion Wave's column 3, so their new cell-pinned exceptions
+    # do not fire there (STALE).
+    ('COLUMN', r'records\skills\spirit\drxdeathchillaura_ravagesoftime.dbr'),
+    ('COLUMN', r'records\skills\spirit\drxdeathchillaura_necrosis.dbr'),
+    ('STALE', r'records\xpack\skills\dream\drxdistortionwave_chaoticresonance.dbr'),
+    ('STALE', r'records\xpack\skills\dream\drxdistortionwave_psionicimmolation.dbr'),
 }
 
 

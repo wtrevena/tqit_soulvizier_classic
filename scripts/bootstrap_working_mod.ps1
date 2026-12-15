@@ -370,6 +370,10 @@ $golemAssets = Join-Path $RepoRoot 'assets\runegolem'
 # build107 (R-265): _DRX_Meshes.arc also carries Dream Image's 5 SVAERA run clips, and
 # _DRX_Effects.arc (Frost Nova's SVAERA .pfx + its one texture) joins the list; both are
 # rebuilt by tools/build_b107_drx_arcs.py. Way back: drop '_DRX_Effects.arc' here.
+# build107 (R-266, layout lane LAYOUT-4): _DRX_Textures.arc now holds 12 members, the 4
+# golem icons plus SVAERA's own 8 graft icons (Fissure, Burning Bolts, Flame Arch, Frost
+# Nova, up and down; md5-pinned by tools/drx_textures_members.py). The build107 arz and
+# these three arcs ship TOGETHER (work, DEV and dist), or those icons and effects go blank.
 $golemArcs = @('_DRX_Meshes.arc', '_DRX_Textures.arc', '_DRX_Effects.arc')
 $golemStaged = 0
 foreach ($ga in $golemArcs) {

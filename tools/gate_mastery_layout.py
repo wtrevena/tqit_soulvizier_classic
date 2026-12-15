@@ -190,9 +190,6 @@ LAYOUT_EXCEPTIONS.update({
         ('LAYOUT-1', 'NAMED DEFAULT (R-266): the Spirit-pane copy of Psionic Immolation sits on '
          '(228,155), a free tier-5 cell off every line beside Distortion Wave\'s column. It binds '
          'to Distortion Wave by tree order as before.'),
-    (P8, 'DUP_ICON', r'ingameui\icons\skills\nature\silvannymphdown01.tex'):
-        ('WIRING-2', 'DELETE-ON-MERGE of fix/b107-wiring: Sylvan Protection shows the Sylvan '
-         'Nymph\'s down picture too (the down half of the DUP_ICON below).'),
     # --- needs an in-game look (plan NOT FIXING, STRUCTURE-10) -------------------------------
     (P7, 'BAR_HOOK', _hook_subject(_SPI + 'drxlifedrain.dbr', _SPI + 'drxbonepetsummons.dbr')):
         ('STRUCTURE-10', 'NEEDS_IN_GAME_LOOK: Relentless Evil\'s SV 2-tile gutter line lives on '
@@ -208,22 +205,16 @@ LAYOUT_EXCEPTIONS.update({
         ('STRUCTURE-10', 'NEEDS_IN_GAME_LOOK: the only line on Phantasm\'s cell is Dream Surge\'s '
          'pet gutter line (above), not one of Phantasm\'s ancestors; same in build105. Settled '
          'with the in-game look of that line.'),
-    # --- DELETE-ON-MERGE: owned and fixed by the build107 WIRING lane -------------------------
-    (P1, 'MOD_COLUMN', _WAR + 'drxhamstring.dbr'):
-        ('WIRING-1', 'DELETE-ON-MERGE of fix/b107-wiring: Hamstring binds by tree order to '
-         'Ancestral Horn (column 6), drawn in Onslaught\'s column 4.'),
-    (P1, 'BAR_CHILD_PLAIN', _hook_subject(_WAR + 'drxonslaught.dbr', _WAR + 'drxhamstring.dbr')):
-        ('WIRING-1', 'DELETE-ON-MERGE of fix/b107-wiring: Onslaught\'s line runs behind Hamstring '
-         '(row 4) with a plain tile; the wiring lane sets the junction.'),
-    (P8, 'MOD_COLUMN', _NAT + 'drx_nymph_petmodifier_rootwave.dbr'):
-        ('WIRING-2', 'DELETE-ON-MERGE of fix/b107-wiring: Sylvan Protection binds by tree order '
-         'to Earthbind, drawn below it.'),
-    (P8, 'BAR_BEHIND', _hook_subject(_NAT + 'drxbriarward.dbr', _NAT + 'drx_nymph_petmodifier_rootwave.dbr')):
-        ('WIRING-2', 'DELETE-ON-MERGE of fix/b107-wiring: Sylvan Protection is drawn on Briar '
-         'Ward\'s line; the wiring lane moves it under the Sylvan Nymph.'),
-    (P8, 'DUP_ICON', r'ingameui\icons\skills\nature\silvannymphup01.tex'):
-        ('WIRING-2', 'DELETE-ON-MERGE of fix/b107-wiring: Sylvan Protection shows the Sylvan '
-         'Nymph\'s picture (LINEAGE-7 Nature part); the wiring lane points it at XPack3\'s own.'),
+    # --- build107 integration: the 6 DELETE-ON-MERGE exceptions of fix/b107-wiring are DELETED
+    # (Hamstring MOD_COLUMN + Onslaught>Hamstring BAR_CHILD_PLAIN, WIRING-1; Sylvan Protection
+    # MOD_COLUMN, Briar Ward>Sylvan Protection BAR_BEHIND and the two DUP_ICON halves, WIRING-2:
+    # the wiring lane fixed all six). They now sit in CONTROL_BUILD105 instead. The wiring
+    # merge brings one new finding, owned by the wiring lane's named default: -------------------
+    (P1, 'MOD_COLUMN', _WAR + 'drx_ancestralmod.dbr'):
+        ('BL-R265-WIRING-1', 'NAMED DEFAULT (R-265/R-266, wiring lane): Lasting Legacy now '
+         'modifies Ancestral Horn (628,31) by tree order but stays drawn at (328,31): the horn is '
+         'on the top row, so vanilla\'s cell directly above it does not exist; which top-row '
+         'cell is Will\'s call. Cell-pinned below (same pin as gate_mastery_binding).'),
 })
 
 # CELL_PIN: the LAYOUT-1 named-default cells. The LAYOUT-1 exceptions above hold only while
@@ -234,10 +225,13 @@ PINNED_CELLS = {
     (P7, _SPI + 'drxdeathchillaura_necrosis.dbr'): (328, 155),
     (P7, _DRM + 'drxdistortionwave_chaoticresonance.dbr'): (428, 279),
     (P7, _DRM + 'drxdistortionwave_psionicimmolation.dbr'): (228, 155),
+    # build107 integration: the wiring lane's Lasting Legacy named default (BL-R265-WIRING-1).
+    (P1, _WAR + 'drx_ancestralmod.dbr'): (328, 31),
 }
 
 # The build105 `8317da99` signature (--control): the reproduction of LAYOUT-1..4 + the
-# DELETE-ON-MERGE wiring items, which do fire on build105 and so are excepted there.
+# six wiring findings (their DELETE-ON-MERGE exceptions were deleted at the build107
+# integration, so on build105 they now fail and are pinned here).
 CONTROL_BUILD105 = {
     ('7', 'MOD_COLUMN', _SPI + 'drxdeathchillaura_ravagesoftime.dbr'),          # LAYOUT-1
     ('7', 'MOD_COLUMN', _SPI + 'drxdeathchillaura_necrosis.dbr'),               # LAYOUT-1
@@ -279,6 +273,14 @@ CONTROL_BUILD105 = {
     ('7', 'CELL_PIN', _SPI + 'drxdeathchillaura_necrosis.dbr'),
     ('7', 'CELL_PIN', _DRM + 'drxdistortionwave_chaoticresonance.dbr'),
     ('7', 'CELL_PIN', _DRM + 'drxdistortionwave_psionicimmolation.dbr'),
+    # build107 integration: the six wiring findings build105 shows, no longer excepted (their
+    # DELETE-ON-MERGE exceptions were deleted when fix/b107-wiring merged).
+    ('1', 'MOD_COLUMN', _WAR + 'drxhamstring.dbr'),                                    # WIRING-1
+    ('1', 'BAR_CHILD_PLAIN', _hook_subject(_WAR + 'drxonslaught.dbr', _WAR + 'drxhamstring.dbr')),
+    ('8', 'MOD_COLUMN', _NAT + 'drx_nymph_petmodifier_rootwave.dbr'),                  # WIRING-2
+    ('8', 'BAR_BEHIND', _hook_subject(_NAT + 'drxbriarward.dbr', _NAT + 'drx_nymph_petmodifier_rootwave.dbr')),
+    ('8', 'DUP_ICON', r'ingameui\icons\skills\nature\silvannymphup01.tex'),
+    ('8', 'DUP_ICON', r'ingameui\icons\skills\nature\silvannymphdown01.tex'),
 }
 
 

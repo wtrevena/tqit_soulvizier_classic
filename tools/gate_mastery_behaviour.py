@@ -76,13 +76,13 @@ _ASSET_RE = re.compile(rb'[A-Za-z0-9_][A-Za-z0-9_\\/ .\-]*?\.(?:tex|ssh|pfx|msh)
 # (arm, subject record lowercased, detail substring lowercased) -> reason
 EXCEPTIONS = {
     ('B4', r'records\skills\stealth\drxpet\drx_shadowdemon_', 'xxxdrx_demon_link_attack'):
-        "Occult Darklings tiers 07..20 name the switched-off 'xxx' link attack (golden, "
-        "R-266 GOLDEN-2): the golden lane repairs it; the integrator DROPS this exception "
-        "after that merge (it turns STALE, i.e. RED, once the reference resolves)",
-    ('B5', r'records\skills\stealth\drxpet\drx_shadowdemon_', 'drx_demon_death_soundpak'):
-        "Occult Darklings deathSound1 names drxpet\\drx_demon_death_soundpak.dbr; the record "
-        "sits in drxpet\\drx_pet_fx\\ (SV 0.98i slip, SVAERA repointed it). Golden (R-266 "
-        "GOLDEN-3): the golden lane's call; the integrator DROPS this exception if it fixes it",
+        "Occult Darklings tiers 07..20 name the switched-off 'xxx' link attack. GOLDEN-2c "
+        "withdrawn (golden lane round 2): the real attack costs 80000 mana vs a 45..102 pool "
+        "(SV switched it off twice), so repointing would change nothing; Will's call "
+        "(BL-R266-GOLDEN-1). KEPT at the build107 integration",
+    # build107 integration: the B5 exception for drxpet\drx_demon_death_soundpak.dbr is
+    # DELETED: the golden lane's GOLDEN-3 adds that SoundPak record at the missing path (SV's
+    # own drx_pet_fx soundpak, 15 fields), so the reference resolves and it went STALE.
     ('B5', r'records\skills\stealth\drxpet\drx_', 'xxxrecords\\sounds\\soundpak\\spells\\'):
         "Occult Darklings pet skills (drx_1stboom_chain_synergy skillHitSound, drx_petskill_boom "
         "and _display skillSwipeSound) carry SV 0.98i's own 'xxx'-prefixed switch-off of a "

@@ -97,7 +97,7 @@ E. STORM (m4) broken button. skill25 (col1 row3) points skillName at
    already the live Inversion button.
 
 BUILD107 CORRECTIONS (R-266, lane fix/b107-layout; record: the R-266 layout lane entry in
-docs/BACKLOG.md, its open debts BL-R266-DEBT-L*):
+docs/BACKLOG.md, its open debts BL-R266-LAYOUT-*):
   A. (LAYOUT-1) Ravages of Time and Necrosis modify INSIDIOUS MIASMA, not Death Chill Aura
      (drxspiritskilltree slots 6/7 bind to drxspiritward slot 5). Moving them to col4 put them
      under Dark Covenant (Necrosis on its plain line) and left Miasma's own line
