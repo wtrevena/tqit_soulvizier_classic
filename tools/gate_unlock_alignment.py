@@ -21,31 +21,33 @@ Wired into the DB build right after the A7 golden guard (build_svc_database.py) 
 green build is unlock-aligned by construction. A planted drifted tier fails the gate
 (negative test: --negtest).
 
+PANES (R-265/R-266 WIRING-5, audit LINEAGE-13): the LIVE panes the AE HUD draws, read
+exactly as tools/gate_mastery_live_panes.py reads them - the mod arz OVER the base arz,
+every skillCtrlPaneN of the AE skills windows: xpack3 mastery 1-10 plus the xpack4
+Neidan pane 11 (the base layer can serve a pane, so the base arz is required; resolved
+through tools/check_build_inputs.py when not given). Until build107 this gate read the
+non-live ingameui twins of panes 1-8 (then byte-equal to the live ones) and never read
+Runemaster (10) or Neidan (11). Panes 1-9 must be the mod's own (R-262).
+
 usage:
-  validate : py tools/gate_unlock_alignment.py <arz>
-  negtest  : py tools/gate_unlock_alignment.py <arz> --negtest
+  validate : py tools/gate_unlock_alignment.py <arz> [<base database.arz>]
+  negtest  : py tools/gate_unlock_alignment.py <arz> [<base database.arz>] --negtest
 exit codes: 0 = PASS, 1 = one or more live buttons drift, 2 = usage/load error.
 """
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from arz_patcher import ArzDatabase  # noqa: E402
+from gate_mastery_live_panes import load_context, live_windows, norm, MAX_PANES  # noqa: E402
 
 _ROW_FROM_Y = {403: 1, 341: 2, 279: 3, 217: 4, 155: 5, 93: 6, 31: 7}
 _TIER_THRESHOLD = {1: 1, 2: 4, 3: 10, 4: 16, 5: 24, 6: 32, 7: 40}
 
-# masteries 1-8 UI dir (fix_mastery_panel_buttons writes the live xpack3 copies from
-# these lists) + m9 (Dream) = the LIVE AE pane, records\xpack3\ui\skills\mastery 9\
-# (R-262: the AE HUD draws xpack4 skillswindow -> xpack3 mastery N panectrl; until
-# R-262 the mod never wrote the Dream one, so this gate read the non-live xpack pane
-# and could not see what the player saw). The Dream pane MUST be in the mod arz.
-_PANECTRL = ([("records\\ingameui\\player skills\\mastery %d\\panectrl.dbr" % m, m)
-              for m in range(1, 9)]
-             + [("records\\xpack3\\ui\\skills\\mastery 9\\panectrl.dbr", 9)])
-_REQUIRED_PANES = {9}
+# The mod must own the live panes 1-9 (fix_mastery_panel_buttons writes 1-8, R-262 the
+# Dream pane 9); else the base game's pane would be drawn instead.
+_REQUIRED_PANES = set(range(1, 10))
 
-# ── REQ-EXCEEDS-ROW WAIVER MANIFEST (13; b74 audit §5) ────────────────────────
+# ── REQ-EXCEEDS-ROW WAIVER MANIFEST (13 b74 audit §5 + 2 vanilla Runemaster) ────────────────────────
 # skill basename (no .dbr, lowercase) -> SV-faithful citation. Each is tier==row
 # (only skillMasteryLevelRequired lifts the effective gate above the row threshold);
 # vanilla ships 14 of the same modifier/leaf chain-slot class. 11 of 13 match SV098's
@@ -65,6 +67,10 @@ _REQ_WAIVERS = {
     "drxvisionofdeath":               "SV098 req5  on row1/thr1  (Vision of Death; audit §5)",
     "drxsoulsiphontotem":             "overlay, no SV098 GT, +1 benign (audit §5)",
     "drxplague_fatigue":              "SV098 req18 on row4/thr16 (Plague modifier; audit §5)",
+    # build107 (pane 10 now read): two VANILLA AE Runemaster records the mod never edits
+    # (served from the base arz, byte-identical) - vanilla's own shape of this class.
+    "arcattack":                      "vanilla AE req15 on row2/thr4 (Runemaster, base record)",
+    "shamanrage":                     "vanilla AE req12 on row2/thr4 (Runemaster, base record)",
 }
 
 
@@ -72,51 +78,55 @@ def _first(v):
     return (v[0] if v else None) if isinstance(v, list) else v
 
 
-def _load(arz_path):
-    return ArzDatabase.from_arz(Path(arz_path))
+def _live_panes(ov):
+    """[(pane number, pane record)] over every live AE skills window, de-duplicated."""
+    out, seen = [], set()
+    for win in live_windows(ov):
+        wf = ov.fields(win)
+        for pn in range(1, MAX_PANES + 1):
+            p = wf.get('skillCtrlPane%d' % pn)
+            p = p[0] if isinstance(p, list) and p else p
+            if p and (pn, norm(p)) not in seen:
+                seen.add((pn, norm(p)))
+                out.append((pn, p))
+    return out
 
 
-def _resolver(db):
-    nl = {n.lower().replace('/', '\\'): n for n in db.record_names()}
-
-    def R(rec):
-        rec = str(rec).replace('/', '\\')
-        return rec if db.has_record(rec) else nl.get(rec.lower())
-    return R
-
-
-def validate(arz_path, plant_drift=False):
+def validate(arz_path, plant_drift=False, base_arz=None):
     print("=" * 72)
-    print("UNLOCK-ALIGNMENT GATE (b77)")
+    print("UNLOCK-ALIGNMENT GATE (b77; live panes 1-11 since build107)")
     print("  arz :", arz_path)
-    db = _load(arz_path)
-    R = _resolver(db)
+    if base_arz is None:
+        import check_build_inputs
+        base_arz = check_build_inputs.resolve('base_arz', None, verbose=False)
+    print("  base:", base_arz)
+    ov = load_context(arz_path, str(Path(base_arz).resolve().parent.parent),
+                      base_arz=str(base_arz))
 
     if plant_drift:
         # negative test: pick a live, tiered button and corrupt its tier so the gate
         # MUST fail. Fire Nova (Earth m3 skill25) is a known live tier-7 button post-fix.
-        target = R("records\\skills\\earth\\drx_firenova.dbr")
-        if target:
-            db.set_field(target, "skillTier", 3, 0)  # 3 != drawn row7 -> must be caught
+        target = "records\\skills\\earth\\drx_firenova.dbr"
+        f = ov.fields(target)
+        if f is not None:
+            f = dict(f)
+            f["skillTier"] = [3]                      # 3 != drawn row7 -> must be caught
+            ov = ov.with_patch({norm(target): f})
             print("  [negtest] planted drxfirenova skillTier=3 (drawn row7) - gate MUST fail")
 
     checked = tier_drift = req_over = waived = skipped = 0
     fails = []
-    for pc_path, mslot in _PANECTRL:
-        pc = R(pc_path)
-        if pc is None:
-            if mslot in _REQUIRED_PANES:
-                fails.append("m%d live pane %s is NOT in the mod arz (the base game's pane "
-                             "would be drawn instead - R-262)" % (mslot, pc_path))
-            continue
-        lst = db.get_field_value(pc, "tabSkillButtons") or []
-        if not isinstance(lst, list):
-            lst = [lst]
-        for entry in lst:
-            btn = R(entry)
-            if btn is None or "\\mastery.dbr" in str(entry).lower():
+    panes = _live_panes(ov)
+    for need in sorted(_REQUIRED_PANES - {pn for pn, p in panes if ov.where(p) == 'mod'}):
+        fails.append("m%d live pane is NOT in the mod arz (the base game's pane would be "
+                     "drawn instead - R-262)" % need)
+    for mslot, pc in panes:
+        lst = (ov.fields(pc) or {}).get("tabSkillButtons") or []
+        for k, entry in enumerate(lst):
+            bf = ov.fields(entry)
+            if bf is None or k == 0 or "\\mastery.dbr" in str(entry).lower():
                 continue
-            y = _first(db.get_field_value(btn, "bitmapPositionY"))
+            y = _first(bf.get("bitmapPositionY"))
             if y is None:
                 continue
             row = _ROW_FROM_Y.get(int(y))
@@ -124,16 +134,17 @@ def validate(arz_path, plant_drift=False):
                 fails.append("m%d %s OFF-GRID (y=%s not a lattice row)"
                              % (mslot, str(entry).rsplit('\\', 1)[-1], y))
                 continue
-            sn = _first(db.get_field_value(btn, "skillName"))
-            sk = R(sn) if sn else None
-            if sk is None:
+            sn = _first(bf.get("skillName"))
+            sf = ov.fields(sn) if sn else None
+            if sf is None:
                 fails.append("m%d %s dangling skillName %r (no skill record)"
                              % (mslot, str(entry).rsplit('\\', 1)[-1], sn))
                 continue
+            sk = sn
             checked += 1
-            base = str(sk).rsplit('\\', 1)[-1].lower()[:-4]
-            tier = _first(db.get_field_value(sk, "skillTier"))
-            req = _first(db.get_field_value(sk, "skillMasteryLevelRequired"))
+            base = str(sk).replace('/', '\\').rsplit('\\', 1)[-1].lower()[:-4]
+            tier = _first(sf.get("skillTier"))
+            req = _first(sf.get("skillMasteryLevelRequired"))
             try:
                 reqn = int(req) if req is not None else 0
             except (TypeError, ValueError):
@@ -178,10 +189,10 @@ def main(argv):
         return 2
     neg = "--negtest" in args
     args = [a for a in args if a != "--negtest"]
-    if not args:
-        print("usage: py tools/gate_unlock_alignment.py <arz> [--negtest]")
+    if not args or len(args) > 2:
+        print("usage: py tools/gate_unlock_alignment.py <arz> [<base database.arz>] [--negtest]")
         return 2
-    rc = validate(args[0], plant_drift=neg)
+    rc = validate(args[0], plant_drift=neg, base_arz=args[1] if len(args) == 2 else None)
     if neg:
         # invert: the negative test PASSES iff the gate FAILED on the planted drift.
         if rc == 0:

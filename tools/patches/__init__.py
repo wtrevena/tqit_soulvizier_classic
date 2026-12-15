@@ -120,6 +120,8 @@ REGISTRY = [
                             # disjoint - upgrades the bossarena chain in place + adds 1 champion + 1 soul
     'hunting_occult_improvements',  # build37: Will-approved H/O skill edits; runs late (was the
                                     # finalization-phase interim call) so it wins any collision
+    'occult_hunting_r266',  # R-266 (build107) golden lane: Dark Invigoration, Darklings, Hunting icons
+    'hunting_stray_offtiles',  # R-266 GOLDEN-6b (build107): 4 Hunting stray single Off connector tiles
     'damage_display',       # build38: restore AE floating combat-text FontStyles on xpack
                             # gameengine (SV's pre-AE record lacks them; touches only gameengine)
     'death_xp_penalty',     # b93 (Will R-80 2026-07-27) + R-254 (Will 2026-08-14, "another
@@ -371,6 +373,9 @@ REGISTRY = [
                             # R-94 quarrysmark pin + b98 Maenad-clip provenance are RETIRED -
                             # see the reconciliation block in its docstring). Negative test:
                             # py tools/patches/toxeus_hunt_encounter.py --negtest
+    'occult_hunting_recharge',  # R-266 GOLDEN-6 (build107): O/H recharge stand-ins; text lane FALLBACK -> set its ROUTE='fallback' (never drop).
+                            # AFTER toxeus_hunt_encounter on purpose: that module clones drxflashpowder into
+                            # svc_hunt_rundown, which must keep its build105 bytes.
     'enslaver_shroud',      # b98 (Will 2026-07-28, R-95): the Enslaver's PERSISTENT black shroud.
                             # He ALREADY carries the marauders' shadowcloak pak on
                             # charFxPakRunningNames - a channel that only renders while RUNNING,
@@ -1568,6 +1573,18 @@ REGISTRY = [
                             #                   py tools/gate_guaranteed_drops_measured.py [arz]
                             # Self test:     py tools/patches/phantom_loot_slots.py --selftest
                             # Negative test: py tools/patches/phantom_loot_slots.py --negtest
+    'mastery_wiring_b107',  # build107 (R-265/R-266) wiring lane: bar junctions + nymph root wave
+    'b107_behaviour',       # build107 (R-265): inherited sound + shader refs (behaviour lane)
+                            # (integration: disjoint records from mastery_wiring_b107; lane
+                            # merge order wiring then behaviour, both before 'visuals')
+    'tooltip_desc_fixes',   # b107 TEXT lane (R-266): Rend Armor / Ravages of Time / Necrosis
+                            # repointed onto own description tags (skillBaseDescription only)
+    'recharge_display',     # b107 TEXT-LANE-1 (R-266): SV recharge stand-ins off every
+                            # player-visible skill outside Occult/Hunting; pairs with
+                            # build_text_arc TEXT_BASE_RESTORE_TAGS. Late on purpose: sweeps
+                            # every earlier writer. Gate: py tools/gate_recharge_display.py
+                            # (integration: placed after mastery_wiring_b107 and b107_behaviour
+                            # so the sweep reads every build107 writer; neither writes a stand-in)
     'visuals',              # build37: DB precondition invariant (writes nothing) - keep LAST
 ]
 

@@ -73,6 +73,10 @@ THE INVARIANTS (per live button, then per tree)
                       skillTier 5 (lit at 16, refusing points until 24); gate_unlock_alignment
                       reads panes 1-9 only, so nothing saw it. Vanilla AE: 0 findings.
   Structural: PANE_MISSING / NO_TREE (a live pane or its tree does not resolve) always fail.
+  L10..L13, L9b (build107 LAYOUT-5): the DRAWING arms (modifier column, connector lines read
+                      from the buff / pet record, duplicate pictures, recursive tier) live in
+                      tools/gate_mastery_layout.py with their own exceptions, negtest and
+                      controls; validate() runs them on every build through its hook.
 
 EXCEPTIONS: a named, pinned list (`EXCEPTIONS`), one BL debt id per (pane, kind, subject),
 never a silent skip. Golden panes 5 (Occult) and 6 (Hunting) are Will's hand-tuning under the
@@ -115,16 +119,11 @@ INFO_KINDS = {'info_DEP_OUTSIDE_TREE'}
 # Subject: the skill record for skill kinds; '<skill>:<field>' for ICON; the button record
 # for BUTTON_RECORD / SKILL_EMPTY; 'x,y' for DUPCELL.
 EXCEPTIONS = {
-    (r'records\xpack3\ui\skills\mastery 6\panectrl.dbr', 'ICON',
-     r'records\skills\hunting\drxtempest_expose.dbr:skilldownbitmapname'):
-        ('BL-R262-DEBT-3', "Hunting Flayer has no skillDownBitmapName (up icon resolves). "
-         "GOLDEN-FROZEN (Will's hand-tuning, A7): report only, Will's call."),
-    (r'records\xpack3\ui\skills\mastery 8\panectrl.dbr', 'TIER_ROW',
-     r'records\skills\nature\drx_nymph_petmodifier_rootwave.dbr'):
-        ('BL-R263-DEBT-5', "Nature Sylvan Protection (build36 graft, a pet modifier with no "
-         "skillTier of its own) is drawn on row 5 (328,155) but its pet skill "
-         "drx_nymph_petskill_rootwave carries skillTier 6 (L9 ALT arm). R-263 default 7: a "
-         "named exception, fixed in its own lane (not the Rune Golem lane)."),
+    # BL-R262-DEBT-3 (Hunting Flayer had no skillDownBitmapName) DISCHARGED by R-266 / build107:
+    # tools/patches/occult_hunting_r266.py GOLDEN-5 sets SV 0.4.1 / 0.9's tempest_synergydown.tex.
+    # BL-R263-DEBT-5 (Nature Sylvan Protection drawn on row 5, its pet skill tier 6) DISCHARGED by
+    # R-265 / build107: the wiring lane draws it on row 6 (528,93) (tools/build_svc_database.py
+    # _GRAFT_SKILLS, verified by tools/patches/mastery_wiring_b107.py); see _SYLVAN_SIG below.
 }
 
 _GOLEM = r'records\xpack2\skills\runemaster\_drx_runegolem.dbr'
@@ -147,7 +146,12 @@ CONTROL_SIGNATURE = {
     ('9', 'HIDDEN_TREE_SKILL', r'records\xpack\skills\dream\drx_summoncopy.dbr'),
     ('9', 'DEP_HIDDEN', r'records\xpack\skills\dream\drxpsionictouch_psionicburn.dbr'),
 } | _GOLEM_SIG
-CONTROL_SIGNATURES = {'build103': CONTROL_SIGNATURE, 'build104': set(_GOLEM_SIG)}
+# R-265/R-266 (build107): the BL-R263-DEBT-5 exception is retired (Sylvan Protection drawn on
+# row 6 = its pet skill's tier), so every build up to build105 `8317da99` also shows its row-5
+# TIER_ROW finding; build105 shows that alone.
+_SYLVAN_SIG = {('8', 'TIER_ROW', r'records\skills\nature\drx_nymph_petmodifier_rootwave.dbr')}
+CONTROL_SIGNATURES = {'build103': CONTROL_SIGNATURE | _SYLVAN_SIG,
+                      'build104': set(_GOLEM_SIG) | _SYLVAN_SIG, 'build105': set(_SYLVAN_SIG)}
 
 _ROW_FROM_Y = {403: 1, 341: 2, 279: 3, 217: 4, 155: 5, 93: 6, 31: 7}
 _COL_FROM_X = {128: 1, 228: 2, 328: 3, 428: 4, 528: 5, 628: 6}
@@ -611,6 +615,9 @@ def validate(arz_path, game_dir, tags, mod_resources, base_arz=None, table=None,
     if resolver is None:
         print('  gate_mastery_live_panes: L5 ICON NOT CHECKED (no mod Resources dir)')
     findings, rows = run(ov, tags, resolver)
+    from gate_mastery_layout import hook as _layout_hook   # LAYOUT-5 drawing arms (R-266)
+    findings, exceptions = _layout_hook(ov, findings, EXCEPTIONS if exceptions is None else exceptions,
+                                        resolver)
     rc, _ = report(findings, EXCEPTIONS if exceptions is None else exceptions,
                    label or str(arz_path))
     for pn in (table or []):
@@ -737,7 +744,7 @@ def negtest(arz_path, text_arc, mod_resources, game_dir):
         ('R-263: Rune Golem button back on row 4 (y 217, tier 5)', m_field(RG_BTN, 'bitmapPositionY', 217), {(10, 'TIER_ROW')}, {}),
         ('R-263: golem name tag unresolved', m_field(_GOLEM, 'skillDisplayName', 'x2tagNoSuchGolemR263'), {(10, 'NAME_UNRESOLVED')}, {}),
         ('R-263: golem down icon unresolved', m_field(_GOLEM, 'skillDownBitmapName', r'_DRX_Textures\Xpack2\UI\skills\runemaster\nosuch_r263.tex'), {(10, 'ICON')}, {}),
-        ('L9 ALT: Sylvan Protection pet tier aligned -> its exception goes STALE', m_field(_rw_pet, 'skillTier', 5), {(0, 'STALE')}, {}),
+        ('L9 ALT: Sylvan Protection pet tier 6 -> 5 (drawn on row 6, R-265)', m_field(_rw_pet, 'skillTier', 5), {(8, 'TIER_ROW')}, {}),
     ]
     findings0, _ = run(ov, tags, res, intended)
     rc0, _ = report(findings0, EXCEPTIONS, 'NEGTEST baseline (unplanted) ' + str(arz_path))

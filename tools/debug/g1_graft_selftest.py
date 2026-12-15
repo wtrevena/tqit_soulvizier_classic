@@ -83,10 +83,12 @@ def main():
 
     # 2) tree wiring
     tree_expect = {
+        # build107 (R-265/R-266 WIRING-1/2): Lasting Legacy 27 right after Ancestral Horn,
+        # then Slam 28 / Fissure 29; Sylvan Protection inserted at 21, Earthbind now 27.
         r'records\skills\warfare\drxwarfareskilltree.dbr': {
-            27: r'records\skills\warfare\drx_clubslam.dbr',
-            28: r'records\skills\warfare\drx_clubslam_fissure.dbr',
-            29: r'records\skills\warfare\drx_ancestralmod.dbr'},
+            27: r'records\skills\warfare\drx_ancestralmod.dbr',
+            28: r'records\skills\warfare\drx_clubslam.dbr',
+            29: r'records\skills\warfare\drx_clubslam_fissure.dbr'},
         r'records\skills\defensive\drxdefensiveskilltree.dbr': {
             26: r'records\skills\defensive\drx_activeblock.dbr',
             27: r'records\skills\defensive\drx_summonphalanx.dbr'},
@@ -99,8 +101,8 @@ def main():
             26: r'records\skills\storm\drx_lightningdash.dbr',
             27: r'records\skills\storm\drxfrostnova.dbr'},
         r'records\skills\nature\drxnatureskilltree.dbr': {
-            26: r'records\skills\nature\drx_earthbind.dbr',
-            27: r'records\skills\nature\drx_nymph_petmodifier_rootwave.dbr'},
+            21: r'records\skills\nature\drx_nymph_petmodifier_rootwave.dbr',
+            27: r'records\skills\nature\drx_earthbind.dbr'},
         r'records\xpack\skills\dream\drxdreamskilltree.dbr': {
             26: r'records\xpack\skills\dream\drx_summoncopy.dbr'},
     }
@@ -185,7 +187,7 @@ def main():
     rl = ArzDatabase.from_arz(Path(SCRATCH))
     rlm = {norm(n): n for n in rl.record_names()}
     check(all(norm(p) in rlm for p in must_exist), "all grafted records survive write+reload")
-    check(norm(gv(rl, rlm.get(norm(r'records\skills\warfare\drxwarfareskilltree.dbr')), 'skillName27'))
+    check(norm(gv(rl, rlm.get(norm(r'records\skills\warfare\drxwarfareskilltree.dbr')), 'skillName28'))
           == norm(r'records\skills\warfare\drx_clubslam.dbr'),
           "tree wiring survives write+reload")
 

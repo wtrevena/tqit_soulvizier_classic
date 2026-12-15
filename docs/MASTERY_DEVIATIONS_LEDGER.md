@@ -142,14 +142,22 @@ reassignments · **(c) ANIM/GRANTED** = cast-castability or granted-behavior cha
 Audit diagnosis: cleanest tree; only real deficit = pet uptime. *(MASTERY_AUDIT_2026-07-09 §1 #4.)*
 
 **(a) ADDED (4 slots):**
-- `drxhamstring.dbr` - **Hamstring**, slot 26 / UI skill25 (428,279). Legacy restore from SV 0.4.1
+- `drxhamstring.dbr` - **Hamstring**, slot 15 / UI skill25 (428,217). Legacy restore from SV 0.4.1
   (`restore_legacy_skills` Patch 11.D, `build_svc_database.py`): cloned from the 0.98i
   `drxonslaught_hamstring` shape, then 0.4.1 fields imported; `Skill_Modifier`,
-  `skillDependancy → drxonslaught_ignorepain`. Tag `tagSkillName011` "Hamstring".
-- `drx_clubslam.dbr` - **Slam**, slot 27 / UI M1 skill26 (328,31). SVAERA graft (`d10f04c`); a
+  `skillDependancy → drxonslaught_ignorepain`. Tag `tagSkillName011` "Hamstring". build107 (R-265/R-266):
+  inserted at slot 15, right after Onslaught's modifiers 12..14, so it modifies Onslaught (old slots
+  15..25 moved to 16..26); from the first port to build105 it sat at slot 26 and bound to Ancestral Horn.
+- `drx_clubslam.dbr` - **Slam**, slot 28 (27 until build105) / UI M1 skill26, live cell (328,403) (the graft
+  draws it at (328,31); `tools/patches/mastery_unlock_alignment.py` moves it to column 3 row 1). SVAERA graft (`d10f04c`); a
   cyclops-club ground-slam line AoE (`Skill_AttackWave`, anim `Hew`). **Depends on GROUP 0** (§2).
-- `drx_clubslam_fissure.dbr` - **Fissure**, slot 28 / UI skill27 (328,217, circular). Slam modifier.
-- `drx_ancestralmod.dbr` - **Lasting Legacy**, slot 29 / UI skill28 (328,341, circular). Ancestral-Horn modifier.
+- `drx_clubslam_fissure.dbr` - **Fissure**, slot 29 (28 until build105) / UI skill27, live cell (328,341, circular;
+  graft cell (328,217), moved to row 2 by `mastery_unlock_alignment`). Slam modifier.
+- `drx_ancestralmod.dbr` - **Lasting Legacy**, slot 27 / UI skill28, live cell (328,31, circular; graft cell (328,341),
+  moved to row 7 by `mastery_unlock_alignment`). Ancestral-Horn modifier.
+  build107 (R-265/R-266): slot 27 directly after Ancestral Horn (26); at slot 29 to build105 it bound to Slam.
+  Its drawing stays at (328,31) as a NAMED DEFAULT: vanilla draws it directly above the horn, but the horn
+  is on the top row (628,31), so that cell does not exist; the cell is Will's call (`BL-R265-WIRING-1`).
 - New SV tags authored via the data path: `tagSlam_NAME/DESC`, `tagSlam_FissureNAME/DESC`.
 
 **(b) MODIFIED (Wave 2, `e57ca7e`):**
@@ -295,6 +303,7 @@ Frozen tree = **27 slots** (25 SV + the 2 Darklings below).
   so they are outside the golden snapshot (verified: `skill_shadowzap` absent from the golden json).
 
 **(c-d) ANIM / UI:** none beyond the above (the Darklings buttons predate and are inside the golden baseline).
+**(f) BUILD107 (R-266, candidate):** the freeze is lifted ONLY for the build105 audit's Occult findings and Will's two orders (Dark Invigoration staff + thrown; Darklings stat spike + damage scaling); every changed golden field is waived citing R-266. List: section 6 below. [2026-12-15 minor-fix (integration vet NIT, `BL-R266-INTEG-8`): the Darklings PET records (`records\skills\stealth\drxpet\drx_shadowdemon_NN.dbr`) sit OUTSIDE the golden snapshot (`tools/occult_hunting_golden.json` captures the Occult and Hunting tree, button and skill records, not the pets), so their build107 changes (hand damage on 16 tiers, tier 13 Intelligence, tier 5 attack speed) carry no R-266 waiver there and `validate_mastery_golden` does not ask for one. They trace to Will's Darklings order (R-266) and are guarded in every build by `tools/patches/occult_hunting_r266.py` verify (values, ladders and dtypes; its `_negtest` plants them RED). The note sits here because the golden json has no free-text header (its top-level keys are read by the gates).]
 **(e) NON-CHANGES (the point of the freeze):** every other Occult skill, value, tier, icon, position,
 and Text tag is byte-frozen; `validate_mastery_golden` stays green and *proves* the 9-tree waves + grafts
 never touched slot 5. No SVAERA graft, no Wave-1/Wave-2 tuning here.
@@ -310,6 +319,7 @@ never touched slot 5. No SVAERA graft, no Wave-1/Wave-2 tuning here.
   every tree, so ~90 Hunting records get `.dbr`-reference case/separator normalization and a few stubs
   get display-field injection - neither changes a value, tier, or behavior.) Hunting is on the frozen
   list purely to *prevent* future drift (L2); the cleanest "core = ours" tree in the mod.
+- **BUILD107 (R-266, candidate):** the freeze is lifted ONLY for the build105 audit's Hunting findings: Tempest's own icon, Flayer's down icon, the 4 stray Off tiles, the recharge stand-ins (each changed golden field waived citing R-266). List: section 6 below.
 
 ---
 
@@ -318,11 +328,14 @@ Audit diagnosis: COMPARABLE summoner/sustain; below on personal burst/CC; Force-
 a charm-resist copy-paste bug. *(§1 #5.)*
 
 **(a) ADDED (2 slots, SVAERA graft `d10f04c`):**
-- `drx_earthbind.dbr` - **Earthbind**, slot 26 / UI M8 skill25 (328,31). Radius-22 root/immobilize AoE
+- `drx_earthbind.dbr` - **Earthbind**, slot 27 (26 until build105) / UI M8 skill25 (328,31). Radius-22 root/immobilize AoE
   (`Skill_AttackRadius`, anim `Colossus` = 8/8 universal, the **safest graft of all**, no GROUP 0
   dependency). Fills Nature's audited weakest axis (thin hard-CC).
-- `drx_nymph_petmodifier_rootwave.dbr` - **Sylvan Protection**, slot 27 / UI skill26 (328,155, circular).
+- `drx_nymph_petmodifier_rootwave.dbr` - **Sylvan Protection**, slot 21 / UI skill26 (528,93, circular).
   Nymph Rootwave pet-modifier; its pet-skill `drx_nymph_petskill_rootwave` rides the closure (pet anim `Overgrowth`).
+  build107 (R-265/R-266): inserted at slot 21 right after the nymph's modifiers 18..20 (old 21..26 moved to
+  22..27), drawn on row 6 under the nymph, and the 20 `sylvannymph_NN` pets now carry the pet skill
+  (`skillName5` + `specialAttack3`, the vanilla / SVAERA shape); to build105 it sat at slot 27 bound to Earthbind.
 
 **(b) MODIFIED - includes 2 in-place *reassignments* (the truest "reassignment" per Will's word):**
 - **Patch 11.B (`restore_legacy_skills`, from SV 0.4.1) - same record path, different skill identity:**
@@ -440,8 +453,11 @@ for Neidan is the shared anim rows. So Neidan = **anim-only adoption + our own t
 
 **(a) ADDED:** none (0 new skills).
 **(b) MODIFIED (Wave-2 base→mod overrides, `e57ca7e`):** `neidanmastery` Life 900→1050;
-`terracotta_servant` petLimit `[1×9,2]` → `[1×7,2,2,3]`; `deathbomb` `skillCastChance` 33→45; `splash`
-+`skillDependancy = shenpao` (attaches the previously dead unattached ML40 modifier).
+`terracotta_servant` petLimit `[1×9,2]` → `[1×7,2,2,3]`; `deathbomb` `skillCastChance` 33→45. Until build105
+Wave 2 also gave `splash` (Spreading Influence) `+skillDependancy = shenpao`; build107 (R-265/R-266) deletes that
+step: by tree order splash modifies Huangdi's Favor (vanilla, SVAERA and its own text agree), so the Shen Pao
+lock only gated it behind an unrelated skill. The mod no longer carries a splash record; the game serves the
+vanilla one, which has no dependency.
 **(c) ANIM/GRANTED:** Neidan **Shen Pao** + **Smoke Cloud** (`Ensnare`) and **Chi Realignment**
 (`ThunderClap`) become fully castable via C4/GROUP-0 (§2) - the audit's #1 Neidan fix.
 **(d) UI/PANEL:** none.
@@ -499,3 +515,20 @@ fixed. Wholesale SVAERA adoption rejected on all 12 trees; only additive hybrid 
   skills (11.C), Warfare Hamstring (11.D).
 - `validate_mastery_golden.py` + `tools/occult_hunting_golden.json` - the L2 golden-freeze gate.
 - `docs/SVAERA_MASTERY_COMPARISON.md` (`11777ee`) + `docs/PERMISSIONS.md` (`de1562a`) - the L4 hybrid-graft proposal + soa's reuse grant.
+
+## 6) BUILD107 (R-265 + R-266; integrated candidate on `fix/mastery-audit-b107`, NOT vetted, NOT on `main`, NOT shipped)
+
+Will's go-aheads of 2026-12-14 (`docs/WILL_RULINGS.md` R-265, R-266) fix the build105 audit's findings (`docs/MASTERY_AUDIT_BUILD105.md`). Per tree below: what changed, the lane, and whether it is a fix with one answer or a NAMED DEFAULT (an orchestrator choice Will may overrule; list and ways back in R-265 / R-266). No skill removed, no record path renamed; the only slot moves are the three R-265 modifiers inside Warfare and Nature. Full record: `docs/BACKLOG.md` BUILD107 INTEGRATION block.
+
+- **Warfare (slot 1):** Hamstring slot 26 -> 15 (modifies Onslaught), Lasting Legacy 29 -> 27 (modifies Ancestral Horn), Slam 27 -> 28, Fissure 28 -> 29, old 15..25 -> 16..26 (wiring; see the (a) entries above); Onslaught bar [3] Connect (wiring); Lasting Legacy drawn at (328,31) (NAMED DEFAULT); Fissure's own SVAERA icon (layout); Lineal Chains / Doom Bond descriptions, Lacerate / Finesse say War Dance (text); Lineal Chains effect shader TrailAdditive (behaviour, NAMED DEFAULT); War Horn on two thrown weapons gets the base CallOfTheHunt row (behaviour).
+- **Defense (slot 2):** Defense Mastery `defensiveElementalResistance` ML41-50 floored at 8.0 (behaviour, NAMED DEFAULT); Rend Armor target text (text); Taunt / Unyielding Phalanx animation rows (behaviour); stray Off tiles on Rally and Battle Awareness removed (layout); recharge stand-ins removed, including the `defensiveFear` on Rally's buff, Colossus Form and Adrenaline (text, NAMED DEFAULT route).
+- **Earth (slot 3):** Meteor `skillCooldownTime` 60 -> 40 (behaviour; WILL'S ORDER); Flame Surge bar [1] Connect at Burning Bolts (layout); Burning Bolts and Flame Arch own SVAERA icons (layout); Flame Surge / Flame Arch own description tags, Rupture "(Staff or Thrown)" (text, NAMED DEFAULT); Earth Mastery FAILBOAT gone (text); stray Off tiles on Fire Enchantment and Heat Shield removed (layout); stand-ins removed (text).
+- **Storm (slot 4):** Frost Nova's effect ships (SVAERA .pfx in the new `_DRX_Effects.arc`, behaviour) and its own icon (layout); stray Off tiles on Energy Shield and Freezing Blast removed (layout); stand-ins removed (text).
+- **Occult (slot 5, GOLDEN; the freeze lifted by R-266 ONLY for the audit's findings and Will's two orders; 29 golden fields changed, each waived citing R-266):** Dark Invigoration `Staff` and `RangedOneHand` 0 -> 1 (WILL'S ORDER); Darklings tier 13 Intelligence 161 -> 61 (WILL'S ORDER), tier 5 attack speed 1.35 -> 1.39 and the hand-damage curve (NAMED DEFAULTS); the Darklings death-sound record restored at the path the pets name; the Occult recharge stand-ins removed (route `svaera`, Flash Powder now prints 6 s); Nether Strike animation rows (behaviour, shared PC tables). NOT changed: the Darklings link attack (80000 mana), the Shadow Stalker plague aura and the lildude clip (no lineage asset), Darklings / Dark Aperture icons (lineage art).
+- **Hunting (slot 6, GOLDEN, same scope):** Tempest's own icon (NAMED DEFAULT: the SV 0.4.1 / 0.9 / SVAERA pair), Flayer's down icon added, the 4 stray Off tiles removed (Art of the Hunt, Call of the Hunt, Ensnare, Study Prey), the Hunting recharge stand-ins removed (including the fear resistance on Call of the Hunt's buff and Cornered Rage and on the Ensnare / Study Prey enemy debuffs); Volley bow animation row (behaviour). Flayer still modifies Eviscerate (refuted as a defect: the golden design).
+- **Nature (slot 7):** Sylvan Protection slot 27 -> 21, Earthbind 26 -> 27, old 21..25 -> 22..26 (wiring); the 20 nymph tiers carry the root wave; button (528,93); own XPack3 icon; nymph bar [2] Connect (wiring); Maul text (text); Dissemination hit sound and Thorn Sprite voices (behaviour); stray Off tiles on Plague, Heart of Oak and Nature's Blessing removed (layout); stand-ins removed (text).
+- **Spirit (slot 8):** Ravages of Time and Necrosis buttons back on SV 0.98i's cells (328,279) / (328,155) under Insidious Miasma; the Spirit-pane copies of Chaotic Resonance -> (428,279) and Psionic Immolation -> (228,155) (layout, NAMED DEFAULT; reverses b77 A3/A4); their tooltips say "(Enhances Insidious Miasma)" (text); Bone Fiend bite sound (behaviour); selection screen says Necromancer (text); stray Off tiles on Insidious Miasma, Dark Covenant, Death Chill Aura and Relentless Evil removed (layout); stand-ins removed (text). The five Spirit / Dream shared records are unchanged (an in-game test is owed first).
+- **Dream (slot 10):** Dream Image's 5 SVAERA run clips in `_DRX_Meshes.arc` (behaviour); Nightmare 05..20 dangling special attack 3 cleared (behaviour, NAMED DEFAULT shape); Dream Surge's stray Off tile removed (layout); stand-ins removed (text). The Dream pane's buttons and the Dream tree are unchanged.
+- **Runemaster (slot 11):** every cooldown skill now prints its recharge number (text). The golem is not touched (R-264 / R-266, build106).
+- **Neidan (slot 12):** Spreading Influence no longer locked behind Shen Pao (wiring; the mod no longer overrides `splash.dbr`); recharge numbers print (text).
+- **Class titles:** Occult + Nature = Illusionist, Spirit + Nature = Hierophant (text, NAMED DEFAULT).

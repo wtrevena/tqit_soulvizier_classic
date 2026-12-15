@@ -217,7 +217,8 @@ def rebuild_into(db, slot, seed_skills=(), drops=(), log=None):
 #           a multi-element connOff (new bar under-draws).
 #   SPAN    a drawn bar's TOP tile must land EXACTLY on an occupied cell (a real skill):
 #           straight [C] bar of length L on (x,y) tops out at y-(L-1)*62 in the SAME
-#           column; a '_right' [R] bar tops out in column x+100. A bar that lands on an
+#           column; a '_right' [R] bar too (same column, right-hand gutter; the old x+100
+#           model was wrong, build107 STRUCTURE-13). A bar that lands on an
 #           empty cell under-draws (too short) or over-draws (too long / points at void).
 # Both are pure geometry (no family assumption) so they never false-positive on the
 # hand-tuned summon->generic-pet-modifier connection (drx_summon_shadow_stalker) that
@@ -251,7 +252,10 @@ def find_defects(db, slots=range(1, 10)):
                             % (bn, lon, loff)))
             # SPAN: a drawn bar (>=2 tiles) must top out on an occupied cell.
             if lon >= 2:
-                col = n["x"] + (100 if _is_right(on) else 0)
+                # build107 LAYOUT-5: a '_right' bar is the SAME column drawn in the right-hand
+                # gutter (decoded art: stubs point left at the column), not column x+100. The
+                # live-pane enforcement is tools/gate_mastery_layout.py (reads buff/pet lines).
+                col = n["x"]
                 top_y = n["y"] - (lon - 1) * _SPACING
                 if (col, top_y) not in occupied:
                     out.append((slot, "CONNSPAN", bn,

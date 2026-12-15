@@ -39,6 +39,10 @@ from arz_patcher import (ArzDatabase, TypedField,
 MOD_DESC_FIX_TAGS = {
     'records\\skills\\stealth\\drxlaytrap.dbr': 'tagbreachDESC',
     'records\\skills\\stealth\\drxlaytrap_rapidconstruction.dbr': 'tagNewSkill321DESC',
+    # b107 TEXT-LANE-3 (R-266): Warfare Lineal Chains + Doom Bond had no description
+    # (SV 0.98i); SVAERA's tags, strings in build_text_arc.TEXT_FIX_TAGS.
+    'records\\skills\\warfare\\drxonslaught_hamstring.dbr': 'tagNewSkill340Desc',
+    'records\\skills\\warfare\\drxwarhorn_doomhorn.dbr': 'tagNewSkill341Desc',
 }
 
 
@@ -2405,6 +2409,10 @@ def apply_mastery_wave1_broken_fixes(db: ArzDatabase, base_db=None):
           f"restored onto dHanded/sHanded/spear at indices >15 "
           f"(Hew/Ensnare/Crosscut/Barrage/ThunderClap; 'Rest' preserved)")
     fixed += 1
+    b107_ported = _complete_pc_anim_b107_rows(db, base_db)
+    print(f"  b107 anim rows: {b107_ported} (clip,ref) pair(s) byte-copied from base "
+          f"(Taunt/LethalStrike/TripleHit/CallOfTheHunt on the rows vanilla binds them; soul "
+          f"pcsafe universal set unchanged)")
 
     print(f"  Mastery Wave 1 broken fixes applied: {fixed} item(s)")
     return fixed
@@ -2604,6 +2612,113 @@ def _complete_pc_anim_melee_rows(db: ArzDatabase, base_db: ArzDatabase):
     return total
 
 
+# build107 (R-265, BEHAVIOUR-11/12/V3): the (row, token) pairs base AE binds on a weapon
+# row and our SV-derived PC tables lack, for tokens live tree skills name: the
+# Runemaster-tree Taunt, Nether Strike (LethalStrike), Volley (TripleHit), and War Horn /
+# Unyielding Phalanx (CallOfTheHunt) on the dual-thrown row. Rows are appended at the next
+# free index (<= the SVAERA-proven 21; see the GRAFT #0 byte proof above), each with the
+# base row's own SpecialAnimSpeed (a missing Speed field reads as 1.0 in Game.dll's loader
+# 0x100f2f40, so Taunt would play 3x faster than vanilla's 0.33). ADD-ONLY. Way back: drop
+# the call below (the pairs vanish; nothing else moved).
+# NOT here, on purpose:
+#   - Gouge's 'Puncture': base binds Puncture on no row at all (no vanilla clip to copy).
+# CallOfTheHunt on dualRanged sits at index >= 16 (_B107_ANIM_ROW_FLOOR): dualRanged is
+# the ONE row lacking it at index <= 15, so binding it at 15 would make 'callofthehunt'
+# universal and B-SOUL-PROC-2 (apply_svc_patches._pc_universal_special_anims, which counts
+# indices <= 15 only) would stop pcsafe-cloning every soul grant that names it: a soul-wide
+# change. At 16 the soul set is untouched; Game.dll's table loader reads indices 1..24 on
+# every row (0x100f3630 loop, cmp edi,0x18 after inc), the same >15 space GRAFT #0 uses.
+# The guard below proves the soul pcsafe universal set is unchanged by these pairs.
+_B107_ANIM_ROW_TOKENS = {
+    'sHanded':    ('Taunt',),
+    'dHanded':    ('Taunt',),
+    'spear':      ('Taunt', 'LethalStrike'),
+    'bow':        ('LethalStrike', 'TripleHit'),
+    'dualRanged': ('CallOfTheHunt',),
+}
+_B107_ANIM_ROW_FLOOR = {'dualRanged': 16}   # first index used on that row (see above)
+_B107_ANIM_EXPECT = 7     # pairs per table
+_B107_ANIM_IDX_CAP = 21   # SVAERA's PC tables populate sHanded/spear to 21, dHanded to 23
+
+
+def _complete_pc_anim_b107_rows(db: ArzDatabase, base_db: ArzDatabase):
+    """Byte-copy the _B107_ANIM_ROW_TOKENS (clip, ref) pairs from the SAME base AE table
+    and row into the mod's PC tables at the next free index. ADD-ONLY, fail-loud on any
+    spec drift. Returns the total pairs added."""
+    from apply_svc_patches import _pc_universal_special_anims
+    soul_universal_before = _pc_universal_special_anims(db)
+    mod_map = {n.replace('/', '\\').lower(): n for n in db.record_names()}
+    base_map = {n.replace('/', '\\').lower(): n for n in base_db.record_names()}
+    total = 0
+    for tbl in _MELEE_ANIM_TABLES:
+        mrec, brec = mod_map.get(tbl.lower()), base_map.get(tbl.lower())
+        if not mrec or not brec:
+            raise SystemExit(f"b107 anim rows: PC anim table missing "
+                             f"(mod={mrec}, base={brec}) for {tbl}")
+        bmap = {k.split('###')[0]: tf for k, tf in base_db.get_fields(brec).items()}
+        base_row_tok = {}
+        for fname, tf in bmap.items():
+            m = re.match(r'(.+?)SpecialAnimRef(\d+)$', fname)
+            if not (m and tf.values and str(tf.values[0]).strip()):
+                continue
+            row, idx = m.group(1), int(m.group(2))
+            clip_tf = bmap.get(f'{row}SpecialAnim{idx}')
+            clip = (str(clip_tf.values[0]).strip()
+                    if clip_tf and clip_tf.values else '')
+            if clip:
+                base_row_tok.setdefault(row, {})[str(tf.values[0]).strip().lower()] = (
+                    str(tf.values[0]).strip(), clip,
+                    bmap.get(f'{row}SpecialAnimSpeed{idx}'))
+        mfields = {k.split('###')[0] for k in db.get_fields(mrec)}
+        mod_refs, maxidx = {}, {}
+        for k, tf in db.get_fields(mrec).items():
+            m = re.match(r'(.+?)SpecialAnim(Ref)?(\d+)$', k.split('###')[0])
+            if m and tf.values and str(tf.values[0]).strip():
+                row, isref, idx = m.group(1), m.group(2), int(m.group(3))
+                maxidx[row] = max(maxidx.get(row, 0), idx)
+                if isref:
+                    mod_refs.setdefault(row, set()).add(str(tf.values[0]).strip().lower())
+        per_table = 0
+        for row, tokens in _B107_ANIM_ROW_TOKENS.items():
+            nxt = max(maxidx.get(row, 0) + 1, _B107_ANIM_ROW_FLOOR.get(row, 0))
+            for tok in tokens:
+                if tok.lower() in mod_refs.get(row, set()):
+                    raise SystemExit(f"b107 anim rows: {mrec} row {row!r} already carries "
+                                     f"{tok!r} - spec drift, reconcile before shipping")
+                src = base_row_tok.get(row, {}).get(tok.lower())
+                if not src:
+                    raise SystemExit(f"b107 anim rows: base {brec} row {row!r} lacks "
+                                     f"{tok!r} - cannot copy it row-matched")
+                if nxt > _B107_ANIM_IDX_CAP:
+                    raise SystemExit(f"b107 anim rows: {mrec} row {row!r} would use index "
+                                     f"{nxt} > {_B107_ANIM_IDX_CAP} (beyond SVAERA's proof)")
+                ref, clip, speed_tf = src
+                db.set_field(mrec, f'{row}SpecialAnim{nxt}', clip, DATA_TYPE_STRING)
+                db.set_field(mrec, f'{row}SpecialAnimRef{nxt}', ref, DATA_TYPE_STRING)
+                if speed_tf is not None and speed_tf.values:
+                    sk = f'{row}SpecialAnimSpeed{nxt}'
+                    if sk in mfields:   # dtype law: an existing field keeps its own dtype
+                        raise SystemExit(f"b107 anim rows: {mrec} already has {sk} with no "
+                                         f"clip at that index - spec drift")
+                    db.set_field(mrec, sk, speed_tf.values[0], speed_tf.dtype)  # new field
+                mod_refs.setdefault(row, set()).add(tok.lower())
+                print(f"    b107 anim {mrec.rsplit(chr(92), 1)[-1]} {row}[{nxt}] "
+                      f"= {ref} ({clip.rsplit(chr(92), 1)[-1]}, speed "
+                      f"{speed_tf.values[0] if speed_tf is not None and speed_tf.values else '-'})")
+                nxt += 1
+                per_table += 1
+        if per_table != _B107_ANIM_EXPECT:
+            raise SystemExit(f"b107 anim rows: {mrec} added {per_table} pair(s), expected "
+                             f"{_B107_ANIM_EXPECT} - spec drift, reconcile before shipping")
+        total += per_table
+    soul_universal_after = _pc_universal_special_anims(db)
+    if soul_universal_after != soul_universal_before:
+        raise SystemExit(f"b107 anim rows: the soul pcsafe universal anim set moved "
+                         f"{sorted(soul_universal_before)} -> {sorted(soul_universal_after)}; "
+                         f"that re-shapes every soul grant (B-SOUL-PROC-2) - out of scope")
+    return total
+
+
 def apply_mastery_wave1_boosts(db: ArzDatabase):
     """MASTERY WAVE 1 boosts: Defense / Earth / Storm
     (docs/MASTERY_AUDIT_2026-07-09.md section 3 Wave 1; Will approved all
@@ -2685,10 +2800,14 @@ def apply_mastery_wave1_boosts(db: ArzDatabase):
     er = arr(DM, 'defensiveElementalResistance')
     expect(er and len(er) > 40 and max(er[:40]) == 0.0,
            f"defensivemastery elemRes head not zeroed (len {er and len(er)})")
+    # build107 (R-265, BEHAVIOUR-4): the kept SV tail starts at 0.8 at ML41, so the
+    # ladder FELL from 8.0 to 0.8; floor the tail at the head's 8.0 (ML41-50 = 8.0,
+    # ML51-72 keep SV's own 8.8..25.6). Way back: `+ er[40:]` again.
+    head = [round(0.2 * (i + 1), 1) for i in range(40)]
     db.set_field(DM, 'defensiveElementalResistance',
-                 [round(0.2 * (i + 1), 1) for i in range(40)] + er[40:])
+                 head + [max(head[-1], x) for x in er[40:]])
     print(f"  DEF drxdefensivemastery: elemRes ML1-40 0 -> 0.2/lvl (8%% @40); "
-          f"tail {len(er) - 40} entries kept")
+          f"tail {len(er) - 40} entries kept, floored at {head[-1]} (no mid-ladder drop)")
 
     RA = r'records\skills\defensive\drxbatter_rendarmor.dbr'
     rv = arr(RA, 'offensiveSlowDefensiveReductionMin')
@@ -2719,12 +2838,13 @@ def apply_mastery_wave1_boosts(db: ArzDatabase):
     MT = r'records\skills\earth\drxmeteor.dbr'
     mcd = arr(MT, 'skillCooldownTime')
     expect(mcd and abs(mcd[0] - 360.0) < 0.01, f"meteor cd {mcd} != 360")
-    db.set_field(MT, 'skillCooldownTime', 60.0)
+    # build107 (R-266, Will: "change meteor recharge from 60 to like 40"). Way back: 60.0.
+    db.set_field(MT, 'skillCooldownTime', 40.0)
     VO = r'records\skills\earth\drxvolcanicorb.dbr'
     vcd = arr(VO, 'skillCooldownTime')
     expect(vcd and abs(vcd[0] - 4.0) < 0.01, f"volcanicorb cd {vcd} != 4")
     db.set_field(VO, 'skillCooldownTime', 1.5)
-    print("  EARTH: Meteor cd 360->60; Volcanic Orb cd 4->1.5")
+    print("  EARTH: Meteor cd 360->40 (R-266); Volcanic Orb cd 4->1.5")
 
     EM = r'records\skills\earth\drxearthmastery.dbr'
     mn = arr(EM, 'characterMana')
@@ -3051,7 +3171,7 @@ def apply_mastery_wave2_boosts(db: ArzDatabase, base_db=None):
           f"double-slot KEPT (removal forbidden); revertible")
 
     # ---- DREAM (exact numbers from PART III) ------------------------------
-    tf_cleared = 0
+    tf_cleared = sa3_cleared = 0
     for t in range(1, 21):
         rec = r'records\xpack\skills\dream\pet\nightmare_%02d.dbr' % t
         need(rec)
@@ -3062,7 +3182,18 @@ def apply_mastery_wave2_boosts(db: ArzDatabase, base_db=None):
                 clear_field(rec, f); touched = True
         if touched:
             clear_field(rec, 'skillLevel4'); tf_cleared += 1
+        # build107 (R-265, BEHAVIOUR-17 / LINEAGE-V2): the same missing Time Field skill
+        # is also specialAttack3SkillName on tiers 05..20 (100% chance on 05). Clear the
+        # name exactly as SVAERA did (its nightmare_NN keep chance/delay/range/timeout
+        # and name no Time Field record). Way back: drop this clear.
+        cur = arr(rec, 'specialAttack3SkillName')
+        if cur and 'dreampet_timefield' in str(cur[0]).lower():
+            clear_field(rec, 'specialAttack3SkillName'); sa3_cleared += 1
+    expect(sa3_cleared == 16, f"nightmare specialAttack3 Time Field cleared on "
+                              f"{sa3_cleared} tier(s), expected 16 (05..20)")
     print(f"  DREAM nightmare: dangling timefield self-buff cleared on {tf_cleared} tier(s) (MasterMind repoint already shipped W1 B5)")
+    print(f"  DREAM nightmare: dangling timefield specialAttack3SkillName cleared on "
+          f"{sa3_cleared} tier(s) (SVAERA's shape; build107)")
 
     PH = r'records\xpack\skills\dream\drxphantasm.dbr'; need(PH)
     pcd = arr(PH, 'skillCooldownTime')
@@ -3173,18 +3304,8 @@ def apply_mastery_wave2_boosts(db: ArzDatabase, base_db=None):
     db.set_field(DBB, 'skillCastChance', [45.0] * 16)
     print("  NEIDAN deathbomb: skillCastChance 33 -> 45 (x16; corpse-explosion clear engine)")
 
-    SP = r'records\xpack4\skills\neidan\splash.dbr'
-    if not db.has_record(SP):
-        _import_base_game_record(db, base_db, SP)
-    need(SP)
-    dep = arr(SP, 'skillDependancy')
-    expect(not dep, f"splash already has skillDependancy: {dep}")
-    db.set_field(SP, 'skillDependancy',
-                 'records\\xpack4\\skills\\neidan\\shenpao.dbr', DATA_TYPE_STRING)
-    print("  NEIDAN splash (Spreading Influence): +skillDependancy=shenpao (attaches the ML40 modifier)")
-
     print("  Mastery Wave 2 boosts applied "
-          "(Warfare 4, Nature 4, Spirit 4, Dream 6, RuneMaster 2, Neidan 4)")
+          "(Warfare 4, Nature 4, Spirit 4, Dream 6, RuneMaster 2, Neidan 3)")
 
 
 def fix_broken_mastery_skills(db: ArzDatabase):
@@ -3337,6 +3458,13 @@ def fix_broken_mastery_skills(db: ArzDatabase):
                 continue
 
             for field in DISPLAY_FIELDS:
+                # build107 LAYOUT-3 (R-266): _get_field returns the FIRST tile only, so this
+                # copy left 18 drawn stubs with On empty and one stray Off tile (vanilla: 0).
+                # Buff and pet lines draw from the buff / pet record, so the stub needs no
+                # tile. Occult + Hunting stay as they are (Will's golden; its own lane).
+                if field == 'skillConnectionOff' and not any(
+                        m in tree_name.lower() for m in ('stealth', 'hunting')):
+                    continue
                 val = _get_field(source, field)
                 if val:
                     db.set_field(skill_actual, field, val, DATA_TYPE_STRING)
@@ -3590,6 +3718,33 @@ def _create_ui_slot(db, mastery_ui_num, slot_num, skill_ref, pos_x, pos_y,
     return True
 
 
+def _tree_insert_slot(db: ArzDatabase, tree, slot, rec, after_tail):
+    """R-265/R-266 (WIRING-1/2): insert `rec` into SkillTree `tree` at skillName{slot} and
+    shift skillName{slot..N} up by one. The engine binds a modifier to the nearest EARLIER
+    non-modifier slot, so a modifier must sit directly after its parent's modifier group.
+    Only skillNameN values move (the skillLevelN fields, all 0, stay put); no record path
+    changes and nothing is removed. Fail loud unless skillName{slot-1} is `after_tail`
+    (the tree drifted under the plan). Saves key skills by record path, not slot."""
+    def name(i):
+        v = db.get_field_value(tree, 'skillName%d' % i)
+        v = v[0] if isinstance(v, list) and v else v
+        return str(v).strip() if v else ''
+    prev = name(slot - 1).replace('/', '\\').lower().rsplit('\\', 1)[-1]
+    if prev != after_tail.lower():
+        raise SystemExit("tree insert: %s skillName%d is %r, expected %r - the tree changed; "
+                         "reconcile before shipping" % (tree, slot - 1, prev, after_tail))
+    last = slot
+    while name(last):
+        last += 1
+    if last == slot:
+        raise SystemExit("tree insert: %s skillName%d is empty - nothing to shift; an "
+                         "append is not an insert" % (tree, slot))
+    db.set_field(tree, 'skillName%d' % last, name(last - 1), DATA_TYPE_STRING)  # new field
+    for i in range(last - 1, slot, -1):
+        db.set_field(tree, 'skillName%d' % i, name(i - 1))   # existing field: keep its dtype
+    db.set_field(tree, 'skillName%d' % slot, rec)
+
+
 def restore_legacy_skills(db: ArzDatabase, db41: ArzDatabase):
     """Restore high-impact skills from SV 0.4.1 and reorganise skill trees.
 
@@ -3736,9 +3891,13 @@ def restore_legacy_skills(db: ArzDatabase, db41: ArzDatabase):
         warfare_tree = nm98.get(
             r'records\skills\warfare\drxwarfareskilltree.dbr'.lower())
         if warfare_tree:
-            db.set_field(warfare_tree, 'skillName26',
-                         hamstring_new_path, DATA_TYPE_STRING)
-            print("  Warfare skillName26 = Hamstring")
+            # R-265/R-266 (WIRING-1): a modifier binds to the nearest EARLIER non-modifier
+            # tree slot, so Hamstring (an Onslaught modifier) goes right after Onslaught's
+            # modifier group (Onslaught 11, its modifiers 12..14), not at the end (slot 26
+            # bound it to Ancestral Horn from the first port to build105).
+            _tree_insert_slot(db, warfare_tree, 15, hamstring_new_path,
+                              'drxonslaught_craven.dbr')
+            print("  Warfare skillName15 = Hamstring (Onslaught modifier; 15..25 -> 16..26)")
             total += 1
 
         if _create_ui_slot(db, 1, 25, hamstring_new_path,
@@ -4000,9 +4159,11 @@ _TREE_DRE = r'records\xpack\skills\dream\drxdreamskilltree.dbr'
 
 _GRAFT_SKILLS = [
     # --- Warfare (tree drxwarfareskilltree; UI ingameui mastery 1) ---
-    (r'records\skills\warfare\drx_clubslam.dbr',          _TREE_WAR, 27, _UI_ING % 1, 26, 328,  31, False, 'Slam'),
-    (r'records\skills\warfare\drx_clubslam_fissure.dbr',  _TREE_WAR, 28, _UI_ING % 1, 27, 328, 217, True,  'Fissure'),
-    (r'records\skills\warfare\drx_ancestralmod.dbr',      _TREE_WAR, 29, _UI_ING % 1, 28, 328, 341, True,  'Lasting Legacy'),
+    # R-265/R-266 (WIRING-1): Lasting Legacy (an Ancestral Horn modifier) sits directly
+    # after the horn (26, once Hamstring is inserted at 15), then Slam and Fissure.
+    (r'records\skills\warfare\drx_clubslam.dbr',          _TREE_WAR, 28, _UI_ING % 1, 26, 328,  31, False, 'Slam'),
+    (r'records\skills\warfare\drx_clubslam_fissure.dbr',  _TREE_WAR, 29, _UI_ING % 1, 27, 328, 217, True,  'Fissure'),
+    (r'records\skills\warfare\drx_ancestralmod.dbr',      _TREE_WAR, 27, _UI_ING % 1, 28, 328, 341, True,  'Lasting Legacy'),
     # --- Defense (tree drxdefensiveskilltree; UI ingameui mastery 2) ---
     (r'records\skills\defensive\drx_activeblock.dbr',     _TREE_DEF, 26, _UI_ING % 2, 25, 428,  31, False, 'Perfect Block'),
     (r'records\skills\defensive\drx_summonphalanx.dbr',   _TREE_DEF, 27, _UI_ING % 2, 26, 428, 155, False, 'Unyielding Phalanx'),
@@ -4016,10 +4177,20 @@ _GRAFT_SKILLS = [
     (r'records\skills\storm\drxfrostnova.dbr',            _TREE_STO, 27, _UI_ING % 4, 27, 428, 155, False, 'Frost Nova'),
     # --- Nature (tree drxnatureskilltree; UI ingameui mastery 8) ---
     (r'records\skills\nature\drx_earthbind.dbr',                    _TREE_NAT, 26, _UI_ING % 8, 25, 328,  31, False, 'Earthbind'),
-    (r'records\skills\nature\drx_nymph_petmodifier_rootwave.dbr',   _TREE_NAT, 27, _UI_ING % 8, 26, 328, 155, True,  'Sylvan Protection'),
+    # R-265/R-266 (WIRING-2): Sylvan Protection (a Sylvan Nymph pet modifier) is INSERTED
+    # at 21, right after the nymph's modifier group (18..20; _GRAFT_INSERT_AFTER), and drawn
+    # at (528,93) = column 5 row 6 (its pet skill's tier 6) on the nymph's bar.
+    (r'records\skills\nature\drx_nymph_petmodifier_rootwave.dbr',   _TREE_NAT, 21, _UI_ING % 8, 26, 528,  93, True,  'Sylvan Protection'),
     # --- Dream (tree drxdreamskilltree; UI xpack mastery 9) ---
     (r'records\xpack\skills\dream\drx_summoncopy.dbr',    _TREE_DRE, 26, _UI_XP9,     25, 128,  31, False, 'Dream Image'),
 ]
+
+# R-265/R-266: graft modifiers INSERTED at their tree slot (later slots shift up one) instead
+# of appended to a free one: root -> the record tail that must sit right before the slot.
+_GRAFT_INSERT_AFTER = {
+    r'records\skills\nature\drx_nymph_petmodifier_rootwave.dbr':
+        "drxsylvannymph_petmodifier_overgrowth.dbr",
+}
 
 # The 8 genuinely-NEW SV-authored display tags (strings ported verbatim from
 # SVAERA's Text.arc; fancy quotes normalized to ASCII - house rule: no em dashes).
@@ -4220,12 +4391,15 @@ def graft_svaera_mastery_skills(db: ArzDatabase, base_db, svaera_db):
         # tree slot must be FREE (additive law)
         existing = db.get_field_value(tree, f'skillName{tslot}')
         existing = existing[0] if isinstance(existing, list) and existing else existing
-        if existing and str(existing).strip():
+        if svp in _GRAFT_INSERT_AFTER:   # R-265/R-266: insert after the parent's group
+            _tree_insert_slot(db, tree, tslot, svp, _GRAFT_INSERT_AFTER[svp])
+        elif existing and str(existing).strip():
             raise SystemExit(
                 f"build36 graft: tree slot {tree} skillName{tslot} already "
                 f"occupied by {existing!r} - the tree changed under the graft; "
                 f"reconcile the slot plan before shipping")
-        db.set_field(tree, f'skillName{tslot}', svp, DATA_TYPE_STRING)
+        else:
+            db.set_field(tree, f'skillName{tslot}', svp, DATA_TYPE_STRING)
         _graft_create_ui_slot(db, uifolder, uislot, svp, x, y, circ, label)
         if uifolder.startswith(r'records\ingameui'):
             # recover the mastery number from the folder path tail
@@ -5065,6 +5239,14 @@ def main():
             raise SystemExit(
                 "Rune Golem render-chain validation FAILED on the written .arz; "
                 "this build does not ship (A9b gate, R-263)")
+        # ── B107 MASTERY BEHAVIOUR gate (R-265/R-266, fail-loud): no mid-ladder drop, the
+        # Meteor pin, SVAERA-only arc closure, summon chain, sound chain, Lightning shader,
+        # base-row anim tokens (see tools/gate_mastery_behaviour.py; --negtest there).
+        from gate_mastery_behaviour import validate as _validate_behaviour
+        if _validate_behaviour(str(output_path), str(_mod_resources), str(_game_dir)) != 0:
+            raise SystemExit(
+                "Mastery behaviour gate FAILED on the written .arz; this build does not "
+                "ship (B107 gate, tools/gate_mastery_behaviour.py)")
     else:
         # Without BOTH the game dir and the mod's staged Resources beside the
         # output (the standard work/ layout), mod-side art cannot be resolved
@@ -5136,6 +5318,7 @@ def main():
                 f'needs the mod Resources dir beside the output ({_mod_resources})',
                 'build into the work/ layout (work/<mod>/Database/<mod>.arz with '
                 'work/<mod>/Resources beside it)')
+    __import__('gate_mastery_binding').build_hook(output_path, base_path, _game_dir, _gate_unavailable)  # R-265/R-266 WIRING-5: modifier binding gate
 
     # ── PORTAL-PAGE / ACT-SELECTION DLC-CAP gate (fail-loud): the shipped .arz must
     # override records\ingameui\teleportmap\teleportmap.dbr and

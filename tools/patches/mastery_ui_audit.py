@@ -19,6 +19,11 @@ in docs/reports/b38_mastery_ui_audit.md):
      XPack3\\UI for firenova / activeblock / dreamimage; a thematically-matched base
      InGameUI/XPack3 icon for the rest). All targets .tex-resolved against the shipped
      mod arcs UNION the base-game arcs.
+     BUILD107 (LAYOUT-4, R-266): the mod now DOES ship a minimal _DRX_Textures.arc
+     (assets/runegolem/_DRX_Textures.arc, first shipped for the Rune Golem; members listed in
+     tools/drx_textures_members.py). Fissure, Burning Bolts, Flame Arch and Frost Nova
+     point back into it at SVAERA's own icons (the b38 stand-ins showed pictures other
+     buttons on the same pane already show); the other entries are unchanged.
 
   2. DUPLICATE "Rupture"/"Flare" (Earth) - SV 0.98i (amgoz1, the untouchable design
      bible) deliberately renamed the base game's Earth "Flame Surge" line to display
@@ -30,12 +35,15 @@ in docs/reports/b38_mastery_ui_audit.md):
      bible-canonical Rupture is drxflamesurge (staff; RangedOneHand=1; matches its
      tooltip); it is SV-original and UNTOUCHED. We de-duplicate on the GRAFT side only
      (build36 records, editable): drxrupture -> "Flame Surge" (tagSkillName113) and
-     drxrupture_flare -> "Flame Arch" (tagSkillName103). Those two base-game name/desc
+     drxrupture_flare -> "Flame Arch" (tagSkillName103). Those two base-game NAME
      tags were FREED by SV's own rename and are UNUSED in the mod, so the graft line
      reads "Flame Surge / Burning Bolts / Flame Arch / Fire Nova" with zero collisions.
-     Base-game tags resolve at runtime and are NOT mod-owned, so validate_tags does not
-     require them in Text.arc (identical to how the graft already uses
-     x3tagSkillEarthFireNova + tagSkillName185).
+     The base-game name tags resolve at runtime and are NOT mod-owned, so validate_tags
+     does not require them in Text.arc (identical to how the graft already uses
+     x3tagSkillEarthFireNova + tagSkillName185). b107 TEXT-LANE-4: the DESCRIPTIONS
+     are no longer the base 113 / 103 texts (a hand spell with three flame jets); they
+     are the mod-owned tagSVCFlameSurgeDESC / tagSVCFlameArchDESC (strings in
+     build_text_arc.TEXT_FIX_TAGS, so validate_tags does require those two).
 
   3. INTERLEAVED / INVERTED Earth Rupture chain - the graft crammed firenova / rupture
      / burning / flare into the free cells of Earth UI column x=428, INTERLEAVING them
@@ -61,7 +69,9 @@ in docs/reports/b38_mastery_ui_audit.md):
 
   5. Nature "Sylvan Protection" (drx_nymph_petmodifier_rootwave, a graft pet-modifier,
      absent from 098i) shipped with NO skillUpBitmapName at all -> iconless button. FIX:
-     give it the resolving base Sylvan Nymph icon (the pet it modifies). Its
+     give it its own resolving base XPack3 Sylvan Protection icon, the one its pet skill
+     drx_nymph_petskill_rootwave carries (build107 R-265/R-266 WIRING-2; b38 gave it the
+     Sylvan Nymph picture, a duplicate of the pet it modifies). Its
      skillDisplayName is also empty (a residual graft defect documented in the report;
      the display-tag repair is left for a targeted follow-up since it needs the exact
      x3 Sylvan Protection tag and touches design identity).
@@ -94,10 +104,15 @@ _DREAM_UI = "records\\xpack\\ui\\skills\\mastery 9\\%s"
 # 1 + 5: broken graft icons -> resolving equivalents.  (skill record, up.tex, down.tex)
 # Every target verified present in the shipped mod arcs UNION the base-game arcs.
 _ICON_FIXES = [
-    # Warfare - Fissure (Slam modifier); no base "fissure" icon, use the Onslaught AoE.
+    # build107 LAYOUT-4 (R-266): the four SVAERA grafts below get SVAERA's OWN icons back
+    # (b38 had given each a picture another skill on its pane already shows). The .tex
+    # members are byte-copied from SVAERA's _DRX_Textures.arc into the mod's shipped minimal
+    # assets/runegolem/_DRX_Textures.arc (tools/drx_textures_members.py), so they resolve.
+    # Way back: the b38 InGameUI pictures (Onslaught / Barrage / FlameArch / Freeze).
+    # Warfare - Fissure (Slam modifier): SVAERA's fissure icon.
     (_SK % r"warfare\drx_clubslam_fissure.dbr",
-     r"InGameUI\Icons\Skills\Warfare\OnslaughtUp01.tex",
-     r"InGameUI\Icons\Skills\Warfare\OnslaughtDown01.tex"),
+     r"_DRX_Textures\InGameUI\icons\skills\warfare\fissure_up.tex",
+     r"_DRX_Textures\InGameUI\icons\skills\warfare\fissure_down.tex"),
     # Defense - Perfect Block == Ragnarok Active Block (EXACT icon, base XPack3\UI).
     (_SK % r"defensive\drx_activeblock.dbr",
      r"XPack3\UI\icons\skills\activeblock_up.tex",
@@ -106,39 +121,45 @@ _ICON_FIXES = [
     (_SK % r"earth\drx_firenova.dbr",
      r"XPack3\UI\icons\skills\firenova_up.tex",
      r"XPack3\UI\icons\skills\firenova_down.tex"),
-    # Earth - Burning Bolts (staff fire projectiles) -> Barrage icon.
+    # Earth - Burning Bolts: SVAERA's rupture_burning icon.
     (_SK % r"earth\drxrupture_burning.dbr",
-     r"InGameUI\Icons\Skills\Earth\BarrageUp01.tex",
-     r"InGameUI\Icons\Skills\Earth\BarrageDown01.tex"),
-    # Earth - drxrupture_flare renamed to "Flame Arch" below -> the Flame Arch icon.
+     r"_DRX_Textures\InGameUI\icons\skills\earth\rupture_burning_up.tex",
+     r"_DRX_Textures\InGameUI\icons\skills\earth\rupture_burning_down.tex"),
+    # Earth - drxrupture_flare (shown as "Flame Arch" below): SVAERA's rupture_flare icon.
+    # SVAERA's record points its DOWN field at the up file; the arc carries its own
+    # rupture_flare_down.tex, used here (NAMED DEFAULT; way back: the up file twice).
     (_SK % r"earth\drxrupture_flare.dbr",
-     r"InGameUI\Icons\Skills\Earth\FlameArchUp01.tex",
-     r"InGameUI\Icons\Skills\Earth\FlameArchDown01.tex"),
-    # Storm - Frost Nova (expanding frost ring) -> Freeze icon.
+     r"_DRX_Textures\InGameUI\icons\skills\earth\rupture_flare_up.tex",
+     r"_DRX_Textures\InGameUI\icons\skills\earth\rupture_flare_down.tex"),
+    # Storm - Frost Nova: SVAERA's frostnova icon.
     (_SK % r"storm\drxfrostnova.dbr",
-     r"InGameUI\Icons\Skills\Storm\FreezeUp01.tex",
-     r"InGameUI\Icons\Skills\Storm\FreezeDown01.tex"),
+     r"_DRX_Textures\InGameUI\icons\skills\storm\frostnova_up.tex",
+     r"_DRX_Textures\InGameUI\icons\skills\storm\frostnova_down.tex"),
     # Dream - Dream Image == Ragnarok Dream Image (EXACT icon, base XPack3\UI).
     # NB: Dream skills live under records\xpack\skills\dream\ (not records\skills\).
     (r"records\xpack\skills\dream\drx_summoncopy.dbr",
      r"XPack3\UI\icons\skills\dreamimage_up.tex",
      r"XPack3\UI\icons\skills\dreamimage_down.tex"),
-    # Nature - Sylvan Protection (nymph pet-modifier) had NO icon at all -> nymph icon.
+    # Nature - Sylvan Protection (nymph pet-modifier) had NO icon at all -> its own base
+    # XPack3 Sylvan Protection icon, the one its pet skill drx_nymph_petskill_rootwave
+    # carries (R-265/R-266 WIRING-2; b38 gave it the Sylvan Nymph picture, a duplicate).
     (_SK % r"nature\drx_nymph_petmodifier_rootwave.dbr",
-     r"InGameUI\Icons\Skills\Nature\SilvanNymphUp01.tex",
-     r"InGameUI\Icons\Skills\Nature\SilvanNymphDown01.tex"),
+     r"XPack3\ui\icons\skills\sylvanprotection_up.tex",
+     r"XPack3\ui\icons\skills\sylvanprotection_down.tex"),
 ]
 
 # 2: Earth duplicate-name de-dup - relabel the GRAFT records to the free base tags SV
 # vacated (drxflamesurge/flamearch, the SV-canonical Rupture/Flare, stay untouched).
 # (skill record, new name tag, new desc tag, new up.tex, new down.tex or None)
 _RENAME_FIXES = [
+    # b107 TEXT-LANE-4: the names stay; the descriptions move off the borrowed
+    # vanilla hand-spell texts (113 / 103) onto own tags (build_text_arc TEXT_FIX_TAGS).
     (_SK % r"earth\drxrupture.dbr",
-     "tagSkillName113", "tagSkillDescription113",            # "Flame Surge"
+     "tagSkillName113", "tagSVCFlameSurgeDESC",              # "Flame Surge"
      r"InGameUI\Icons\Skills\Earth\FlameSurgeUp01.tex",
      r"InGameUI\Icons\Skills\Earth\FlameSurgeDown01.tex"),
     (_SK % r"earth\drxrupture_flare.dbr",
-     "tagSkillName103", "tagSkillDescription103",            # "Flame Arch"
+     "tagSkillName103", "tagSVCFlameArchDESC",               # "Flame Arch"
      None, None),                                            # icon set by _ICON_FIXES
 ]
 
@@ -192,7 +213,8 @@ def apply(db, tags):
         db.set_field(rec, "skillUpBitmapName", up)
         db.set_field(rec, "skillDownBitmapName", down)
         print("  icon  %-52s -> %s" % (skill.rsplit('\\', 1)[-1], up.rsplit('\\', 1)[-1]))
-    print("  graft icons repointed: %d (7 _DRX_Textures + 1 empty) -> resolving arcs" % len(_ICON_FIXES))
+    print("  graft icons repointed: %d (b38: 7 _DRX_Textures + 1 empty; build107: 4 of them back "
+          "into the shipped _DRX_Textures.arc) -> resolving arcs" % len(_ICON_FIXES))
 
     # 5b: Nature "Sylvan Protection" (drx_nymph_petmodifier_rootwave) shipped with an
     # EMPTY skillDisplayName -> a nameless mastery button (the residual graft defect the

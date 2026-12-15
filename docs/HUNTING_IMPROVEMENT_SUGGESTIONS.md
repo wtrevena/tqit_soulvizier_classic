@@ -75,7 +75,7 @@ record name is `..._tempest`, and its modifier higher in the same spear column i
 inherited. Two identically-named, tooltip-less nodes is confusing exactly where a new Hunter is trying
 to understand the spear line.
 **Expected feel:** the spear column finally reads correctly - **Tempest** = the crowd-control spin,
-**Flayer** = the modifier that turns it into a damage spin, **Eviscerate** = the single-target bleed
+**Flayer** = the modifier that turns it into a damage spin [2026-12-15 correction, build105 audit `AUDIT105-E1`: Flayer modifies Eviscerate (tree order), not Tempest], **Eviscerate** = the single-target bleed
 cleave. No mechanics change at all.
 **Risk:** cosmetic only - display name + description text. No values touched.
 **amgoz1 check:** PASS - names tracking the record/taxonomy is exactly his grammar (voice doc V8), and
@@ -187,7 +187,7 @@ BOTH, because Hunting is famously a two-weapon tree and most skills commit to on
 | 5 | **Take Down** | Spear charge / SPEAR | +phys mod 26->75%, **+6->45% current-life execute**, +200% dash, fear; cd 8 | yes (TakeDown) | auto-pick (spear) |
 | 6 | **Eviscerate** (`drxtakedown_eviscerate`) | Weapon attack / SPEAR | 3 targets/200deg, +phys 7->70%, +pierce 7->80, bleed 8->128/4s; cd 6 | yes (Tempest) | solid |
 | 7 | **Tempest** (`drxspear_tempest`, *shown as "Eviscerate"*) | Weapon AoE / SPEAR | 12 targets/300deg, fear+confusion+slow, **-66% dmg** (CC, not a nuke); cd 10 | yes (BladeBlaze) | situational -> solid w/ Flayer |
-| 8 | - Flayer (`drxtempest_expose`) | Modifier / SPEAR | +pierce mod 38->126%, +bleed mod 59->158%, +targets 1->3 | - | solid (makes Tempest hit) |
+| 8 | - Flayer (`drxtempest_expose`) | Modifier / SPEAR | +pierce mod 38->126%, +bleed mod 59->158%, +targets 1->3 | - | solid (strengthens **Eviscerate**, its tree-order parent: slot 19 right after Eviscerate's 18, as in SV 0.98i; it does NOT modify Tempest. Corrected 2026-12-15, build105 audit `AUDIT105-E1`) |
 | 9 | **Volley** | WP attack / BOTH | rapid triple-strike (weapon dmg x3), chance-weight 7->36 | yes (TripleHit) | solid |
 | 10 | **Gouge** | WP attack / BOTH | +pierce ratio 14->50%, bleed 16->125/3s, chance-weight 6->20 | yes (Puncture) | solid |
 | 11 | **Study Prey** | Attack debuff aura | **-21->-66% enemy pierce & bleeding resist**, 3.0 radius, 5s; cd 8 | yes | auto-pick |
