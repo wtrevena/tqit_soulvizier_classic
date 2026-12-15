@@ -10315,3 +10315,21 @@ Context: build105 (R-263) shipped the golem as SVAERA's ground-placed summon (`S
 - **ASKED BY WILL, NOT YET DECIDED BY HIM:** whether the golem is a permanent summon. Until he rules, any build takes a named default (recorded here when taken) that he may overrule; it is never to be recorded as his decision.
 - **ASKED BY WILL, ANSWER OWED:** what the golem is and whether it is the earth rock monster; whether other masteries have issues that need fixing (an all-mastery audit of build105 is running; findings are reported to Will and registered as debts, NOT fixed without his word; Occult and Hunting stay golden, report only).
 - R-26 (never remove or renumber skills) binds the lane: the golem stays tree slot 26 at the same record path.
+
+## R-265 [2026-12-14] PENDING (lanes cut from branch `fix/mastery-audit-b107`; target build107, after build106 = R-264 ships. Will gives the go-ahead to fix the mastery issues found by the build105 all-mastery audit)
+
+**ORIGIN (Will, verbatim):**
+
+> (2026-12-14) "go ahead and fix all the issues with the masteries that you selected. make sure you are using Sonnet 5.5 or Opus 5.5 sub agents to work on this Fable 5.2 we will run out of usage"
+
+Context: on 2026-12-14 the orchestrator reported the verified results of the build105 all-mastery audit (answer owed under R-264; data in the ignored folder `local/audit106/`, canonical document `docs/MASTERY_AUDIT_BUILD105.md` being written on branch `docs/mastery-audit-b105`) and asked Will three things: (1) is a permanent golem right, (2) "May I reorder the Warfare and Nature trees internally to fix the three dead skills?", (3) "May I do the safe batch (the Defense resistance drop, wrong tooltips and recharge numbers, typos, the Spreading Influence lock) as build 107?". The quote above is his whole reply.
+
+- **DECIDED BY WILL:** go ahead and fix the mastery issues the audit report selected.
+- **DECIDED BY WILL (process):** the work is done by Sonnet 5.5 or Opus 5.5 sub agents, never Fable sub agents, to conserve usage.
+- **THE ORCHESTRATOR'S READING (not Will's words; he may correct any line):**
+  - The go-ahead covers the three dead skills (Warfare Hamstring, Warfare Lasting Legacy, Nature Sylvan Protection). Their fix needs those modifiers moved to a different position in the internal order of the Warfare and Nature skill trees. This is a NARROW, WILL-GRANTED EXCEPTION to R-26: only these moves, only inside those two trees, no skill removed, no record path changed, no screen position changed except where the audit found the drawing itself wrong.
+  - The go-ahead covers the other confirmed defects the report listed in the nine non-golden masteries (Warfare, Defense, Earth, Storm, Spirit, Nature, Dream, Runemaster, Neidan) and in the shared tooltip and item-label text: wrong numbers, missing effects, wrong or missing text, wrong drawing.
+  - It is NOT read as lifting the Occult and Hunting freeze. Those findings stay report only until Will says otherwise in so many words (asked back 2026-12-14).
+  - It is NOT read as a ruling on the golem's permanence. R-264 stands as written: permanent is a named default.
+  - Findings with no single right answer (a design preference, or an effect only the game can show) are not guessed at: they stay registered debts with a recommendation.
+- R-26 otherwise binds every lane: nothing is removed from any tree and nothing else is renumbered.
