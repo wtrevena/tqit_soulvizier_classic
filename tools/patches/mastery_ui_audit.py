@@ -133,12 +133,14 @@ _ICON_FIXES = [
 # vacated (drxflamesurge/flamearch, the SV-canonical Rupture/Flare, stay untouched).
 # (skill record, new name tag, new desc tag, new up.tex, new down.tex or None)
 _RENAME_FIXES = [
+    # b107 TEXT-LANE-4: the names stay; the descriptions move off the borrowed
+    # vanilla hand-spell texts (113 / 103) onto own tags (build_text_arc TEXT_FIX_TAGS).
     (_SK % r"earth\drxrupture.dbr",
-     "tagSkillName113", "tagSkillDescription113",            # "Flame Surge"
+     "tagSkillName113", "tagSVCFlameSurgeDESC",              # "Flame Surge"
      r"InGameUI\Icons\Skills\Earth\FlameSurgeUp01.tex",
      r"InGameUI\Icons\Skills\Earth\FlameSurgeDown01.tex"),
     (_SK % r"earth\drxrupture_flare.dbr",
-     "tagSkillName103", "tagSkillDescription103",            # "Flame Arch"
+     "tagSkillName103", "tagSVCFlameArchDESC",               # "Flame Arch"
      None, None),                                            # icon set by _ICON_FIXES
 ]
 

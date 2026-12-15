@@ -1568,6 +1568,12 @@ REGISTRY = [
                             #                   py tools/gate_guaranteed_drops_measured.py [arz]
                             # Self test:     py tools/patches/phantom_loot_slots.py --selftest
                             # Negative test: py tools/patches/phantom_loot_slots.py --negtest
+    'tooltip_desc_fixes',   # b107 TEXT lane (R-266): Rend Armor / Ravages of Time / Necrosis
+                            # repointed onto own description tags (skillBaseDescription only)
+    'recharge_display',     # b107 TEXT-LANE-1 (R-266): SV recharge stand-ins off every
+                            # player-visible skill outside Occult/Hunting; pairs with
+                            # build_text_arc TEXT_BASE_RESTORE_TAGS. Late on purpose: sweeps
+                            # every earlier writer. Gate: py tools/gate_recharge_display.py
     'visuals',              # build37: DB precondition invariant (writes nothing) - keep LAST
 ]
 
