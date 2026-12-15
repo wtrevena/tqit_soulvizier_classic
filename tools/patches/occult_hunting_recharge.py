@@ -18,7 +18,16 @@ text lane's CooldownTime restored, each of these skills prints its real skillCoo
 
 ROUTE (one-line way back): set ROUTE = 'fallback' if the text lane ships its FALLBACK instead (SV
 wording kept): then only Flash Powder's stand-in is corrected 15 -> 6 and nothing is removed. The
-golden waivers cover both routes (same drift keys). Dropping this module restores build105.
+golden waivers cover both routes (same drift keys). Dropping this module restores build105 (and
+leaves Flash Powder's stale 15, so prefer ROUTE = 'fallback' to dropping it).
+COUPLING GATE (integrator): py tools/patches/occult_hunting_recharge.py --coupling <Text.arc> must
+be GREEN on the integrated build (ROUTE matches the shipped CooldownTime); --coupling-negtest
+<Text.arc> proves it goes RED on a mismatch.
+
+GAMEPLAY NOTE for Will (the four buff / passive records below): the removed defensiveFear values
+are live stats as well as stand-ins: Call of the Hunt's buff and Cornered Rage lose +180% fear
+resistance; enemies under Ensnare and Study Prey lose +3% and +8% fear resistance. SVAERA's twins
+carry none of them (the SVAERA route); the fallback route keeps all four.
 
 Records and fields touched (build105 value asserted first, fail-loud):
 """
@@ -141,3 +150,70 @@ def verify(db, tags=None):
     if bad:
         raise SystemExit('occult_hunting_recharge verify FAIL:\n  ' + '\n  '.join(bad))
     print('  occult_hunting_recharge verify OK (route %s, %d records)' % (ROUTE, len(STANDINS)))
+
+
+# ---------------------------------------------------------------- coupling ---
+# ROUTE must match the text regime of the SHIPPED Text.arc. The DB build cannot see the text, so
+# the integrator runs `--coupling <Text.arc>` on the integrated build (in the golden lane alone it
+# is RED by design: the text lane's CooldownTime restore is not on this branch).
+#   ROUTE 'svaera'   needs CooldownTime WITH a number placeholder, else the skills above print a
+#                    bare 'Recharge' once their stand-in is gone;
+#   ROUTE 'fallback' needs SV's CooldownTime WITHOUT one, else each stand-in prints a SECOND
+#                    recharge line under the restored base one.
+# A Text.arc that does not define CooldownTime is RED for both (the regime cannot be proven).
+def coupling_problem(route, cooldown_text):
+    import re
+    if cooldown_text is None:
+        return 'CooldownTime is not defined in this Text.arc: the recharge regime cannot be proven'
+    numbered = bool(re.search(r'\{%[^}]*[dfi][^}]*\}', cooldown_text))
+    if route == 'svaera' and not numbered:
+        return ('ROUTE svaera removed the stand-ins but CooldownTime=%r has no number: the '
+                'text lane\'s CooldownTime restore is missing (merge it, or set ROUTE=\'fallback\')'
+                % cooldown_text)
+    if route == 'fallback' and numbered:
+        return ('ROUTE fallback keeps the stand-ins but CooldownTime=%r already prints the number: '
+                'each stand-in would print a second recharge line (set ROUTE=\'svaera\')'
+                % cooldown_text)
+    return None
+
+
+def _text_cooldown(text_arc):
+    import os
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    from validate_weapon_gate_text import load_tags   # tools/ helper; first definition wins
+    return load_tags(text_arc).get('CooldownTime')
+
+
+def _coupling(text_arc):
+    cd = _text_cooldown(text_arc)
+    p = coupling_problem(ROUTE, cd)
+    print('ROUTE %r, CooldownTime %r: %s' % (ROUTE, cd, 'RED - ' + p if p else 'GREEN'))
+    return 1 if p else 0
+
+
+def _coupling_negtest(text_arc):
+    real = _text_cooldown(text_arc)
+    base = '^a{%.1f0} Second(s) Recharge'      # the base TQAE Text_EN wording
+    cases = (('svaera', base, False), ('svaera', ' Recharge', True), ('svaera', None, True),
+             ('fallback', ' Recharge', False), ('fallback', base, True), ('fallback', None, True))
+    ok = True
+    for route, text, want_red in cases:
+        red = coupling_problem(route, text) is not None
+        ok &= red == want_red
+        print('  %-8s CooldownTime %-34r -> %s%s' % (route, text, 'RED' if red else 'GREEN',
+                                                     '' if red == want_red else '  (WRONG)'))
+    print('  this Text.arc: CooldownTime %r -> route %s %s' % (
+        real, ROUTE, 'RED' if coupling_problem(ROUTE, real) else 'GREEN'))
+    print('COUPLING NEGTEST: %s' % ('PASS' if ok else 'FAIL'))
+    return 0 if ok else 1
+
+
+if __name__ == '__main__':
+    import sys as _sys
+    if len(_sys.argv) == 3 and _sys.argv[1] == '--coupling':
+        raise SystemExit(_coupling(_sys.argv[2]))
+    if len(_sys.argv) == 3 and _sys.argv[1] == '--coupling-negtest':
+        raise SystemExit(_coupling_negtest(_sys.argv[2]))
+    print('usage: py tools/patches/occult_hunting_recharge.py --coupling|--coupling-negtest <Text.arc>')
+    raise SystemExit(2)

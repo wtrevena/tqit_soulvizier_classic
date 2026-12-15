@@ -373,7 +373,7 @@ REGISTRY = [
                             # R-94 quarrysmark pin + b98 Maenad-clip provenance are RETIRED -
                             # see the reconciliation block in its docstring). Negative test:
                             # py tools/patches/toxeus_hunt_encounter.py --negtest
-    'occult_hunting_recharge',  # R-266 GOLDEN-6 (build107): O/H recharge stand-ins; DROP if the text lane ships its fallback.
+    'occult_hunting_recharge',  # R-266 GOLDEN-6 (build107): O/H recharge stand-ins; text lane FALLBACK -> set its ROUTE='fallback' (never drop).
                             # AFTER toxeus_hunt_encounter on purpose: that module clones drxflashpowder into
                             # svc_hunt_rundown, which must keep its build105 bytes.
     'enslaver_shroud',      # b98 (Will 2026-07-28, R-95): the Enslaver's PERSISTENT black shroud.

@@ -27,16 +27,20 @@ WHAT THIS MODULE CHANGES (every edit asserts the build105 value first, fail-loud
                 byte-identical through SV 0.4.1, 0.9, 0.98i and SVAERA);
             (b) NAMED DEFAULT tier 5 characterAttackSpeed 1.35 -> 1.39 (the midpoint of its
                 neighbours 1.38 / 1.40; the only dip in the ladder);
-            (c) NAMED DEFAULT the link attack: tiers 7..19 skillName9 + specialAttackSkillName
-                and tier 20 skillName9 pointed at SV's switched-off 'xxx' twin (no such record);
-                repointed to the real drx_demon_link_attack.dbr (Skill_AttackSpellChaos), exactly
-                as SVAERA (soa) did. Chance 100 / delay 6 / the skillLevel9 ladder untouched (SV's).
-                Tier 20's specialAttackSkillName already named the real record in every lineage.
-                The link attack's own record (incl. SV's 80000 mana cost) is NOT touched.
+            (c) WITHDRAWN (round 1 vet, MAJOR-1): the link attack is NOT repointed. Tiers 7..19
+                name SV's switched-off 'xxx' twin (no such record), but the real
+                drx_demon_link_attack.dbr costs 80000 mana in this build and in every lineage
+                (SV 0.4.1, 0.98i, SVAERA) while the demons carry 45..102 mana and 0 regen, so a
+                repoint could never fire. Tier 20 already names the real record (it ships that
+                way and never fires). Enabling it needs an invented mana cost: Will's call,
+                registered as a debt in the lane report. No link field is touched.
             (d) NAMED DEFAULT damage scaling: DARKLINGS_HAND_DAMAGE (below), the lineage ladder
                 times a linear ramp 1.00 (tier 1, unchanged) -> 1.20 (tier 20), rounded, strictly
                 monotone. Will's tuning of the death blast and the pet limit
                 (hunting_occult_improvements H5) is NOT touched.
+            problems() also holds every other Darklings stat ladder (life, Str, Dex, Int, mana,
+            attack speed, armor skill level) non-decreasing with bounded steps, and the dtype of
+            every field this module writes.
   GOLDEN-3  The Darklings' deathSound1 names records\\skills\\stealth\\drxpet\\
             drx_demon_death_soundpak.dbr, which never existed; SV's own soundpak sits one
             folder deeper (drx_pet_fx\\, identical in SV 0.4.1, 0.9, 0.98i and SVAERA) and is
@@ -51,7 +55,8 @@ WHAT THIS MODULE CHANGES (every edit asserts the build105 value first, fail-loud
             0.9's own down icon for this record, the pair of the up icon it already uses, shipped
             in DRXtextures.arc. (SVAERA's _DRX_Textures speartempest pair ships in no mod arc.)
 
-NOT CHANGED HERE (see local/lane107/golden/REPORT.md): the stalker's PlagueFX01 aura (no lineage
+NOT CHANGED HERE (see local/lane107/golden/REPORT.md): the Darklings link attack (2c above), the
+stalker's PlagueFX01 aura (no lineage
 record at that path), the lildude SpitFire clip (missing in every arc, vanilla's own fire
 sprites name the same clip), the Darklings / Dark Aperture icons (they ARE the SV 0.4.1 icons).
 
@@ -64,7 +69,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from arz_patcher import DATA_TYPE_STRING  # noqa: E402
+from arz_patcher import DATA_TYPE_BOOL, DATA_TYPE_FLOAT, DATA_TYPE_STRING  # noqa: E402
 
 MODULE_NAME = "R-266 Occult/Hunting golden fixes (Dark Invigoration, Darklings, Hunting icons)"
 
@@ -77,11 +82,16 @@ _WEAPON_FLAGS = _DARK_INVIG_KEEP + _DARK_INVIG_ADD
 
 # ---------------------------------------------------------------- GOLDEN-2 ---
 _DEMON = r'records\skills\stealth\drxpet\drx_shadowdemon_%02d.dbr'
-_LINK_OFF = r'records\skills\stealth\drxpet\xxxdrx_demon_link_attack.dbr'
-_LINK_ON = r'records\skills\stealth\drxpet\drx_demon_link_attack.dbr'
-_LINK_TIERS = range(7, 21)                      # tiers carrying the link (SV: 7..20)
 _INT_SPIKE = (13, 161.0, 61.0)                  # (tier, build105, fixed); neighbours 60 / 62
 _ASPD_DIP = (5, 1.35, 1.39)                     # NAMED DEFAULT midpoint of 1.38 / 1.40
+# Darklings stat ladders held by problems(): (field, first tier checked). Each must never fall
+# and never step by more than _STEP_FACTOR x its own median step (catches a re-planted spike or
+# a typo such as the tier-13 Intelligence 161). Attack speed starts at tier 2 (SV's tier 1 is
+# 1.10 then tier 2 jumps to 1.36: lineage, listed for Will, not a defect this module repairs).
+_LADDERS = (('characterLife', 1), ('characterStrength', 1), ('characterDexterity', 1),
+            ('characterIntelligence', 1), ('characterMana', 1), ('characterAttackSpeed', 2),
+            ('skillLevel2', 1))
+_STEP_FACTOR = 2.0
 
 # NAMED DEFAULT (Will's single retune point for the Darklings' melee damage). Per tier 1..20:
 # (handHitDamageMin, handHitDamageMax). Derived as the lineage ladder (_WAS, below) times a
@@ -191,32 +201,7 @@ def _golden2(db, R):
         raise SystemExit('occult_hunting_r266 GOLDEN-2b: tiers 4/5/6 attack speed %r, expected '
                          '1.38/1.35/1.40 (drift)' % (cur,))
     db.set_field(demons[t], 'characterAttackSpeed', new)
-    # (c) the switched-off link attack
-    link = R.get(_LINK_ON, 'GOLDEN-2c')
-    if db._record_types.get(link) != 'Skill_AttackSpellChaos' and \
-            _one(db, link, 'Class') != 'Skill_AttackSpellChaos':
-        raise SystemExit('occult_hunting_r266 GOLDEN-2c: %s is not Skill_AttackSpellChaos' % link)
-    if _norm(_LINK_OFF) in R.m:
-        raise SystemExit('occult_hunting_r266 GOLDEN-2c: the xxx link now exists as a record - '
-                         'the SV switch-off changed meaning, refusing to guess')
-    n_rep = 0
-    for i in _LINK_TIERS:
-        rec = demons[i]
-        for f in ('skillName9', 'specialAttackSkillName'):
-            v = _one(db, rec, f)
-            if _norm(v) == _norm(_LINK_OFF):
-                db.set_field(rec, f, _LINK_ON)       # existing STRING field: no dtype
-                n_rep += 1
-            elif not (i == 20 and f == 'specialAttackSkillName' and _norm(v) == _norm(_LINK_ON)):
-                raise SystemExit('occult_hunting_r266 GOLDEN-2c: tier %d %s=%r, expected the xxx '
-                                 'link (drift)' % (i, f, v))
-        if not (_near(_one(db, rec, 'specialAttackChance'), 100.0)
-                and _near(_one(db, rec, 'specialAttackDelay'), 6.0)
-                and _one(db, rec, 'skillLevel9') == i):
-            raise SystemExit('occult_hunting_r266 GOLDEN-2c: tier %d special-attack chance/delay/'
-                             'skillLevel9 drifted from SV 100/6/%d' % (i, i))
-    if n_rep != 27:
-        raise SystemExit('occult_hunting_r266 GOLDEN-2c: repointed %d fields, expected 27' % n_rep)
+    # (c) the link attack: WITHDRAWN (see the docstring); no link field is touched.
     # (d) the damage curve (NAMED DEFAULT)
     _check_curve(DARKLINGS_HAND_DAMAGE)
     for i in range(1, 21):
@@ -230,9 +215,9 @@ def _golden2(db, R):
         db.set_field(rec, 'handHitDamageMin', float(nmin))   # existing FLOAT fields: no dtype
         db.set_field(rec, 'handHitDamageMax', float(nmax))
     print('  GOLDEN-2 Darklings: tier13 Int 161->61; tier5 attack speed 1.35->1.39; link attack '
-          'repointed on %d fields (tiers 7-20); hand damage tier1 %d-%d (kept) .. tier16 %d-%d -> '
+          'left as build105 (withdrawn); hand damage tier1 %d-%d (kept) .. tier16 %d-%d -> '
           '%d-%d .. tier20 %d-%d -> %d-%d' % (
-              n_rep, DARKLINGS_HAND_DAMAGE[0][0], DARKLINGS_HAND_DAMAGE[0][1],
+              DARKLINGS_HAND_DAMAGE[0][0], DARKLINGS_HAND_DAMAGE[0][1],
               _DARKLINGS_HAND_DAMAGE_WAS[15][0], _DARKLINGS_HAND_DAMAGE_WAS[15][1],
               DARKLINGS_HAND_DAMAGE[15][0], DARKLINGS_HAND_DAMAGE[15][1],
               _DARKLINGS_HAND_DAMAGE_WAS[19][0], _DARKLINGS_HAND_DAMAGE_WAS[19][1],
@@ -316,6 +301,12 @@ def problems(db):
     def g(path):
         return R.m.get(_norm(path))
 
+    def dt(rec, field, want, label):
+        # the dtype of a field this module writes (a waiver is per key, so the gate pins it here)
+        got = _dtype(db, rec, field)
+        if got != want:
+            out.append('%s %s dtype %r, expected %r' % (label, field, got, want))
+
     rec = g(_DARK_INVIG)
     if not rec:
         out.append('Dark Invigoration record missing')
@@ -323,37 +314,68 @@ def problems(db):
         bad = [f for f in _WEAPON_FLAGS if _one(db, rec, f) != 1]
         if bad:
             out.append('Dark Invigoration weapon flags not all 1: %s' % bad)
+        for f in _WEAPON_FLAGS:
+            dt(rec, f, DATA_TYPE_BOOL, 'Dark Invigoration')
+    demons = {}
     for t in range(1, 21):
         d = g(_DEMON % t)
         if not d:
             out.append('Darklings tier %d missing' % t)
             continue
+        demons[t] = d
         lo, hi = DARKLINGS_HAND_DAMAGE[t - 1]
         if not (_near(_one(db, d, 'handHitDamageMin'), lo) and _near(_one(db, d, 'handHitDamageMax'), hi)):
             out.append('Darklings tier %d hand damage %r-%r != table %d-%d' % (
                 t, _one(db, d, 'handHitDamageMin'), _one(db, d, 'handHitDamageMax'), lo, hi))
-        if t in _LINK_TIERS:
-            for f in ('skillName9', 'specialAttackSkillName'):
-                v = _one(db, d, f)
-                if _norm(v) not in R.m:
-                    out.append('Darklings tier %d %s=%r does not resolve' % (t, f, v))
+        for f in ('handHitDamageMin', 'handHitDamageMax', 'characterIntelligence',
+                  'characterAttackSpeed'):
+            dt(d, f, DATA_TYPE_FLOAT, 'Darklings tier %d' % t)
         if _norm(_one(db, d, 'deathSound1')) not in R.m:
             out.append('Darklings tier %d deathSound1 does not resolve' % t)
-    ints = [_one(db, g(_DEMON % t), 'characterIntelligence') for t in range(1, 21) if g(_DEMON % t)]
-    asp = [_one(db, g(_DEMON % t), 'characterAttackSpeed') for t in range(2, 21) if g(_DEMON % t)]
-    if any(float(b) < float(a) for a, b in zip(ints, ints[1:])) or \
-            any(float(b) - float(a) > 5 for a, b in zip(ints, ints[1:])):
-        out.append('Darklings Intelligence ladder not smooth: %r' % ints)
-    if any(float(b) < float(a) for a, b in zip(asp, asp[1:])):
-        out.append('Darklings attack speed ladder dips (tiers 2..20): %r' % asp)
+    if len(demons) == 20:
+        for field, first in _LADDERS:
+            out.extend(_ladder_problems(field, [(t, _one(db, demons[t], field))
+                                                for t in range(first, 21)]))
     t = g(_TEMPEST)
     if t:
         for f, _was, new in _TEMPEST_ICONS:
             if _norm(_one(db, t, f)) != _norm(new):
                 out.append('Tempest %s=%r' % (f, _one(db, t, f)))
+            dt(t, f, DATA_TYPE_STRING, 'Tempest')
     fl = g(_FLAYER)
     if fl and _norm(_one(db, fl, 'skillDownBitmapName')) != _norm(_FLAYER_DOWN):
         out.append('Flayer skillDownBitmapName=%r' % _one(db, fl, 'skillDownBitmapName'))
+    if fl:
+        dt(fl, 'skillDownBitmapName', DATA_TYPE_STRING, 'Flayer')
+    return out
+
+
+def _dtype(db, rec, field):
+    for k, tf in (db.get_fields(rec) or {}).items():
+        if k.split('###')[0] == field:
+            return tf.dtype
+    return None
+
+
+def _ladder_problems(field, pairs):
+    """pairs = [(tier, value)]: never falls, never steps by more than _STEP_FACTOR x the median
+    step of the ladder itself (so a spike or a 10x plant on any one tier goes RED)."""
+    try:
+        vals = [(t, float(v)) for t, v in pairs]
+    except (TypeError, ValueError):
+        return ['Darklings %s ladder has a non-number: %r' % (field, pairs)]
+    steps = [(t2, b - a) for (_t1, a), (t2, b) in zip(vals, vals[1:])]
+    if not steps:
+        return []
+    srt = sorted(s for _t, s in steps)
+    median = srt[len(srt) // 2]
+    bound = _STEP_FACTOR * max(median, 0.0) + 1e-6
+    out = []
+    for t, s in steps:
+        if s < -1e-6:
+            out.append('Darklings %s falls into tier %d (%+g)' % (field, t, s))
+        elif s > bound:
+            out.append('Darklings %s jumps into tier %d (%+g > bound %g)' % (field, t, s, bound))
     return out
 
 
@@ -361,8 +383,8 @@ def verify(db, tags=None):
     p = problems(db)
     if p:
         raise SystemExit('occult_hunting_r266 verify FAIL:\n  ' + '\n  '.join(p))
-    print('  occult_hunting_r266 verify OK (Dark Invigoration 7 weapon types; Darklings ladder, '
-          'link attack and death sound resolve; Tempest + Flayer icons)')
+    print('  occult_hunting_r266 verify OK (Dark Invigoration 7 weapon types; Darklings damage '
+          'table, %d stat ladders and death sound; Tempest + Flayer icons; dtypes)' % len(_LADDERS))
 
 
 # ----------------------------------------------------------------- negtest ---
@@ -377,25 +399,37 @@ def _negtest(arz_path):
     print('baseline (unplanted): %s' % ('GREEN' if not base else 'RED %s' % base))
     ok = not base
 
-    def plant(label, rec, field, val):
+    def plant(label, rec, field, val, dtype=None):
         r = R.get(rec, 'negtest')
         ff = db.get_fields(r)
         key = next(k for k in ff if k.split('###')[0] == field)
-        old = list(ff[key].values)
+        old, old_dt = list(ff[key].values), ff[key].dtype
+        if callable(val):
+            val = val(old[0])
         ff[key].values = [val]
+        if dtype is not None:
+            ff[key].dtype = dtype
         red = bool(problems(db))
-        ff[key].values = old
+        ff[key].values, ff[key].dtype = old, old_dt
         print('  NEG %-62s %s' % (label, 'RED (as required)' if red else 'MISSED'))
         return red
 
+    from arz_patcher import DATA_TYPE_INT
     plants = [
         ('Dark Invigoration Staff back to 0', _DARK_INVIG, 'Staff', 0),
         ('Dark Invigoration RangedOneHand back to 0', _DARK_INVIG, 'RangedOneHand', 0),
+        ('Dark Invigoration Staff dtype BOOL -> INT (value 1)', _DARK_INVIG, 'Staff', 1,
+         DATA_TYPE_INT),
         ('tier 13 Intelligence spike 161 re-planted', _DEMON % 13, 'characterIntelligence', 161.0),
         ('tier 5 attack speed dip 1.35 re-planted', _DEMON % 5, 'characterAttackSpeed', 1.35),
-        ('tier 9 link skillName9 back to the xxx twin', _DEMON % 9, 'skillName9', _LINK_OFF),
-        ('tier 7 specialAttackSkillName back to the xxx twin', _DEMON % 7, 'specialAttackSkillName', _LINK_OFF),
         ('tier 16 hand damage max back to 49', _DEMON % 16, 'handHitDamageMax', 49.0),
+        ('tier 16 hand damage max dtype FLOAT -> INT', _DEMON % 16, 'handHitDamageMax', 57,
+         DATA_TYPE_INT),
+        ('tier 10 characterLife x10', _DEMON % 10, 'characterLife', lambda v: v * 10),
+        ('tier 11 characterStrength x10', _DEMON % 11, 'characterStrength', lambda v: v * 10),
+        ('tier 15 characterDexterity x10', _DEMON % 15, 'characterDexterity', lambda v: v * 10),
+        ('tier 8 characterMana falls to 1', _DEMON % 8, 'characterMana', 1.0),
+        ('tier 12 armor skillLevel2 x10', _DEMON % 12, 'skillLevel2', lambda v: v * 10),
         ('tier 3 deathSound1 to a missing record', _DEMON % 3, 'deathSound1', _DEATH_SOUND + 'x'),
         ('Tempest up icon back to Gouge', _TEMPEST, 'skillUpBitmapName', _TEMPEST_ICONS[0][1]),
         ('Flayer down icon emptied', _FLAYER, 'skillDownBitmapName', ''),
