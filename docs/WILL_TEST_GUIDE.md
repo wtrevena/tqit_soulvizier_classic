@@ -1,24 +1,27 @@
 # WILL'S TEST GUIDE - build40-dev bosses + SV areas (Helos traveler hub; deployed to DEV + DEV2 2026-07-14)
 
-> # 🗿 R-263 THE RUNE GOLEM (build105, 2026-12-12: vetted, merged, ON DEV (with the golem's two art files DEV had been missing) AND ON STEAM)
+> # 🗿 R-264 THE RUNE GOLEM, NOW A NORMAL PET SUMMON (build106 candidate, branch `fix/rune-golem-spawnpet`, 2026-12-14: built and gated, NOT vetted, NOT merged, NOT on DEV, NOT on Steam)
 >
-> Your word (2026-12-12): *"yes fix rune golem"*. **Fixed at the root.** The golem's button had been drawn since build36, but the golem was never put into the Runemaster skill TREE, so the game showed a blank frame you could not click (the same fault as the old Dream circle). It was also drawn one row too low for the level it actually unlocks at. Both are fixed, and a gate now fails the build if either comes back.
+> Your word (2026-12-13): *"use the standard pet sommon type."* Done on a branch: the golem is now cast the way every other pet in the game is (the Core Dweller, the wolves, the Liche King) instead of SVAERA's ground-placed summon. **Until build106 ships, DEV and Steam still run build105** (the old golem that lasts 19 to 25 seconds).
 >
-> **build105 is on DEV (Custom Quest SoulvizierClassicDEV) and on Steam (uploaded 2026-12-12): full quit of TQ + a Steam restart first, then open the Runemaster skill tree. Where it is:** the **right-hand column, row 5 from the bottom**, two rows above **Menhir Wall** (row 3) and one row below **Guardian Stones** (row 6, the top of that column). The row it used to sit on (row 4) is now empty; Menhir Wall's bar passes through it and has a junction at the golem.
+> **What the golem is:** not the Earth mastery's Core Dweller. It is the Ragnarok Granite Golem's stone body recoloured brown with pink eyes, moving with the Core Dweller's animations.
 >
-> **What it needs:** Runemaster mastery level **24** and **1 point in Menhir Wall**.
+> **Chosen for you, NOT your decision (each is a one-line change on your word):** it is now **permanent** (it stays until it dies, like the Core Dweller); **one golem** at skill levels 1 to 5 and **two from level 6**, and one cast calls the whole pair; the **cooldown stays 15 seconds**; it now **follows you like the Core Dweller** instead of chasing enemies far away. Want it temporary again (19 to 25 seconds)? Say so: it is one switch, and that version is built and gated too.
 >
-> **What you should see:**
-> - A square node named **Runic Golem** with its own picture, lit once you reach Runemaster 24.
-> - Hover: the tooltip "Call for a Runic Golem with a special affinity for energy. Two Golems can be summoned at higher levels." plus the Catalyst line (it raises the Energy of nearby allies).
-> - Click **+**: it takes a point (max 16 from points; up to 20 with +skill gear).
-> - Cast it (the same cast motion as Menhir Wall): a stone golem appears next to you, follows you, and fights. It is a **temporary** summon (SVAERA's design): about **19 seconds** at skill level 1, rising to 25 s at 20, on a 15 s cooldown, so you can briefly have two out by recasting. From skill level 6 each cast calls **two** golems.
-> - When it expires it falls with a stone thud (no special death effect).
-> - **Your Runemaster characters keep every point they have.** Nothing was moved or removed; the golem is added at the end of the tree.
+> **Checklist (full quit of TQ first; once it is on Steam, also restart Steam):**
+> 1. **Old save first:** load a Runemaster character that already has golem points from build105, if you have one. The points should still be there and the skill should cast. No such character: skip this.
+> 2. Runemaster tree, right-hand column, row 5 from the bottom: **Runic Golem**, with name, picture and tooltip. It takes a point at Runemaster 24 once Menhir Wall has 1 point.
+> 3. The tooltip should show a **Summon Limit** line (1, then 2 from skill level 6) and **no Life Time line**.
+> 4. Cast it: a stone golem appears, follows you and fights, and it does **not** vanish after 25 seconds.
+> 5. At skill level 6 or more: one cast brings **two** golems. Cast again while both are alive and tell me what happens (nothing, or one is replaced).
+> 6. Walk away from a fight: the golems should **come back to you**, not wander off or chase enemies across the map.
+> 7. The pet portraits on the left: is there an entry with a health bar for each golem? It may have none (noted, `BL-R264-DEBT-6`).
+> 8. When it taunts, does the golem freeze or twitch oddly? (noted, `BL-R264-DEBT-7`)
+> 9. Save, quit, reload: are the golems still with you, or do you have to cast again?
 >
-> **FAIL criterion:** the node is still a blank frame, has no name or picture, will not take a point at 24 after Menhir Wall (or takes one BEFORE Menhir Wall), or the cast does nothing / no golem appears / the golem is invisible / it stands still and never attacks. Say which. If it never appears, the fallback is a different summon type (a permanent pet like Guardian Stones' class), which is its own small lane (`BL-R263-DEBT-1`).
+> **FAIL criterion:** no golem appears, it is invisible, it never attacks, it vanishes on its own, an old character lost its golem points or will not load, or the game crashes on the cast. Say which.
 >
-> **Choices made for you, each reversible on your word:** (1) the golem moved up to row 5 (unlocks at 24, its real level) instead of lowering it to unlock at 16; (2) Menhir Wall's bar gets a junction at the golem; (3) the golem stays temporary (19-25 s), not permanent; (4) its name stays "Runic Golem" (SVAERA's text); (5) two of its attack procs may never fire because the golem has no animation bound for them (Cleave below skill level 20, Exploding Strikes from level 6 up): noted, not changed (`BL-R263-DEBT-2`); (6) its retaliation passive is probably inert (no level set): noted (`BL-R263-DEBT-3`); (7) Nature's Sylvan Protection is drawn one row below the level its pet skill unlocks at: a named gate exception, its own later fix (`BL-R263-DEBT-5`).
+> The build105 golem checklist (R-263) that stood here is replaced by this one, because build106 changes how the golem is summoned; it is in git history at commit `d3b0834`.
 
 > # 🌙 R-262 THE DREAM MASTERY TREE (build104, 2026-12-11: vetted, merged, ON DEV AND ON STEAM)
 >

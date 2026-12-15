@@ -15497,9 +15497,13 @@ _OBS_GUAR_RELIC_TIER = {
 
 # ── RUNE GOLEM (SVAERA Runemaster graft; docs/SVAERA_MASTERY_COMPARISON.md §3/§5.2) ──
 # Will signed off 2026-07-10 ("yes make them"). This is the doc's deferred, D5-blocked
-# item: a TEMPORARY elite Runemaster construct pet (spawnObjectsTimeToLive 19-25 s on a
-# 15 s cooldown, two golems from skill level 6; SVAERA's design, kept by R-263 default 3)
-# whose mesh lived only in SVAERA's unshipped ~430MB _DRX_Meshes.arc. The render closure was proven CLEAN and extracted
+# item: an elite Runemaster construct pet, cast with the STANDARD PET SUMMON TYPE
+# Skill_SpawnPet (R-264, Will 2026-12-13: "use the standard pet sommon type"; SVAERA
+# and build105 cast it as a ground-placed Skill_DefensiveGround). Permanent or
+# temporary is the switch RUNE_GOLEM_PERMANENT below (a NAMED DEFAULT, not Will's
+# decision: permanent, one golem rising to two at skill level 6, one cast brings the
+# whole allowed set; False = SVAERA's 19-25 s timing under the standard type). Its
+# mesh lived only in SVAERA's unshipped ~430MB _DRX_Meshes.arc. The render closure was proven CLEAN and extracted
 # into two shipped minimal arcs (assets/runegolem/_DRX_Meshes.arc = mesh + 3 skins +
 # glow + spawn anim, 6 files; _DRX_Textures.arc = 4 skill-bar icons); EVERY other art
 # ref resolves in base AE (the mesh's own shader Shaders\standardglowskinned.ssh is
@@ -15583,6 +15587,155 @@ _RG_MENHIR_BTN = r'records\XPack2\ui\skills\mastery 10\Skill21.dbr'
 _RG_CONNECT_ON = r'InGameUI\Icons\Skills\SkillBars\SkillBarConnectOn01.tex'
 _RG_CONNECT_OFF = r'InGameUI\Icons\Skills\SkillBars\SkillBarConnectOff01.tex'
 _RG_TAGS = ('x2tagNewSkillRunes001', 'x2tagNewSkillRunesDescription001')
+
+# ── R-264: THE STANDARD PET SUMMON TYPE (Will 2026-12-13, verbatim: "use the standard
+# pet sommon type") ─────────────────────────────────────────────────────────────────
+# DECIDED BY WILL: the summon is Skill_SpawnPet. NOT DECIDED BY WILL: permanence.
+# THE ONE SWITCH. True = PERMANENT, the NAMED DEFAULT taken for build106 (R-264 "NAMED
+# DEFAULTS TAKEN (NOT WILL'S DECISIONS)"): no time to live, petLimit 1 at skill levels
+# 1-5 and 2 from level 6, one cast brings the whole allowed set (petBurstSpawn ==
+# petLimit), and the golem's own AI controller gets the Core Dweller's follower leash.
+# False = TEMPORARY, Will's one-line way back to SVAERA's timing under the standard type:
+# spawnObjectsTimeToLive kept as shipped (19.0..25.0 s), petLimit = petBurstSpawn
+# [1 x5, 2 x15], controller and pets untouched. Both settings keep the record path, tree
+# slot 26, skillDependancy, max 16 / ultimate 20, mana 60..345, cooldown 15.0 s,
+# ThunderClap, the 20 pet tiers, name, description and icons.
+RUNE_GOLEM_PERMANENT = True
+# assets/runegolem/runegolem_svaera_snapshot.json stays SVAERA-faithful (Class
+# Skill_DefensiveGround); _rg_reclass_summon transforms it in the builder, idempotently.
+_RG_SPAWNPET_CLASS = 'Skill_SpawnPet'
+_RG_SPAWNPET_TPL = r'database\Templates\Skill_SpawnPet.tpl'     # base CoreDweller spelling
+# The 7 placement fields only Skill_DefensiveWall.tpl / skill_defensiveground.tpl declare
+# (Toolset\Templates.arc, decoded 2026-12-14); Skill_SpawnPet.tpl does not.
+_RG_RING_FIELDS = ('spawnObjectsAngleToCaster', 'spawnObjectsDistanceIncrement',
+                   'spawnObjectsDistanceInnerCircle', 'spawnObjectsNumberOfRings',
+                   'spawnObjectsRandomRotation', 'spawnObjectsSpacingAngle',
+                   'spawnObjectsUseAngleToCaster')
+# Every variable Skill_SpawnPet.tpl declares, with its includes Skill_Base, Skill_Activated,
+# Skill_Spawning and Parameters_Skill (Toolset\Templates.arc, 73 names, decoded
+# 2026-12-14; lowercase). templateName is the record header every record carries and is
+# not a template variable. The gate fails on any summon field outside this set.
+_RG_SPAWNPET_TPL_VARS = frozenset(n.lower() for n in (
+    'ActorName', 'Axe', 'Bow', 'cameraShakeAmplitude', 'cameraShakeDurationSecs', 'Class',
+    'distanceProfile', 'dualWieldOnly', 'excludeRacialDamage', 'exclusiveSkill',
+    'FileDescription', 'forceHideIconFromQuickSlot', 'instantCast', 'isPetDisplayable',
+    'Mace', 'Magical', 'meleeOnly', 'newCharFxPakSelfNames', 'particleEffectAttachPoint1',
+    'particleEffectAttachPoint2', 'particleEffectAttachPoint3', 'particleEffectName1',
+    'particleEffectName2', 'particleEffectName3', 'petBurstSpawn', 'petLimit', 'propName',
+    'propName1', 'propName2', 'RangedOneHand', 'revertTeamAfterMasterDeath', 'Shield',
+    'skillBaseDescription', 'skillConnectionAtlantisOff', 'skillConnectionAtlantisOn',
+    'skillConnectionOff', 'skillConnectionOn', 'skillConnectionSpacing',
+    'skillCooldownReduction', 'skillCooldownReductionChance',
+    'skillCooldownReductionModifier', 'skillCooldownReductionModifierChance',
+    'skillCooldownTime', 'skillDependancy', 'skillDisplayName', 'skillDownBitmapName',
+    'skillDurationModifier', 'skillDurationModifierChance', 'skillHitSound',
+    'skillManaCost', 'skillManaCostReduction', 'skillManaCostReductionChance',
+    'skillManaCostReductionModifier', 'skillManaCostReductionModifierChance',
+    'skillMasteryLevelRequired', 'skillMaxLevel', 'skillProjectileSpeedModifier',
+    'skillProjectileSpeedModifierChance', 'skillSound1', 'skillSound2',
+    'skillSpecialAnimationName', 'skillSwipeSound', 'skillTier', 'skillUltimateLevel',
+    'skillUpBitmapName', 'spawnObjects', 'spawnObjectsTimeToLive', 'Spear', 'Staff',
+    'surviveAfterMasterDeath', 'Sword', 'targetFxPakName', 'warmupFxPakName'))
+# petLimit (max alive) / petBurstSpawn (spawned per cast) per skill level 1..20, INT.
+# PERMANENT (named default): one golem at levels 1-5, two from 6 ("Two Golems can be
+# summoned at higher levels", the existing tooltip), and one cast brings the whole
+# allowed set (the Ancestral Horn / Sadiki / Eoat-thralls shape: burst == limit).
+_RG_PET_LIMIT_PERMANENT = (1,) * 5 + (2,) * 15
+_RG_PET_BURST_PERMANENT = _RG_PET_LIMIT_PERMANENT
+# TEMPORARY (switch False): one golem per cast at levels 1-5, two from 6 (replaces
+# build105's spawnObjectsNumberOfRings [1 x5, 2 x15]), capped at that pair.
+_RG_PET_LIMIT_TEMPORARY = (1,) * 5 + (2,) * 15
+_RG_PET_BURST_TEMPORARY = (1,) * 5 + (2,) * 15
+# The golem's own AI controller (Class ControllerMonster; referenced ONLY by the 20
+# golem pets' `controller` field, measured on build105 8317da99). SVAERA ships it with
+# guard-style leash values (teleport-to-leader and pursuit 1000, roam and wander 24),
+# made for a short-lived construct. PERMANENT aligns the 7 leash fields to the base
+# game's permanent follower Records\XPack\AI Controllers\Pet\
+# Controller_CoreDweller_Normal.dbr (base TQAE database.arz, decoded 2026-12-14; same
+# Class, same 61-field set, same dtypes as the golem's). Existing fields only, values
+# only, dtype preserved. (field, base Core Dweller value)
+_RG_CONTROLLER = r'records\xpack\ai controllers\pet\controller_runegolem.dbr'
+_RG_LEASH_FOLLOWER = (
+    ('TeleportToLeaderDistance', 26.0),    # golem SVAERA 1000.0
+    ('MaxPursuitDistance', 22.0),          # 1000.0
+    ('PursuitTime', 10000),                # 100000 (INT, ms)
+    ('RoamDistance', 2.0),                 # 24.0
+    ('WanderDistance', 4.0),               # 24.0
+    ('MinRoamDistance', 1.0),              # 16.0
+    ('MinWanderDistance', 2.0),            # 16.0
+)
+
+
+def _rg_runs(vals):
+    """[1,1,2,2,2] -> '[1 x2, 2 x3]' (compact log form of a per-level array)."""
+    if not vals:
+        return repr(vals)
+    runs = []
+    for v in vals:
+        if runs and runs[-1][0] == v:
+            runs[-1][1] += 1
+        else:
+            runs.append([v, 1])
+    return '[' + ', '.join(f'{v} x{n}' for v, n in runs) + ']'
+
+
+def _rg_pet_arrays():
+    """(petLimit, petBurstSpawn) pinned for the active RUNE_GOLEM_PERMANENT setting."""
+    if RUNE_GOLEM_PERMANENT:
+        return _RG_PET_LIMIT_PERMANENT, _RG_PET_BURST_PERMANENT
+    return _RG_PET_LIMIT_TEMPORARY, _RG_PET_BURST_TEMPORARY
+
+
+def _rg_reclass_summon(db):
+    """R-264 (Will 2026-12-13: "use the standard pet sommon type"): turn the SVAERA
+    snapshot's ground-placed Skill_DefensiveGround summon into the standard Skill_SpawnPet,
+    per RUNE_GOLEM_PERMANENT. Idempotent (tools/debug/rg_panel_gate_negtest.py re-runs
+    _create_rune_golem on a built db): every step sets a value or removes a field.
+      - Class / templateName: EXISTING string fields, written WITHOUT a dtype (preserved);
+      - the 7 DefensiveWall-only placement fields: removed (R-260 sanctioned remove_field);
+      - PERMANENT: spawnObjectsTimeToLive removed; TEMPORARY: kept as the snapshot wrote it;
+      - petLimit / petBurstSpawn: NEW fields carry INT explicitly; on a re-run (already
+        present) they are rewritten without a dtype.
+    Nothing else on the record changes (path, skillDependancy, levels, mana, cooldown,
+    ThunderClap, spawnObjects, name, description, icons)."""
+    s = _RG_SUMMON
+    if not db.has_record(s):
+        raise SystemExit(f"Rune Golem R-264: {s} missing at re-class time")
+    for fld, want in (('Class', _RG_SPAWNPET_CLASS), ('templateName', _RG_SPAWNPET_TPL)):
+        if db.get_field_value(s, fld) is None:
+            raise SystemExit(f"Rune Golem R-264: {s} has no {fld} field to re-class "
+                             f"(the snapshot changed shape)")
+        db.set_field(s, fld, want)                 # existing STRING field: no dtype
+    for fld in _RG_RING_FIELDS:
+        db.remove_field(s, fld)
+    if RUNE_GOLEM_PERMANENT:
+        db.remove_field(s, 'spawnObjectsTimeToLive')
+    limit, burst = _rg_pet_arrays()
+    for fld, vals in (('petLimit', limit), ('petBurstSpawn', burst)):
+        if db.get_field_value(s, fld) is None:
+            db.set_field(s, fld, list(vals), DATA_TYPE_INT)    # NEW field: explicit INT
+        else:
+            db.set_field(s, fld, list(vals))                   # existing: dtype preserved
+    db._modified.add(s)
+
+
+def _rg_follower_leash(db):
+    """R-264 PERMANENT only: align the golem's own controller's 7 leash fields to the base
+    Core Dweller follower's (_RG_LEASH_FOLLOWER). Existing fields only (a missing one is
+    a hard stop, never a new field), values only, no dtype passed. Idempotent."""
+    c = _RG_CONTROLLER
+    if not db.has_record(c):
+        raise SystemExit(f"Rune Golem R-264: the golem controller {c} is missing")
+    if db.get_field_value(c, 'Class') != 'ControllerMonster':
+        raise SystemExit(f"Rune Golem R-264: {c} Class="
+                         f"{db.get_field_value(c, 'Class')!r}, want ControllerMonster "
+                         f"(the follower leash values belong to that class)")
+    for fld, want in _RG_LEASH_FOLLOWER:
+        if db.get_field_value(c, fld) is None:
+            raise SystemExit(f"Rune Golem R-264: {c} lacks {fld}; the leash edit changes "
+                             f"existing fields only")
+        db.set_field(c, fld, want)                 # existing FLOAT/INT field: no dtype
+    db._modified.add(c)
 
 
 def _rg_norm(p):
@@ -15695,9 +15848,17 @@ def _verify_runemaster_golem_button(db, tags=None):
           the live xpack3 pane (else the golem is locked forever);
       (6) Menhir Wall's connector [2] (the golem's row) is the Connect piece in both
           skillConnectionOn and skillConnectionOff (no bare line behind the node);
-      (7) spawnObjects / skillManaCost / spawnObjectsTimeToLive /
-          spawnObjectsNumberOfRings each cover skillUltimateLevel; every pet resolves
-          as Class Pet with a mesh, a resolving controller and a description tag;
+      (7) THE SUMMON TYPE (R-264, Will 2026-12-13 "use the standard pet sommon type")
+          and the per-level arrays: Class Skill_SpawnPet, templateName
+          ...skill_spawnpet.tpl, none of the 7 DefensiveWall-only placement fields, no
+          field Skill_SpawnPet.tpl does not declare; spawnObjects / skillManaCost cover
+          skillUltimateLevel; petLimit and petBurstSpawn INT, every value >= 1, equal to
+          the arrays pinned for the active RUNE_GOLEM_PERMANENT setting, petBurstSpawn <=
+          petLimit at every level; PERMANENT = no positive spawnObjectsTimeToLive and the
+          golem controller carries the 7 pinned follower-leash values; TEMPORARY = 20
+          positive time-to-live entries. Every pet resolves as Class Pet with a mesh, a
+          controller record of Class ControllerMonster, a non-empty resolving
+          attackSkillName (BL-R263-DEBT-9) and a description tag;
       (8) the name + description tags (and each pet's description) are authored in
           `tags` (skipped only when tags is None, said loudly);
       (9) the summon's skillSpecialAnimationName is bound in a weapon row of the PC
@@ -15794,17 +15955,79 @@ def _verify_runemaster_golem_button(db, tags=None):
             if len(bar) != 4 or _rg_norm(bar[2]) != _rg_norm(piece):
                 problems.append(f"menhirwall {fld}={bar}: [2] (the golem's row 5) must "
                                 f"be {piece}")
-    # (7) per-level arrays + the pet chain
+    # (7) the summon type (R-264) + per-level arrays + the pet chain
     ult = _rg_first(val(_RG_SUMMON, 'skillUltimateLevel')) or 0
     mx = _rg_first(val(_RG_SUMMON, 'skillMaxLevel')) or 0
     if not ult or int(ult) < int(mx or 0):
         problems.append(f"golem skillUltimateLevel={ult} < skillMaxLevel={mx}")
-    for fld in ('spawnObjects', 'skillManaCost', 'spawnObjectsTimeToLive',
-                'spawnObjectsNumberOfRings'):
+    for fld in ('spawnObjects', 'skillManaCost'):
         n = len(lst(_RG_SUMMON, fld))
         if n < int(ult or 0):
             problems.append(f"golem {fld} has {n} entries < skillUltimateLevel {ult} "
                             f"(levels above {n} summon nothing / read past the array)")
+    s_cls = _rg_first(val(_RG_SUMMON, 'Class'))
+    if s_cls != _RG_SPAWNPET_CLASS:
+        problems.append(f"golem summon Class={s_cls!r}, want {_RG_SPAWNPET_CLASS!r} (R-264: "
+                        f"the standard pet summon type)")
+    s_tpl = str(_rg_first(val(_RG_SUMMON, 'templateName')) or '')
+    if not _rg_norm(s_tpl).endswith('skill_spawnpet.tpl'):
+        problems.append(f"golem summon templateName={s_tpl!r}, want ...skill_spawnpet.tpl")
+    s_fields = db.get_fields(_RG_SUMMON) or {}
+    s_names = [k.split('###')[0] for k in s_fields]
+    rings = [f for f in _RG_RING_FIELDS if f in s_names]
+    if rings:
+        problems.append(f"golem summon still carries DefensiveWall-only placement field(s) "
+                        f"{rings} (R-264 re-class incomplete)")
+    undeclared = sorted({f for f in s_names if f != 'templateName'
+                         and f.lower() not in _RG_SPAWNPET_TPL_VARS})
+    if undeclared:
+        problems.append(f"golem summon carries field(s) Skill_SpawnPet.tpl does not declare: "
+                        f"{undeclared}")
+    want_limit, want_burst = _rg_pet_arrays()
+    arrs = {}
+    for fld, want in (('petLimit', want_limit), ('petBurstSpawn', want_burst)):
+        tfs = [tf for k, tf in s_fields.items() if k.split('###')[0] == fld]
+        if not tfs:
+            problems.append(f"golem summon has no {fld} (R-264: the standard type needs it)")
+            continue
+        tf = tfs[0]
+        vals = list(tf.values)
+        arrs[fld] = vals
+        if tf.dtype != DATA_TYPE_INT:
+            problems.append(f"golem {fld} dtype {tf.dtype}, want INT ({DATA_TYPE_INT})")
+        if len(vals) < int(ult or 0):
+            problems.append(f"golem {fld} has {len(vals)} entries < skillUltimateLevel {ult}")
+        if any(int(v) < 1 for v in vals):
+            problems.append(f"golem {fld}={vals}: every level must be >= 1")
+        if tuple(int(v) for v in vals) != tuple(want):
+            problems.append(f"golem {fld}={vals}, want the pinned {list(want)} "
+                            f"(RUNE_GOLEM_PERMANENT={RUNE_GOLEM_PERMANENT})")
+    if 'petLimit' in arrs and 'petBurstSpawn' in arrs:
+        lim, bur = arrs['petLimit'], arrs['petBurstSpawn']
+        over = [i + 1 for i in range(min(len(lim), len(bur))) if int(bur[i]) > int(lim[i])]
+        if over:
+            problems.append(f"golem petBurstSpawn > petLimit at skill level(s) {over} (a cast "
+                            f"would spawn more golems than may live)")
+    ttl = [float(v) for v in lst(_RG_SUMMON, 'spawnObjectsTimeToLive')]
+    if RUNE_GOLEM_PERMANENT:
+        if any(v > 0 for v in ttl):
+            problems.append(f"golem is PERMANENT (RUNE_GOLEM_PERMANENT) but carries a positive "
+                            f"spawnObjectsTimeToLive {ttl[:3]}... (a silently temporary golem)")
+        ctl_rec = rec(_RG_CONTROLLER)
+        if not ctl_rec:
+            problems.append(f"the golem controller {_RG_CONTROLLER} is missing")
+        else:
+            for fld, want in _RG_LEASH_FOLLOWER:
+                got = _rg_first(val(ctl_rec, fld))
+                if got is None or abs(float(got) - float(want)) > 1e-3:
+                    problems.append(f"golem controller {fld}={got!r}, want the Core Dweller "
+                                    f"follower value {want} (PERMANENT leash)")
+    else:
+        pos = [v for v in ttl if v > 0]
+        if len(ttl) < int(ult or 0) or len(pos) < int(ult or 0):
+            problems.append(f"golem is TEMPORARY (RUNE_GOLEM_PERMANENT=False) but "
+                            f"spawnObjectsTimeToLive has {len(pos)} positive of {len(ttl)} "
+                            f"entries, want >= {ult}")
     pet_tags = set()
     for i, p in enumerate(lst(_RG_SUMMON, 'spawnObjects'), start=1):
         r = rec(p)
@@ -15818,6 +16041,17 @@ def _verify_runemaster_golem_button(db, tags=None):
         ctl = _rg_first(val(r, 'controller')) or ''
         if not ctl or not rec(ctl):
             problems.append(f"pet tier {i} {r}: controller {ctl!r} does not resolve")
+        elif _rg_first(val(rec(ctl), 'Class')) != 'ControllerMonster':
+            problems.append(f"pet tier {i} {r}: controller {ctl!r} Class="
+                            f"{_rg_first(val(rec(ctl), 'Class'))!r}, want ControllerMonster "
+                            f"(BL-R263-DEBT-9: a brainless golem)")
+        atk = str(_rg_first(val(r, 'attackSkillName')) or '').strip()
+        if not atk:
+            problems.append(f"pet tier {i} {r}: no attackSkillName (BL-R263-DEBT-9: a golem "
+                            f"that cannot attack)")
+        elif not rec(atk):
+            problems.append(f"pet tier {i} {r}: attackSkillName {atk!r} does not resolve "
+                            f"(BL-R263-DEBT-9)")
         d = _rg_first(val(r, 'description')) or ''
         if not d:
             problems.append(f"pet tier {i} {r}: no description (nameless pet)")
@@ -15851,7 +16085,11 @@ def _verify_runemaster_golem_button(db, tags=None):
           f"panes; golem = {_RG_TREE} skillName{_RG_TREE_SLOT} (slots 1..25 == base pin), "
           f"tier {tier} == row; prerequisite Menhir Wall slot {_RG_MENHIR_TREE_SLOT} drawn; "
           f"connector junction set; {len(lst(_RG_SUMMON, 'spawnObjects'))} pet tiers >= "
-          f"ultimate {ult}; anim {anim!r} bound")
+          f"ultimate {ult}; anim {anim!r} bound; summon {s_cls} "
+          f"({'PERMANENT: no time to live, follower leash' if RUNE_GOLEM_PERMANENT else 'TEMPORARY: 20 positive time-to-live entries'}), "
+          f"petLimit {_rg_runs(arrs.get('petLimit'))}, petBurstSpawn "
+          f"{_rg_runs(arrs.get('petBurstSpawn'))} (== pinned, <= petLimit); every "
+          f"pet controller ControllerMonster, attackSkillName resolves")
 
 
 def _create_rune_golem(db, tags):
@@ -15860,8 +16098,12 @@ def _create_rune_golem(db, tags):
     6 stat passives + AI controller) + 1 UI SkillButton (Skill23 at (628,155), right
     column row 5 = skillTier 5 = unlock at Runemaster 24) + the tree slot (skillName26
     of the imported base RuneMaster_SkillTree, R-263) + a Connect junction on Menhir
-    Wall's connector bar at the golem's row + 6 Text tags. The golem is a TEMPORARY
-    summon (19-25 s, SVAERA's design). Render art ships in assets/runegolem/*.arc
+    Wall's connector bar at the golem's row + 6 Text tags. The summon is re-classed
+    from the snapshot's SVAERA Skill_DefensiveGround to the standard Skill_SpawnPet
+    (R-264, Will 2026-12-13) by _rg_reclass_summon; RUNE_GOLEM_PERMANENT (named default
+    True = permanent, plus the Core Dweller follower leash on the golem's own controller
+    via _rg_follower_leash; False = SVAERA's 19-25 s timing). Idempotent: a re-run on a
+    built db changes nothing. Render art ships in assets/runegolem/*.arc
     (staged into Resources by bootstrap/deploy); the D5 render closure is proven by
     tools/validate_render_chain_golem.py (in the post-write battery and the push gate).
     Cosmetic SVAERA-only deps are repointed/dropped to base (menhir prereq -> vanilla;
@@ -15886,16 +16128,34 @@ def _create_rune_golem(db, tags):
     created = 0
     # 1) non-pet records (summon skill, 7 pet-skills, 6 passives, AI controller)
     for path, rec in snap['records'].items():
-        drop, repoint = (), None
+        drop, repoint, rectype = (), None, rec['type']
         if path.lower() == _RG_SUMMON.lower():
             # keep the Menhir-Wall prereq but point it at OUR vanilla menhirwall
             repoint = {'skillDependancy': [_RG_MENHIR_BASE]}
+            # R-264: a NEW summon record's arz header names its class, as the base game's
+            # Skill_SpawnPet records do (CoreDweller.dbr header 'Skill_SpawnPet'); the
+            # snapshot keeps SVAERA's 'Skill_DefensiveGround'
+            rectype = _RG_SPAWNPET_CLASS
         if path.lower().endswith('_drx_runegolem_petskill_catalystbuff.dbr'):
             # drop the SVAERA-only catalyst aura FX (in the unshipped _DRX_Effects.arc);
             # the passive mana buff still applies, just without the custom sparkle
             drop = ('skillCastAuraName', 'targetFxPakName')
-        _put(path, rec['type'], rec['fields'], drop=drop, repoint=repoint)
+        _put(path, rectype, rec['fields'], drop=drop, repoint=repoint)
         created += 1
+
+    # 1a) R-264 (Will 2026-12-13, verbatim: "use the standard pet sommon type"): the
+    #     summon becomes Skill_SpawnPet; permanence per RUNE_GOLEM_PERMANENT (a NAMED
+    #     DEFAULT, not Will's decision). PERMANENT also gives the golem's own controller
+    #     (used only by the 20 golem pets) the base Core Dweller follower leash.
+    _rg_reclass_summon(db)
+    if RUNE_GOLEM_PERMANENT:
+        _rg_follower_leash(db)
+    _lim, _bur = _rg_pet_arrays()
+    print(f"  Rune Golem R-264: summon re-classed Skill_DefensiveGround -> Skill_SpawnPet "
+          f"({'PERMANENT (named default): no time to live, follower leash on ' + _RG_CONTROLLER if RUNE_GOLEM_PERMANENT else 'TEMPORARY: time to live 19.0..25.0 s kept, controller untouched'}); "
+          f"petLimit {_rg_runs(list(_lim))}, petBurstSpawn {_rg_runs(list(_bur))}; the 7 "
+          f"placement-ring fields removed; cooldown "
+          f"{_rg_first(db.get_field_value(_RG_SUMMON, 'skillCooldownTime'))} s unchanged")
 
     # 2) 20-tier pet ladder = pet_base (full) overlaid with per-tier deltas.
     base = snap['pet_base']
@@ -19768,13 +20028,17 @@ def apply_all_extended_patches(db, force_full_drops=True, _defer_gates=False):
     _create_broodmother_nest(db, tags)
 
     # RUNE GOLEM (SVAERA Runemaster graft; docs/SVAERA_MASTERY_COMPARISON.md). The
-    # doc's deferred D5-blocked item: a temporary (19-25 s) elite construct pet grafted
-    # onto our vanilla Runemaster tree (appended as skillName26, R-263) from a committed
-    # faithful snapshot, its render closure shipped in assets/runegolem/*.arc.
+    # doc's deferred D5-blocked item: an elite construct pet grafted onto our vanilla
+    # Runemaster tree (appended as skillName26, R-263) from a committed faithful
+    # snapshot, its render closure shipped in assets/runegolem/*.arc. Cast with the
+    # standard pet summon type Skill_SpawnPet (R-264, Will 2026-12-13); permanent by
+    # the NAMED DEFAULT switch RUNE_GOLEM_PERMANENT (False = SVAERA's 19-25 s timing).
     # Independent of the boss/soul machinery (not a soul, not a boss), so it neither
     # trips nor needs the clone-shape / soul gates. COVERAGE (R-263): the in-memory
     # _verify_runemaster_golem_button (A8, run_registry_gates: tree slot, cell vs tier,
-    # prerequisite, connector, per-level arrays, pet chain, tags, ThunderClap bound);
+    # prerequisite, connector, the Skill_SpawnPet type + petLimit / petBurstSpawn /
+    # time to live per the switch + the follower leash, per-level arrays, pet chain
+    # incl. controller Class + attackSkillName, tags, ThunderClap bound);
     # on the WRITTEN arz validate_render_chain_golem (post-write battery beside A9 +
     # the push gate on the dist pair) and gate_mastery_live_panes (the drawn node, L9
     # tier-vs-row); validate_player_skill_anims covers it standalone now that it is a

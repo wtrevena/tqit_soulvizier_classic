@@ -19,12 +19,31 @@ import_runemaster_tree on that db:
             missing, the summon anim token unbound; builder guards: slot 26 occupied
             by another skill, a base slot drifted, a malformed connector bar, the tree
             missing at golem time, the import with slot 27 present.
+            R-264 (the standard pet summon type) + BL-R263-DEBT-9 plants: the summon
+            Class back to Skill_DefensiveGround, Class Skill_Passive (the vet's V7),
+            templateName back to skill_defensiveground.tpl, petLimit removed, a petLimit
+            level 0, petLimit stored as FLOAT, a placement-ring field re-added, a field
+            Skill_SpawnPet.tpl does not declare, a time to live re-added on the
+            PERMANENT golem, petBurstSpawn above petLimit, pet tier 1's controller
+            pointed at a non-controller record (V8), the golem controller's Class
+            changed, pet tier 1's attackSkillName removed (V12) or unresolvable, and two
+            follower-leash values reverted to SVAERA's guard values. Each R-264 plant
+            must go RED on its INTENDED offender line (the printed OFFENDER text is
+            matched), not merely on any SystemExit (BL-R263-DEBT-10 (b), for these).
+  TEMPORARY the switch flipped in memory (RUNE_GOLEM_PERMANENT = False): re-running
+            _create_rune_golem yields the temporary config (20 positive time-to-live
+            entries, petLimit = petBurstSpawn [1 x5, 2 x15], the controller back to the
+            snapshot's values) and the gate is GREEN; the time to live removed and the
+            permanent leash planted are RED; flipping back and re-running restores the
+            built db byte-for-byte at float32 (the watched records).
 
 usage: py tools/debug/rg_panel_gate_negtest.py <built.arz> [<uber_soul_tags.txt>]
        (tags default: uber_soul_tags.txt beside the arz, as the build writes it)
 exit 0 = all assertions held, 1 = a case behaved wrong, 2 = usage / input error.
 """
+import contextlib
 import copy
+import io
 import struct
 import sys
 from pathlib import Path
@@ -53,6 +72,19 @@ def _raises(fn):
         return False
     except SystemExit:
         return True
+
+
+def _raises_matching(fn, expect):
+    """(raised, matched): matched = `expect` (case-insensitive) appears in what the check
+    printed or in the SystemExit text, i.e. the plant tripped its INTENDED offender."""
+    buf = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(buf):
+            fn()
+        return False, False
+    except SystemExit as e:
+        text = (buf.getvalue() + '\n' + str(e)).lower()
+        return True, expect.lower() in text
 
 
 def main(argv):
@@ -95,7 +127,7 @@ def main(argv):
     print("POSITIVE ok: the unplanted built db passes the extended golem gate")
 
     watch = [A._RG_TREE, A._RG_UI, A._RG_MENHIR_BASE, A._RG_PANE_XPACK2, A._RG_PANE_XPACK3,
-             A._RG_SUMMON]
+             A._RG_SUMMON, A._RG_CONTROLLER]
 
     def shape(r):
         # the bytes the writer would emit: floats compared at float32 (a re-run writes the
@@ -124,7 +156,8 @@ def main(argv):
         restore(s)
     if not fails:
         print("IDEMPOTENCY ok: _create_rune_golem re-run = no change to tree / button / "
-              "connector / both panes / summon (floats at float32), gate still GREEN")
+              "connector / both panes / summon / golem controller (floats at float32), gate "
+              "still GREEN")
 
     # ---- NEGATIVE plants: (label, records to snapshot, mutate, check) --------------
     def set_(rec, field, value):
@@ -218,6 +251,68 @@ def main(argv):
          seq(rm_(T, 'skillName26'), rm_(T, 'skillLevel26'), set_(T, 'skillName3', '')),
          import_only),
     ]
+    # ---- R-264 (Skill_SpawnPet) + BL-R263-DEBT-9 plants: (label, recs, mutate, check,
+    #      expected offender text) - matched against the printed OFFENDER lines --------
+    S = A._RG_SUMMON
+    C = A._RG_CONTROLLER
+
+    def set_new(rec, field, value, dtype):
+        return lambda: db.set_field(real(rec), field, value, dtype)
+
+    def edit_list(rec, field, i, v):
+        def run():
+            vals = list(db.get_field_value(real(rec), field))
+            vals[i] = v
+            db.set_field(real(rec), field, vals)
+        return run
+
+    def dtype_float(rec, field):
+        def run():
+            for k, tf in db.get_fields(real(rec)).items():
+                if k.split('###')[0] == field:
+                    tf.dtype = A.DATA_TYPE_FLOAT
+        return run
+
+    ttl20 = [round(19.0 + 6.0 * i / 19, 1) for i in range(20)]
+    plants += [
+        ('R-264 gate: summon Class back to Skill_DefensiveGround', [S],
+         set_(S, 'Class', 'Skill_DefensiveGround'), gate, 'golem summon Class='),
+        ('R-264 gate: summon Class Skill_Passive (V7)', [S],
+         set_(S, 'Class', 'Skill_Passive'), gate, 'golem summon Class='),
+        ('R-264 gate: templateName back to skill_defensiveground.tpl', [S],
+         set_(S, 'templateName', r'database\templates\skill_defensiveground.tpl'), gate,
+         'golem summon templateName='),
+        ('R-264 gate: petLimit removed', [S], rm_(S, 'petLimit'), gate, 'has no petLimit'),
+        ('R-264 gate: petLimit at skill level 10 = 0', [S], edit_list(S, 'petLimit', 9, 0),
+         gate, 'every level must be >= 1'),
+        ('R-264 gate: petLimit stored as FLOAT', [S], dtype_float(S, 'petLimit'), gate,
+         'petlimit dtype'),
+        ('R-264 gate: spawnObjectsNumberOfRings re-added', [S],
+         set_new(S, 'spawnObjectsNumberOfRings', [1] * 5 + [2] * 15, A.DATA_TYPE_INT), gate,
+         'DefensiveWall-only placement'),
+        ('R-264 gate: a field Skill_SpawnPet.tpl does not declare (skillDeactivatedSound)',
+         [S], set_new(S, 'skillDeactivatedSound',
+                      r'Records\Sounds\SoundPak\Armor\StoneImpactPak.dbr',
+                      A.DATA_TYPE_STRING), gate, 'does not declare'),
+        ('R-264 gate: time to live re-added on the PERMANENT golem', [S],
+         set_new(S, 'spawnObjectsTimeToLive', ttl20, A.DATA_TYPE_FLOAT), gate,
+         'silently temporary'),
+        ('R-264 gate: petBurstSpawn 2 above petLimit 1 at skill level 1', [S],
+         edit_list(S, 'petBurstSpawn', 0, 2), gate, 'petBurstSpawn > petLimit'),
+        ('R-264 gate: follower leash TeleportToLeaderDistance back to 1000', [C],
+         set_(C, 'TeleportToLeaderDistance', 1000.0), gate, 'TeleportToLeaderDistance'),
+        ('R-264 gate: follower leash RoamDistance back to 24', [C],
+         set_(C, 'RoamDistance', 24.0), gate, 'RoamDistance'),
+        ('DEBT-9 gate: pet tier 1 controller -> a non-controller record (V8)', [pet1],
+         set_(pet1, 'controller', S), gate, 'want ControllerMonster'),
+        ('DEBT-9 gate: the golem controller Class changed', [C],
+         set_(C, 'Class', 'ControllerPlayer'), gate, 'want ControllerMonster'),
+        ('DEBT-9 gate: pet tier 1 attackSkillName removed (V12)', [pet1],
+         rm_(pet1, 'attackSkillName'), gate, 'no attackSkillName'),
+        ('DEBT-9 gate: pet tier 1 attackSkillName unresolvable', [pet1],
+         set_(pet1, 'attackSkillName', r'records\bogus\noattack.dbr'), gate,
+         'attackSkillName'),
+    ]
     # positive control for the import guard: the tree as imported (slots 1..25 only)
     s = snap(T)
     db.remove_field(real(T), 'skillName26')
@@ -228,14 +323,23 @@ def main(argv):
     else:
         print("IMPORT POSITIVE ok: import_runemaster_tree accepts the pristine 25-slot tree")
     restore(s)
-    for label, recs, mutate, check in plants:
+    for plant in plants:
+        label, recs, mutate, check = plant[:4]
+        expect = plant[4] if len(plant) > 4 else None
         saved = [snap(r) for r in recs]
         mutate()
-        red = _raises(check)
+        if expect is None:
+            red, hit = _raises(check), True
+        else:
+            red, hit = _raises_matching(check, expect)
         for s in saved:
             restore(s)
-        if red:
-            print(f"NEG ok   {label} -> SystemExit (RED as required)")
+        if red and hit:
+            print(f"NEG ok   {label} -> SystemExit (RED as required"
+                  f"{'' if expect is None else ', on its offender: ' + repr(expect)})")
+        elif red:
+            fails.append(f"NEG WRONG OFFENDER: {label} went RED but not on {expect!r}")
+            print(f"NEG MISS {label} (RED on another offender, not {expect!r})")
         else:
             fails.append(f"NEG MISSED: {label} passed GREEN")
             print(f"NEG MISS {label}")
@@ -244,14 +348,88 @@ def main(argv):
     else:
         print("RESTORATION ok: the unplanted db is GREEN again")
 
+    # ---- TEMPORARY: the switch flipped in memory (Will's one-line way back) ------------
+    n_temp = 0
+    if not A.RUNE_GOLEM_PERMANENT:
+        fails.append("SETUP: run this negtest with RUNE_GOLEM_PERMANENT = True (the build106 "
+                     "named default); the built db is expected PERMANENT")
+    else:
+        keep = [snap(r) for r in watch]
+        try:
+            A.RUNE_GOLEM_PERMANENT = False
+            try:
+                A._create_rune_golem(db, dict(tags))
+            except SystemExit as e:
+                fails.append(f"TEMPORARY: _create_rune_golem raised with the switch False: {e}")
+            ttl = [float(v) for v in (db.get_field_value(real(S), 'spawnObjectsTimeToLive')
+                                      or [])]
+            lim = list(db.get_field_value(real(S), 'petLimit') or [])
+            bur = list(db.get_field_value(real(S), 'petBurstSpawn') or [])
+            tele = db.get_field_value(real(C), 'TeleportToLeaderDistance')
+            want = [1] * 5 + [2] * 15
+            if not (len(ttl) == 20 and all(v > 0 for v in ttl) and abs(ttl[0] - 19.0) < 1e-3
+                    and abs(ttl[-1] - 25.0) < 1e-3):
+                fails.append(f"TEMPORARY: time to live {ttl}, want 20 positive 19.0..25.0")
+            if lim != want or bur != want:
+                fails.append(f"TEMPORARY: petLimit {lim} / petBurstSpawn {bur}, want {want}")
+            if tele is None or abs(float(tele) - 1000.0) > 1e-3:
+                fails.append(f"TEMPORARY: controller TeleportToLeaderDistance {tele}, want the "
+                             f"snapshot's 1000.0 (controller untouched)")
+            if _raises(gate):
+                fails.append("TEMPORARY: the gate is RED on the temporary config")
+            else:
+                print("TEMPORARY ok: switch False -> 20 positive time-to-live entries "
+                      "19.0..25.0, petLimit = petBurstSpawn [1 x5, 2 x15], controller = "
+                      "snapshot (TeleportToLeaderDistance 1000), gate GREEN")
+            temp_plants = [
+                ('TEMPORARY gate: time to live removed', [S],
+                 rm_(S, 'spawnObjectsTimeToLive'), 'is TEMPORARY'),
+                ('TEMPORARY gate: time to live entry 5 = 0', [S],
+                 edit_list(S, 'spawnObjectsTimeToLive', 4, 0.0), 'is TEMPORARY'),
+                ('TEMPORARY gate: petBurstSpawn 2 above petLimit 1 at skill level 1', [S],
+                 edit_list(S, 'petBurstSpawn', 0, 2), 'petBurstSpawn > petLimit'),
+            ]
+            for label, recs, mutate, expect in temp_plants:
+                n_temp += 1
+                saved = [snap(r) for r in recs]
+                mutate()
+                red, hit = _raises_matching(gate, expect)
+                for s in saved:
+                    restore(s)
+                if red and hit:
+                    print(f"NEG ok   {label} -> SystemExit (RED as required, on its "
+                          f"offender: {expect!r})")
+                else:
+                    fails.append(f"NEG {'WRONG OFFENDER' if red else 'MISSED'}: {label}")
+                    print(f"NEG MISS {label}")
+        finally:
+            A.RUNE_GOLEM_PERMANENT = True
+        try:
+            A._create_rune_golem(db, dict(tags))
+        except SystemExit as e:
+            fails.append(f"TEMPORARY->PERMANENT: re-run raised: {e}")
+        back = {r: shape(r) for r in watch}
+        for r in watch:
+            if back[r] != before[r]:
+                fails.append(f"TEMPORARY->PERMANENT: flipping back did not restore {r}")
+        if _raises(gate):
+            fails.append("TEMPORARY->PERMANENT: the gate is RED after flipping back")
+        else:
+            print("TEMPORARY->PERMANENT ok: switch back to True + re-run = the built db "
+                  "(watched records equal at float32), gate GREEN")
+        for s in keep:
+            restore(s)
+
     print("=" * 60)
     if fails:
         for f in fails:
             print("  ASSERT FAILED:", f)
         print(f"RESULT: FAIL - {len(fails)} failure(s)")
         return 1
-    print(f"RESULT: PASS - {len(plants)}/{len(plants)} plants RED, baseline + idempotency + "
-          f"restoration GREEN")
+    n = len(plants) + n_temp
+    print(f"RESULT: PASS - {n}/{n} plants RED ({len(plants)} on the PERMANENT built db, "
+          f"{n_temp} with the switch flipped to TEMPORARY), baseline + idempotency + "
+          f"restoration + TEMPORARY round trip GREEN")
     return 0
 
 
