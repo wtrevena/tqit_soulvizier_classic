@@ -10333,3 +10333,23 @@ Context: on 2026-12-14 the orchestrator reported the verified results of the bui
   - It is NOT read as a ruling on the golem's permanence. R-264 stands as written: permanent is a named default.
   - Findings with no single right answer (a design preference, or an effect only the game can show) are not guessed at: they stay registered debts with a recommendation.
 - R-26 otherwise binds every lane: nothing is removed from any tree and nothing else is renumbered.
+
+## R-266 [2026-12-14] PENDING (same lanes as R-265, target build107; the golem part lands with build106 = R-264. Will answers the three questions of 2026-12-14, widens the go-ahead to everything the audit found, and orders four specific changes)
+
+**ORIGIN (Will, verbatim):**
+
+> (2026-12-14) "ok lets make the dweller permanent. fix all the issues you found in massive parallel fashion and in maximum econcomical and efficient way without breaking anything or regressing anything. remember to use independent vet agents to check your work. for dark invigoration add it so staff and thrown are not excluded. change meteor recharge from 60 to like 40, sixty is way too long for any skill. add this to our backlog of things to do. improve the darklinngs damage scaling and stat spike issue fix that. add that as backlog or do it in parallel now if you can. yes you can reodrder the warfare and nature trees. yes you can do the safe batch and you can also do the risky batches, just fix everytying in a cost efficient way but make sure to have agents independently check the owrk implement > vet > fix >re-vet -> re fix -> ... -> confergence"
+
+Context: the reply to the three questions recorded under R-265, sent while the R-265 lanes were being launched.
+
+- **DECIDED BY WILL:** the summon is permanent. READING: "the dweller" is the Runemaster golem of R-264 (the question put to him was whether the golem should be permanent; the Earth mastery's Core Dweller is already permanent in this mod). R-264's permanence is therefore Will's decision as of this ruling. The other R-264 build106 choices (limit 1 rising to 2 at skill level 6, one cast brings the pair, recharge left at 15 seconds, follower leash, pet panel entry) stay NAMED DEFAULTS.
+- **DECIDED BY WILL:** the Warfare and Nature trees may be reordered internally (the R-26 exception of R-265 is now his in so many words, with the same narrow scope: the three dead modifiers only).
+- **DECIDED BY WILL:** do the safe batch AND the risky batches: fix everything the audit found.
+- **DECIDED BY WILL (Occult, Dark Invigoration):** staff and thrown weapons are no longer excluded.
+- **DECIDED BY WILL (Earth, Meteor):** recharge from 60 seconds to about 40 ("like 40"). Built as 40. His remark "sixty is way too long for any skill" is recorded as a remark: no other skill's recharge is changed under it; the list of skills at 60 seconds or more goes to the backlog as a question for him.
+- **DECIDED BY WILL (Occult, Darklings):** fix the stat spike and improve the damage scaling, as backlog or in parallel now if possible. Done in parallel now. He named no numbers: the scaling is built as a NAMED DEFAULT with a before and after table for him.
+- **DECIDED BY WILL (process):** massively parallel, economical, nothing broken or regressed, independent vet agents, implement then vet then fix then re-vet until convergence.
+- **THE ORCHESTRATOR'S READING (not Will's words; he may correct any line):**
+  - "fix all the issues you found" plus his direct orders on two Occult items lifts the Occult and Hunting freeze FOR THE AUDIT'S FINDINGS in those two masteries and for the two orders above, and for nothing else: no value of his hand tuning is touched beyond what a named finding needs, nothing is reverted to SV, and every changed golden field gets a waiver that cites this ruling.
+  - "the risky batches" covers findings with more than one defensible answer: the option closest to the original authors' work is built as a NAMED DEFAULT with a one-line way back and listed for his review. It does not cover guessing at effects only the game can show: those stay registered debts.
+  - R-26 otherwise still binds: nothing is removed from any tree and nothing else is renumbered.
