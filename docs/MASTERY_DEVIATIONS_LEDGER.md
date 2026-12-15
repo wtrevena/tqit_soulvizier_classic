@@ -416,6 +416,7 @@ SVAERA's `_drx_*` re-path (L4 character-safety). *(SVAERA comparison §Runemaste
   `assets/runegolem/_DRX_Meshes.arc` + `_DRX_Textures.arc` (proven by `validate_render_chain_golem.py`).
   SVAERA-only deps repointed to base: Menhir-Wall prereq → our vanilla `menhirwall`; cosmetic FX/sounds
   → base. 6 tags `x2tagNewSkillRunes001` etc.
+  *[Later deviations: R-263 (build105, 2026-12-12) moved Skill23 to (628,155) and appended the golem as slot 26 of the live Runemaster tree. R-264 (2026-12-14, branch `fix/rune-golem-spawnpet`, build106 candidate, not shipped) re-classes the summon from SVAERA's `Skill_DefensiveGround` to the standard `Skill_SpawnPet` (Will 2026-12-13), removes the 7 placement-ring fields, adds `petLimit` / `petBurstSpawn` [1 x5, 2 x15], and by a NAMED DEFAULT (not Will's decision; switch `RUNE_GOLEM_PERMANENT`) makes it permanent (no time to live) and gives the golem's own controller the base Core Dweller follower leash on 7 existing fields. The snapshot JSON stays SVAERA-faithful; the transform is in the builder.]*
 
 **(b) MODIFIED:**
 - **Wave-2 base→mod overrides (`e57ca7e`):** `runemaster_mastery` Life 800→1160 + **Mana 0→400** (it was

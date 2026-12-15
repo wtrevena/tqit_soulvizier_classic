@@ -59,7 +59,7 @@ prerequisite (details in section 5).
 | **Nature** (slot 7) | **HYBRID_GRAFT** | Ours ahead + retuned; add Earthbind (fills the thin hard-CC axis, the SAFEST graft) + nymph Rootwave. | 3 records + 2 slots; all anim-safe (Colossus 8/8, pet anim). |
 | **Spirit** (slot 8) | **KEEP_OURS** | Ours is strictly ahead: fixed B3, revived dead content, and ADDED 5 player skills SVAERA lacks. SVAERA's extras are functional duplicates; adopting = law violation (would delete our 5 skills + regress B3). | 0 recommended (optional Soul Vortex is low value, not recommended). |
 | **Dream** (slot 10) | **HYBRID_GRAFT** | Ours revived MasterMind (dead in SVAERA) + out-tunes; add Summon Copy / Doppelganger (a real 3rd Dream pet, the audit's weak axis). | ~6 records + 2 tags + a difficulty-scaling remap. |
-| **Runemaster** (slot 11) | **HYBRID_GRAFT** | Keep our vanilla-path tree (character-safe); add Rune Golem (durable elite pet) + the shared anim rows; optional number edits. | Anim rows + ~24 records (Rune Golem) + **a mesh extraction (D5 blocker)**. |
+| **Runemaster** (slot 11) | **HYBRID_GRAFT** | Keep our vanilla-path tree (character-safe); add Rune Golem (durable elite pet) + the shared anim rows; optional number edits. [R-264, 2026-12-14, branch `fix/rune-golem-spawnpet`, not shipped: the golem is cast as the standard `Skill_SpawnPet` and is permanent by a NAMED DEFAULT (`RUNE_GOLEM_PERMANENT`, not Will's decision); SVAERA's design and build105 were a temporary 19-25 s `Skill_DefensiveGround` summon, so 'durable' only became true here.] | Anim rows + ~24 records (Rune Golem) + **a mesh extraction (D5 blocker)**. |
 | **Neidan** (slot 12) | **HYBRID_GRAFT (anim-only)** | Our Wave 1+2 beats SVAERA on every Neidan record (SVAERA even nerfs mastery INT); the ONLY thing to adopt is the shared anim rows. | 0 new records (rides the shared anim-table graft). |
 | **SHARED / graft #0** | **PREREQUISITE** | Complete our PC animation tables from SVAERA's superset: add the missing weapon rows for Ensnare/Hew/Crosscut/Barrage/ThunderClap. Unblocks existing broken skills AND several new grafts. | 2 record edits: `anm_malepc01.dbr` + `anm_femalepc.dbr` (additive rows only). |
 
@@ -175,7 +175,7 @@ our mod requires (the two exceptions with a real art dependency are called out).
 2. **Defense - Summon Phalanx** (`drx_summonphalanx`). Summons a squad of Spartan phalanx soldiers (base Atlantis pets,
    ~250-525 HP, 80s cd). Gives the pet-less turtle tank a real pet line - the audit's single worst Defense dimension.
 3. **Runemaster - Rune Golem** (`_drx_runegolem`). A durable elite rune-construct pet, ~600 HP scaling to ~1950 across 20
-   tiers, cd 15s, packing rune-weapon / retaliation / catalyst pet skills. Fills "Runemaster has no durable elite pet."
+   tiers, cd 15s, packing rune-weapon / retaliation / catalyst pet skills. Fills "Runemaster has no durable elite pet." [R-264, 2026-12-14: as grafted (SVAERA, build36..build105) it was a TEMPORARY 19-25 s `Skill_DefensiveGround` summon; branch `fix/rune-golem-spawnpet` re-classes it to `Skill_SpawnPet` and makes it permanent by a NAMED DEFAULT, one golem rising to two at skill level 6.]
    Caveat: mesh not shipped, so this one needs a mesh/texture extraction or it is invisible (D5).
 4. **Dream - Summon Doppelganger** (`drx_summoncopy`). Summons a Limos-skinned clone of YOU that casts your own Dream nukes
    (Psionic Touch + Psionic Burn + Distort Reality) and carries a damage-reflect passive. A genuine 3rd Dream pet (Dream's
