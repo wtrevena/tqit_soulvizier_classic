@@ -616,7 +616,8 @@ def validate(arz_path, game_dir, tags, mod_resources, base_arz=None, table=None,
         print('  gate_mastery_live_panes: L5 ICON NOT CHECKED (no mod Resources dir)')
     findings, rows = run(ov, tags, resolver)
     from gate_mastery_layout import hook as _layout_hook   # LAYOUT-5 drawing arms (R-266)
-    findings, exceptions = _layout_hook(ov, findings, EXCEPTIONS if exceptions is None else exceptions)
+    findings, exceptions = _layout_hook(ov, findings, EXCEPTIONS if exceptions is None else exceptions,
+                                        resolver)
     rc, _ = report(findings, EXCEPTIONS if exceptions is None else exceptions,
                    label or str(arz_path))
     for pn in (table or []):

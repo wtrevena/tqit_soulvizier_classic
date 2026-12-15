@@ -51,8 +51,29 @@ THE ARMS (each RED on its plant, see --negtest)
       BAR_BEHIND     a plain Middle tile lies behind an unrelated skill. Vanilla does this
                      twice (Neidan), so known cases are pinned CONVENTIONS with their audit
                      ids; a NEW one is RED. Gutter (`_right`) tiles never lie behind a button.
-  L13 DUP_ICON       two buttons on one pane show the same up picture (the display source of
-                     L4/L5: the skill, else its pet / buff skill).
+  L13 DUP_ICON       two buttons on one pane show the same up picture, or the same down
+                     picture (the display source of L4/L5: the skill, else its pet / buff
+                     skill).
+  Vet round 1 additions (each RED on its plant, calibrated GREEN on vanilla AE):
+      BAR_UNLINKED   a skill drawn in its direct parent's column, above it (a slot-order
+                     secondary, or a skill whose skillDependancy is that parent), whose cell
+                     no tile of any ANCESTOR's line reaches: the line stops short of it (or
+                     only an unrelated line passes the cell). The AE level-40 convention: a
+                     row-7 node with NO line on its cell is how vanilla AE draws every one
+                     of its eight level-40 modifiers (Ancestral Horn, Storm Wisp, Life Drain,
+                     Sylvan Nymph, Psionic Touch, Mines, Poison Gas Bomb, Call of the Hunt),
+                     so that one shape is exempt; a row-7 node with a line that does not
+                     reach it is not.
+      BAR_TWICE      a drawn skill carries its own line AND the buff / pet record it draws
+                     its line from carries one too: two lines for one button, and which one
+                     the game draws is unproven (vanilla: never).
+      BAR_TILE       a connector tile path that does not resolve in the game's archives
+                     (engine archive rule; in the build, mod Resources first, then base;
+                     standalone runs resolve against the base game, where every vanilla
+                     tile lives, and check a mod-only archive such as DRXtextures only
+                     when given `--resources`).
+      CELL_PIN       a button whose excepted named-default cell is pinned (PINNED_CELLS)
+                     is drawn on another cell: the exceptions above it hold only there.
   L9b TIER_ROW_DEEP  L9's tier check followed RECURSIVELY through petSkillName /
                      buffSkillName when neither the skill nor its first link carries a tier
                      (L9 reads one level; 5 vanilla and 5 mod pet modifiers sit two levels down).
@@ -72,6 +93,8 @@ HOW IT RUNS
       py tools/gate_mastery_layout.py --control <build105.arz> <game dir>
                                       RED with exactly the pinned build105 signature
       py tools/gate_mastery_layout.py --negtest <fixed.arz> <game dir>
+    any form takes `--resources <mod Resources dir>`: BAR_TILE then resolves mod archives too
+    (without it, a tile in a mod-only archive such as DRXtextures is not checked standalone).
   exit 0 = PASS, 1 = FAIL, 2 = usage / load error.
 """
 import copy
@@ -167,6 +190,9 @@ LAYOUT_EXCEPTIONS.update({
         ('LAYOUT-1', 'NAMED DEFAULT (R-266): the Spirit-pane copy of Psionic Immolation sits on '
          '(228,155), a free tier-5 cell off every line beside Distortion Wave\'s column. It binds '
          'to Distortion Wave by tree order as before.'),
+    (P8, 'DUP_ICON', r'ingameui\icons\skills\nature\silvannymphdown01.tex'):
+        ('WIRING-2', 'DELETE-ON-MERGE of fix/b107-wiring: Sylvan Protection shows the Sylvan '
+         'Nymph\'s down picture too (the down half of the DUP_ICON below).'),
     # --- needs an in-game look (plan NOT FIXING, STRUCTURE-10) -------------------------------
     (P7, 'BAR_HOOK', _hook_subject(_SPI + 'drxlifedrain.dbr', _SPI + 'drxbonepetsummons.dbr')):
         ('STRUCTURE-10', 'NEEDS_IN_GAME_LOOK: Relentless Evil\'s SV 2-tile gutter line lives on '
@@ -174,6 +200,14 @@ LAYOUT_EXCEPTIONS.update({
     (P9, 'BAR_HOOK', _hook_subject(_DRM + 'drxnightmare_petmodifier_dreamsurge.dbr', _DRM + 'drxphantasm.dbr')):
         ('STRUCTURE-10', 'NEEDS_IN_GAME_LOOK: Dream Surge\'s SV 2-tile gutter line lives on its '
          'pet skill; whether the game draws it from there (ending on Phantasm) is unproven.'),
+    (P7, 'BAR_UNLINKED', _hook_subject(_SPI + 'drxskellysummons.dbr', _SPI + 'drxbonepetsummons.dbr')):
+        ('STRUCTURE-10', 'NEEDS_IN_GAME_LOOK: the only line on Bone Fiend\'s cell is Relentless '
+         'Evil\'s pet gutter line (above), not one of Bone Fiend\'s ancestors; same in build105. '
+         'Settled with the in-game look of that line.'),
+    (P9, 'BAR_UNLINKED', _hook_subject(_DRM + 'drxnightmare.dbr', _DRM + 'drxphantasm.dbr')):
+        ('STRUCTURE-10', 'NEEDS_IN_GAME_LOOK: the only line on Phantasm\'s cell is Dream Surge\'s '
+         'pet gutter line (above), not one of Phantasm\'s ancestors; same in build105. Settled '
+         'with the in-game look of that line.'),
     # --- DELETE-ON-MERGE: owned and fixed by the build107 WIRING lane -------------------------
     (P1, 'MOD_COLUMN', _WAR + 'drxhamstring.dbr'):
         ('WIRING-1', 'DELETE-ON-MERGE of fix/b107-wiring: Hamstring binds by tree order to '
@@ -191,6 +225,16 @@ LAYOUT_EXCEPTIONS.update({
         ('WIRING-2', 'DELETE-ON-MERGE of fix/b107-wiring: Sylvan Protection shows the Sylvan '
          'Nymph\'s picture (LINEAGE-7 Nature part); the wiring lane points it at XPack3\'s own.'),
 })
+
+# CELL_PIN: the LAYOUT-1 named-default cells. The LAYOUT-1 exceptions above hold only while
+# these four Spirit buttons sit exactly here (vet round 1: an exception keyed by skill alone
+# let Psionic Immolation drift to another off-column cell, (128,155), and stay GREEN).
+PINNED_CELLS = {
+    (P7, _SPI + 'drxdeathchillaura_ravagesoftime.dbr'): (328, 279),
+    (P7, _SPI + 'drxdeathchillaura_necrosis.dbr'): (328, 155),
+    (P7, _DRM + 'drxdistortionwave_chaoticresonance.dbr'): (428, 279),
+    (P7, _DRM + 'drxdistortionwave_psionicimmolation.dbr'): (228, 155),
+}
 
 # The build105 `8317da99` signature (--control): the reproduction of LAYOUT-1..4 + the
 # DELETE-ON-MERGE wiring items, which do fire on build105 and so are excepted there.
@@ -225,6 +269,16 @@ CONTROL_BUILD105 = {
     ('3', 'DUP_ICON', r'ingameui\icons\skills\earth\flamearchup01.tex'),
     ('3', 'DUP_ICON', r'ingameui\icons\skills\earth\barrageup01.tex'),
     ('4', 'DUP_ICON', r'ingameui\icons\skills\storm\freezeup01.tex'),
+    # vet round 1: the down halves of the same four LAYOUT-4 pictures (DUP_ICON now compares
+    # down pictures too) and the four LAYOUT-1 buttons off their pinned cells (CELL_PIN)
+    ('1', 'DUP_ICON', r'ingameui\icons\skills\warfare\onslaughtdown01.tex'),
+    ('3', 'DUP_ICON', r'ingameui\icons\skills\earth\flamearchdown01.tex'),
+    ('3', 'DUP_ICON', r'ingameui\icons\skills\earth\barragedown01.tex'),
+    ('4', 'DUP_ICON', r'ingameui\icons\skills\storm\freezedown01.tex'),
+    ('7', 'CELL_PIN', _SPI + 'drxdeathchillaura_ravagesoftime.dbr'),
+    ('7', 'CELL_PIN', _SPI + 'drxdeathchillaura_necrosis.dbr'),
+    ('7', 'CELL_PIN', _DRM + 'drxdistortionwave_chaoticresonance.dbr'),
+    ('7', 'CELL_PIN', _DRM + 'drxdistortionwave_psionicimmolation.dbr'),
 }
 
 
@@ -321,9 +375,17 @@ def _tail(s):
 
 
 # --------------------------------------------------------------------------- the arms
-def layout_findings(ov, explain=None):
-    """Run the arms over every live pane. -> list of gate_mastery_live_panes.Finding."""
+def layout_findings(ov, explain=None, resolver=None):
+    """Run the arms over every live pane. -> list of gate_mastery_live_panes.Finding.
+    resolver: an EngineArcResolver for BAR_TILE (None = tile paths not resolved)."""
     found = {}
+    _tile_ok = {}
+
+    def tile_resolves(t):
+        k = norm(t)
+        if k not in _tile_ok:
+            _tile_ok[k] = resolver.resolve(t) if resolver is not None else (True, 'not checked')
+        return _tile_ok[k]
 
     def F(pn, pane, kind, subject, msg, win):
         f = G.Finding(pn, pane, kind, subject, msg)
@@ -351,6 +413,13 @@ def layout_findings(ov, explain=None):
             say = (lambda *a: print(*a)) if explain == pn else (lambda *a: None)
             say('\n  LAYOUT EXPLAIN pane %d %s (%s)' % (pn, pane, wl))
             icons = defaultdict(list)
+            cover = defaultdict(set)              # (x, y) -> owners whose line has a tile there
+            for (pp, sk), xy in PINNED_CELLS.items():
+                k = norm(sk)
+                if norm(pp) == norm(pane) and k in pos and tuple(pos[k][:2]) != xy:
+                    F(pn, pane, 'CELL_PIN', k, '%s is drawn @(%s,%s), but its named-default cell '
+                      '(the one its exceptions were granted for) is pinned at (%s,%s)'
+                      % (_tail(k), pos[k][0], pos[k][1], xy[0], xy[1]), wl)
             for s, (x, y, b) in sorted(pos.items(), key=lambda kv: (kv[1][0] or 0, -(kv[1][1] or 0))):
                 sf = ov.fields(s) or {}
                 row = _ROW_FROM_Y.get(y)
@@ -384,6 +453,19 @@ def layout_findings(ov, explain=None):
                              [_tail(t) for t in off]), wl)
                 on = list(lf.get('skillConnectionOn') or [])
                 via = (' (line on %s)' % _tail(src)) if src else ''
+                # BAR_TWICE: a line on the drawn record as well as on its line record
+                own = list(sf.get('skillConnectionOn') or [])
+                if src and own:
+                    F(pn, pane, 'BAR_TWICE', s, '%s @(%s,%s) carries its own line %s AND draws its '
+                      'line from %s, which carries %s: two lines for one button'
+                      % (_tail(s), x, y, [_tail(t) for t in own], _tail(src),
+                         [_tail(t) for t in on]), wl)
+                # BAR_TILE: every connector tile path of the line resolves
+                for t in on + list(lf.get('skillConnectionOff') or []):
+                    ok_t, det_t = tile_resolves(t)
+                    if not ok_t:
+                        F(pn, pane, 'BAR_TILE', '%s:%s' % (src or s, t), '%s @(%s,%s)%s connector '
+                          'tile %r does not resolve (%s)' % (_tail(s), x, y, via, t, det_t), wl)
                 say('   c%s r%s %-44s %s%s' % (_COL_FROM_X.get(x, '?'), row, _tail(s),
                                               [tile(t)[0] + ('_R' if tile(t)[1] else '') if tile(t)[0]
                                                else _tail(t) for t in on], via))
@@ -409,6 +491,7 @@ def layout_findings(ov, explain=None):
                               'row 7' % (_tail(s), x, y, via, len(kinds)), wl)
                             break
                         yy = 465 - 62 * r
+                        cover[(x, yy)].add(s)
                         occ = cell.get((x, yy))
                         child = occ in kids.get(s, ())
                         say('       row %d %-8s%s -> %s%s' % (r, k, '_R' if right else '',
@@ -439,6 +522,9 @@ def layout_findings(ov, explain=None):
                 up = _first(G.display_source(ov, sf).get('skillUpBitmapName')) or ''
                 if up:
                     icons[norm(up)].append('%s->%s' % (_tail(b), _tail(s)))
+                dn = _first(G.display_source(ov, sf).get('skillDownBitmapName')) or ''
+                if dn and norm(dn) != norm(up):
+                    icons[norm(dn)].append('%s->%s' % (_tail(b), _tail(s)))
                 # L9b TIER_ROW_DEEP
                 if _first(sf.get('skillTier')) is None:
                     one = [ov.fields(_first(sf.get(v))) for v in ('buffSkillName', 'petSkillName')
@@ -451,6 +537,28 @@ def layout_findings(ov, explain=None):
                               % (_tail(s), x, y, row if row else 'OFF-GRID',
                                  _TIER_THRESHOLD.get(row, '?'), len(chain),
                                  ' -> '.join(_tail(c) for c in chain), t), wl)
+            # BAR_UNLINKED: a child drawn above its direct parent in the same column that no
+            # ancestor's line reaches (the line stops short, or only an unrelated line passes)
+            for c, (cx, cy, _cb) in sorted(pos.items()):
+                crow = _ROW_FROM_Y.get(cy)
+                ps = {parent[c]} if parent.get(c) else set()
+                dep = _first((ov.fields(c) or {}).get('skillDependancy'))
+                if dep:
+                    ps.add(norm(dep))
+                for p in sorted(ps):
+                    if crow is None or p not in pos or pos[p][0] != cx:
+                        continue
+                    prow = _ROW_FROM_Y.get(pos[p][1])
+                    if prow is None or prow >= crow:
+                        continue
+                    if crow == 7 and not cover.get((cx, cy)):
+                        continue                  # the AE level-40 convention (see docstring)
+                    if not any(c in kids.get(o, ()) for o in cover.get((cx, cy), ())):
+                        F(pn, pane, 'BAR_UNLINKED', _hook_subject(p, c), '%s @(%s,%s) sits above '
+                          'its parent %s @(%s,%s) in the same column, but no line of an ancestor '
+                          'reaches its cell (lines there: %s)'
+                          % (_tail(c), cx, cy, _tail(p), pos[p][0], pos[p][1],
+                             sorted(_tail(o) for o in cover.get((cx, cy), ())) or 'none'), wl)
             for ic, users in icons.items():
                 if len(users) > 1:
                     F(pn, pane, 'DUP_ICON', ic, '%d buttons show the same picture %s: %s'
@@ -458,12 +566,43 @@ def layout_findings(ov, explain=None):
     return list(found.values())
 
 
-def hook(ov, findings, exceptions):
+def hook(ov, findings, exceptions, resolver=None):
     """The registration point in gate_mastery_live_panes.validate(): append these arms'
-    findings and their named exceptions. -> (findings, exceptions)."""
+    findings and their named exceptions. -> (findings, exceptions). resolver: the live-pane
+    gate's EngineArcResolver (mod Resources, then base) for BAR_TILE; None = not resolved."""
     merged = dict(exceptions)
     merged.update(LAYOUT_EXCEPTIONS)
-    return list(findings) + layout_findings(ov), merged
+    if resolver is None:
+        print('  gate_mastery_layout: BAR_TILE NOT CHECKED (no resolver)')
+    return list(findings) + layout_findings(ov, resolver=resolver), merged
+
+
+class _StandaloneTileResolver:
+    """Standalone runs without the mod Resources: resolve against the base game (where every
+    vanilla connector tile lives). A ref into an archive the base game does not have (the
+    mod's DRXtextures `_right` tiles) is NOT CHECKED here, said in its detail; the build's run
+    (mod Resources first) and `--resources DIR` check it."""
+
+    def __init__(self, game_dir):
+        from validate_render_chain import EngineArcResolver, XPACK_SCOPES
+        self.r, self.scopes = EngineArcResolver(None, game_dir), XPACK_SCOPES
+
+    def resolve(self, ref):
+        ok, det = self.r.resolve(ref)
+        parts = str(ref).replace('/', '\\').split('\\')
+        if (not ok and len(parts) >= 2 and parts[0].lower() not in self.scopes
+                and self.r._arc_in(self.r.game / 'Resources', parts[0]) is None):
+            return True, 'mod archive %s.arc: not checked standalone' % parts[0]
+        return ok, det
+
+
+def _base_resolver(game_dir, mod_resources=None):
+    """Standalone runs: the engine rule over the mod Resources when given, else the base game
+    with mod-only archives not checked (_StandaloneTileResolver)."""
+    if mod_resources:
+        from validate_render_chain import EngineArcResolver
+        return EngineArcResolver(mod_resources, game_dir)
+    return _StandaloneTileResolver(game_dir)
 
 
 # --------------------------------------------------------------------------- entry points
@@ -471,24 +610,25 @@ def _report(findings, exceptions, label):
     return G.report(findings, exceptions, 'LAYOUT ARMS (LAYOUT-5) - ' + label)
 
 
-def validate(arz_path, game_dir, explain=None):
+def validate(arz_path, game_dir, explain=None, mod_resources=None):
     ov = G.load_context(arz_path, game_dir)
-    rc, _ = _report(layout_findings(ov, explain), LAYOUT_EXCEPTIONS, str(arz_path))
+    rc, _ = _report(layout_findings(ov, explain, _base_resolver(game_dir, mod_resources)), LAYOUT_EXCEPTIONS,
+                    str(arz_path))
     return rc
 
 
 def base_control(game_dir):
     ov = G.load_context(None, game_dir)
-    rc, _ = _report(layout_findings(ov), VANILLA_CONVENTIONS,
+    rc, _ = _report(layout_findings(ov, resolver=_base_resolver(game_dir)), VANILLA_CONVENTIONS,
                     'BASE CONTROL vanilla TQAE (only the 2 pinned vanilla conventions)')
     print('BASE-CONTROL RESULT: %s' % ('PASS - vanilla AE is GREEN on every arm' if rc == 0
                                        else 'FAIL - the model is wrong (vanilla must be green)'))
     return rc
 
 
-def control(arz_path, game_dir):
+def control(arz_path, game_dir, mod_resources=None):
     ov = G.load_context(arz_path, game_dir)
-    findings = layout_findings(ov)
+    findings = layout_findings(ov, resolver=_base_resolver(game_dir, mod_resources))
     failing, _, _, _ = G.classify(findings, LAYOUT_EXCEPTIONS)
     _report(findings, LAYOUT_EXCEPTIONS, 'CONTROL (build105) ' + str(arz_path))
     got = {(str(f.pane_no), f.kind, norm(f.subject)) for f in failing}
@@ -503,7 +643,7 @@ def control(arz_path, game_dir):
     return 0 if ok else 1
 
 
-def negtest(arz_path, game_dir):
+def negtest(arz_path, game_dir, mod_resources=None):
     ov = G.load_context(arz_path, game_dir)
 
     def pf(rec):
@@ -574,12 +714,33 @@ def negtest(arz_path, game_dir):
          {(1, 'DUP_ICON')}, {}),
         ('L9b TIER_ROW_DEEP: Triumph\'s tier two levels down 6 -> 5',
          m_fields(_tri_deep, skillTier=5), {(1, 'TIER_ROW_DEEP')}, {}),
+        # vet round 1 additions (the vetter's GREEN plants P1, P8, P2, P3, P4, P5)
+        ('BAR_UNLINKED: Flame Surge line [Bottom, Top] leaves Flame Arch (row 5) unlinked',
+         m_fields(RUP, skillConnectionOn=bar('Bottom', 'Top')[0],
+                  skillConnectionOff=bar('Bottom', 'Top')[1]), {(3, 'BAR_UNLINKED')}, {}),
+        ('BAR_UNLINKED: Miasma buff line [Bottom, Top] leaves Necrosis to Distortion Wave\'s line',
+         m_fields(_SPI + 'drxspiritwardbuff.dbr', skillConnectionOn=bar('Bottom', 'Top')[0],
+                  skillConnectionOff=bar('Bottom', 'Top')[1]), {(7, 'BAR_UNLINKED')}, {}),
+        ('BAR_TWICE: Death Chill Aura gets its own [Bottom, Top] beside its buff line',
+         m_fields(_SPI + 'drxdeathchillaura.dbr', skillConnectionOn=bar('Bottom', 'Top')[0],
+                  skillConnectionOff=bar('Bottom', 'Top')[1]), {(7, 'BAR_TWICE')}, {}),
+        ('CELL_PIN: Psionic Immolation to another off-column cell (128,155)',
+         m_fields(UI7 % 'skill29', bitmapPositionX=128), {(7, 'CELL_PIN')}, {}),
+        ('BAR_TILE: Flame Surge junction tile in a wrong folder (SkillBar\\ for SkillBars\\)',
+         m_fields(RUP, skillConnectionOn=[BAR % ('Bottom', 'On'),
+                                          'InGameUI\\Icons\\Skills\\SkillBar\\SkillBarConnectOn01.tex',
+                                          BAR % ('Top', 'On')]), {(3, 'BAR_TILE')}, {}),
+        ('DUP_ICON (down): Fissure shares only Onslaught\'s down picture',
+         m_fields(_WAR + 'drx_clubslam_fissure.dbr',
+                  skillDownBitmapName='InGameUI\\Icons\\Skills\\Warfare\\OnslaughtDown01.tex'),
+         {(1, 'DUP_ICON')}, {}),
         ('STALE: a pinned layout exception that does not fire', lambda p: None, {(0, 'STALE')},
          {(P7, 'MOD_COLUMN', _SPI + 'drxdarkcovenant_unearthlypower.dbr'): ('BL-NEGTEST', 'planted')}),
         ('Convention guard: the 2 vanilla Neidan lines unpinned go RED',
          lambda p: None, {(11, 'BAR_BEHIND')}, {'__drop__': VANILLA_CONVENTIONS}),
     ]
-    f0 = layout_findings(ov)
+    res = _base_resolver(game_dir, mod_resources)
+    f0 = layout_findings(ov, resolver=res)
     rc0, _ = _report(f0, LAYOUT_EXCEPTIONS, 'NEGTEST baseline (unplanted) ' + str(arz_path))
     results = []
     for label, mutate, want, extra in plants:
@@ -593,13 +754,13 @@ def negtest(arz_path, game_dir):
                 exc.pop(k, None)
         else:
             exc.update(extra)
-        failing, _, _, stale = G.classify(layout_findings(ovp), exc)
+        failing, _, _, stale = G.classify(layout_findings(ovp, resolver=res), exc)
         kinds = {(f.pane_no, f.kind) for f in failing} | ({(0, 'STALE')} if stale else set())
         ok = bool(failing or stale) and want <= kinds
         results.append(ok)
         print('  NEG %-70s %s  kinds=%s' % (label, 'RED (as required)' if ok else 'MISSED',
                                            sorted(kinds)))
-    failing_r, _, _, stale_r = G.classify(layout_findings(ov), LAYOUT_EXCEPTIONS)
+    failing_r, _, _, stale_r = G.classify(layout_findings(ov, resolver=res), LAYOUT_EXCEPTIONS)
     rcr = 0 if not (failing_r or stale_r) else 1
     print('  restoration (unplanted re-run): %s' % ('GREEN' if rcr == 0 else 'RED'))
     n = sum(results)
@@ -617,15 +778,20 @@ def main(argv):
         i = args.index('--explain')
         explain = int(args[i + 1])
         del args[i:i + 2]
+    res = None
+    if '--resources' in args:            # the mod Resources dir: BAR_TILE checks mod archives too
+        i = args.index('--resources')
+        res = args[i + 1]
+        del args[i:i + 2]
     try:
         if args[:1] == ['--base-control'] and len(args) == 2:
             return base_control(args[1])
         if args[:1] == ['--control'] and len(args) == 3:
-            return control(args[1], args[2])
+            return control(args[1], args[2], res)
         if args[:1] == ['--negtest'] and len(args) == 3:
-            return negtest(args[1], args[2])
+            return negtest(args[1], args[2], res)
         if len(args) == 2 and not args[0].startswith('--'):
-            return validate(args[0], args[1], explain)
+            return validate(args[0], args[1], explain, res)
     except FileNotFoundError as e:
         print('gate_mastery_layout: load error: %s' % e)
         return 2

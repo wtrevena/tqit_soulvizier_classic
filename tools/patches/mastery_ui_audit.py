@@ -19,6 +19,11 @@ in docs/reports/b38_mastery_ui_audit.md):
      XPack3\\UI for firenova / activeblock / dreamimage; a thematically-matched base
      InGameUI/XPack3 icon for the rest). All targets .tex-resolved against the shipped
      mod arcs UNION the base-game arcs.
+     BUILD107 (LAYOUT-4, R-266): the mod now DOES ship a minimal _DRX_Textures.arc
+     (assets/runegolem/_DRX_Textures.arc, first shipped for the Rune Golem; members listed in
+     tools/drx_textures_members.py). Fissure, Burning Bolts, Flame Arch and Frost Nova
+     point back into it at SVAERA's own icons (the b38 stand-ins showed pictures other
+     buttons on the same pane already show); the other entries are unchanged.
 
   2. DUPLICATE "Rupture"/"Flare" (Earth) - SV 0.98i (amgoz1, the untouchable design
      bible) deliberately renamed the base game's Earth "Flame Surge" line to display
@@ -199,7 +204,8 @@ def apply(db, tags):
         db.set_field(rec, "skillUpBitmapName", up)
         db.set_field(rec, "skillDownBitmapName", down)
         print("  icon  %-52s -> %s" % (skill.rsplit('\\', 1)[-1], up.rsplit('\\', 1)[-1]))
-    print("  graft icons repointed: %d (7 _DRX_Textures + 1 empty) -> resolving arcs" % len(_ICON_FIXES))
+    print("  graft icons repointed: %d (b38: 7 _DRX_Textures + 1 empty; build107: 4 of them back "
+          "into the shipped _DRX_Textures.arc) -> resolving arcs" % len(_ICON_FIXES))
 
     # 5b: Nature "Sylvan Protection" (drx_nymph_petmodifier_rootwave) shipped with an
     # EMPTY skillDisplayName -> a nameless mastery button (the residual graft defect the
