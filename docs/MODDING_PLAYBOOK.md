@@ -754,7 +754,9 @@ dead Psionic Beam circle at (428,31), a dead Dream Image frame on Lucid Dream's 
   renumbers every later slot. Saves key skills by record path (no slot index), but a mid-tree insert
   still needs Will (R-265/R-266 granted three: Hamstring, Lasting Legacy, Sylvan Protection, done with
   `_tree_insert_slot` in `build_svc_database.py`). A pet modifier also needs its `petSkillName` listed
-  on every pet tier its parent spawns. `tools/gate_mastery_binding.py` (post-write battery) pins every
+  on every pet tier its parent spawns, at the pet's own `skillLevelN` 0 (vanilla 420 of 420), and an
+  attack-class pet skill also needs a `specialAttackNSkillName` trigger on that tier or the pet never
+  casts it. `tools/gate_mastery_binding.py` (post-write battery) pins every
   modifier's parent (`tools/mastery_modifier_parents.json`) and checks column, pet carry, in-chain
   dependency and shared records (`--negtest`, `--control`, `--diff <before> <after> <game dir>`).
 
