@@ -39,8 +39,11 @@ WHAT THIS MODULE CHANGES (every edit asserts the build105 value first, fail-loud
                 monotone. Will's tuning of the death blast and the pet limit
                 (hunting_occult_improvements H5) is NOT touched.
             problems() also holds every other Darklings stat ladder (life, Str, Dex, Int, mana,
-            attack speed, armor skill level) non-decreasing with bounded steps, and the dtype of
-            every field this module writes.
+            attack speed, the armor, cloak, boom-display, boom and chain-synergy skill levels)
+            non-decreasing with bounded steps (tier 1 attack speed may not exceed tier 2's), the
+            dtype of every field this module writes and of every laddered field, and the added
+            death soundpak's wav. Still not caught (lane report debt): an edit to an unwritten
+            field that stays under the step bound (e.g. tier 20 life 678 -> 705).
   GOLDEN-3  The Darklings' deathSound1 names records\\skills\\stealth\\drxpet\\
             drx_demon_death_soundpak.dbr, which never existed; SV's own soundpak sits one
             folder deeper (drx_pet_fx\\, identical in SV 0.4.1, 0.9, 0.98i and SVAERA) and is
@@ -90,8 +93,14 @@ _ASPD_DIP = (5, 1.35, 1.39)                     # NAMED DEFAULT midpoint of 1.38
 # 1.10 then tier 2 jumps to 1.36: lineage, listed for Will, not a defect this module repairs).
 _LADDERS = (('characterLife', 1), ('characterStrength', 1), ('characterDexterity', 1),
             ('characterIntelligence', 1), ('characterMana', 1), ('characterAttackSpeed', 2),
-            ('skillLevel2', 1))
+            ('skillLevel2', 1), ('skillLevel3', 1), ('skillLevel4', 1), ('skillLevel7', 1),
+            ('skillLevel8', 1))
 _STEP_FACTOR = 2.0
+# The build105 dtype of every laddered field, pinned on all 20 tiers (1 = FLOAT, 0 = INT).
+_LADDER_DTYPES = {'characterLife': 1, 'characterStrength': 1, 'characterDexterity': 1,
+                  'characterIntelligence': 1, 'characterMana': 1, 'characterAttackSpeed': 1,
+                  'skillLevel2': 0, 'skillLevel3': 0, 'skillLevel4': 0, 'skillLevel7': 0,
+                  'skillLevel8': 0}
 
 # NAMED DEFAULT (Will's single retune point for the Darklings' melee damage). Per tier 1..20:
 # (handHitDamageMin, handHitDamageMax). Derived as the lineage ladder (_WAS, below) times a
@@ -330,12 +339,27 @@ def problems(db):
         for f in ('handHitDamageMin', 'handHitDamageMax', 'characterIntelligence',
                   'characterAttackSpeed'):
             dt(d, f, DATA_TYPE_FLOAT, 'Darklings tier %d' % t)
+        for f, want in _LADDER_DTYPES.items():
+            dt(d, f, want, 'Darklings tier %d' % t)
         if _norm(_one(db, d, 'deathSound1')) not in R.m:
             out.append('Darklings tier %d deathSound1 does not resolve' % t)
     if len(demons) == 20:
         for field, first in _LADDERS:
             out.extend(_ladder_problems(field, [(t, _one(db, demons[t], field))
                                                 for t in range(first, 21)]))
+        # tier 1 sits outside the attack-speed step bound (lineage 1.10 -> 1.36) but may not
+        # exceed tier 2
+        try:
+            if float(_one(db, demons[1], 'characterAttackSpeed')) > \
+                    float(_one(db, demons[2], 'characterAttackSpeed')) + 1e-6:
+                out.append('Darklings tier 1 characterAttackSpeed exceeds tier 2')
+        except (TypeError, ValueError):
+            out.append('Darklings tier 1/2 characterAttackSpeed is not a number')
+    sp = g(_DEATH_SOUND)
+    if sp and _norm(_one(db, sp, 'soundName1')) != _norm(_DEATH_SOUND_WAV):
+        # the lineage wav, which ships in DRXsounds.arc (checked from the bytes at build107)
+        out.append('Darklings death soundpak soundName1=%r, expected %r'
+                   % (_one(db, sp, 'soundName1'), _DEATH_SOUND_WAV))
     t = g(_TEMPEST)
     if t:
         for f, _was, new in _TEMPEST_ICONS:
@@ -430,7 +454,18 @@ def _negtest(arz_path):
         ('tier 15 characterDexterity x10', _DEMON % 15, 'characterDexterity', lambda v: v * 10),
         ('tier 8 characterMana falls to 1', _DEMON % 8, 'characterMana', 1.0),
         ('tier 12 armor skillLevel2 x10', _DEMON % 12, 'skillLevel2', lambda v: v * 10),
+        ('tier 10 boom skillLevel7 -> 100', _DEMON % 10, 'skillLevel7', 100),
+        ('tier 12 cloak skillLevel3 -> 60', _DEMON % 12, 'skillLevel3', 60),
+        ('tier 6 skillLevel4 falls to 1', _DEMON % 6, 'skillLevel4', 1),
+        ('tier 14 skillLevel8 -> 80', _DEMON % 14, 'skillLevel8', 80),
+        ('tier 1 attack speed 1.10 -> 2.50', _DEMON % 1, 'characterAttackSpeed', 2.5),
+        ('tier 9 characterLife dtype FLOAT -> INT', _DEMON % 9, 'characterLife', 337,
+         DATA_TYPE_INT),
+        ('tier 9 skillLevel2 dtype INT -> FLOAT', _DEMON % 9, 'skillLevel2', 76.0,
+         DATA_TYPE_FLOAT),
         ('tier 3 deathSound1 to a missing record', _DEMON % 3, 'deathSound1', _DEATH_SOUND + 'x'),
+        ('death soundpak soundName1 to a missing wav', _DEATH_SOUND, 'soundName1',
+         'drxsounds\\demon_death_sound_99.wav'),
         ('Tempest up icon back to Gouge', _TEMPEST, 'skillUpBitmapName', _TEMPEST_ICONS[0][1]),
         ('Flayer down icon emptied', _FLAYER, 'skillDownBitmapName', ''),
     ]
