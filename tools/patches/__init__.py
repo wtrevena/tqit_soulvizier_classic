@@ -1577,6 +1577,14 @@ REGISTRY = [
     'b107_behaviour',       # build107 (R-265): inherited sound + shader refs (behaviour lane)
                             # (integration: disjoint records from mastery_wiring_b107; lane
                             # merge order wiring then behaviour, both before 'visuals')
+    'tooltip_desc_fixes',   # b107 TEXT lane (R-266): Rend Armor / Ravages of Time / Necrosis
+                            # repointed onto own description tags (skillBaseDescription only)
+    'recharge_display',     # b107 TEXT-LANE-1 (R-266): SV recharge stand-ins off every
+                            # player-visible skill outside Occult/Hunting; pairs with
+                            # build_text_arc TEXT_BASE_RESTORE_TAGS. Late on purpose: sweeps
+                            # every earlier writer. Gate: py tools/gate_recharge_display.py
+                            # (integration: placed after mastery_wiring_b107 and b107_behaviour
+                            # so the sweep reads every build107 writer; neither writes a stand-in)
     'visuals',              # build37: DB precondition invariant (writes nothing) - keep LAST
 ]
 

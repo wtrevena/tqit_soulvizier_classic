@@ -39,6 +39,10 @@ from arz_patcher import (ArzDatabase, TypedField,
 MOD_DESC_FIX_TAGS = {
     'records\\skills\\stealth\\drxlaytrap.dbr': 'tagbreachDESC',
     'records\\skills\\stealth\\drxlaytrap_rapidconstruction.dbr': 'tagNewSkill321DESC',
+    # b107 TEXT-LANE-3 (R-266): Warfare Lineal Chains + Doom Bond had no description
+    # (SV 0.98i); SVAERA's tags, strings in build_text_arc.TEXT_FIX_TAGS.
+    'records\\skills\\warfare\\drxonslaught_hamstring.dbr': 'tagNewSkill340Desc',
+    'records\\skills\\warfare\\drxwarhorn_doomhorn.dbr': 'tagNewSkill341Desc',
 }
 
 

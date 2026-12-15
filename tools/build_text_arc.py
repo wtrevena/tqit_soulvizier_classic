@@ -150,9 +150,14 @@ TEXT_FIX_TAGS = {
     # skips _FIX_BLOCK_TAGS keys, so no duplicate-tag-gate trip - the exact reason
     # lane B could NOT fix it via the uber_soul_tags data path) corrects the
     # weapon restriction to match the skill.
+    # b107 TEXT-LANE-5 (R-266): since b38 renamed the graft (drxrupture) to "Flame
+    # Surge" this tag is used ONLY by SV's own Rupture, drxflamesurge, whose record
+    # (and drxflamesurge_barrage's) takes Staff=1 + RangedOneHand=1 (thrown), no Bow
+    # (SV 0.98i's own flags). The note now names what the record accepts. Way back:
+    # restore "^y(Staff or Bow)". The bow-taking graft keeps its own tag below.
     'tagRuptureDESC': ("Connects the player's tumultuous earth energies to their "
                        "weapon, causing projectiles to explode on impact. "
-                       "^y(Staff or Bow)"),
+                       "^y(Staff or Thrown)"),
     # ── B100 WEAPON/HAND GATE HONESTY (Will 2026-07-29) ─────────────────────
     # Will asked whether Blade Mastery's chance-to-dodge applies with any
     # weapon or only sword/dagger/axe. Ground truth (full evidence chain in
@@ -206,7 +211,119 @@ TEXT_FIX_TAGS = {
     'tagParryDESC': ("Even the sturdiest armor has its chinks.  The best way to "
                      "stay alive is to not get hit. {^n}{^y}Allows and requires "
                      "dual wielding."),
+    # -- b107 TEXT LANE (R-265/R-266, build105 mastery audit) --
+    # TEXT-LANE-3: Lineal Chains + Doom Bond shipped with no description (SV 0.98i);
+    # SVAERA's own two strings, verbatim. Wired by build_svc_database MOD_DESC_FIX_TAGS.
+    'tagNewSkill340Desc': ("You bind chains at the enemy's legs, immobilizing them "
+                           "and hampering their ability to fight."),
+    'tagNewSkill341Desc': ("Your Lineal Chains herald the doom of your enemies, "
+                           "shattering their nerves and reducing their ability to "
+                           "defend themselves."),
+    # TEXT-LANE-4: the graft pair keeps its b38 names (Flame Surge / Flame Arch) but
+    # gets its own descriptions (the borrowed vanilla 113/103 texts describe a hand
+    # spell with three flame jets; 113 is shared by 166 monster records, so it is
+    # never overridden). Wording = SVAERA's own text for these two records
+    # (tagRuptureDESC / tagFlareDESC there), cut to what the records do and accept:
+    # drxrupture Staff=1 Bow=1, one exploding projectile; drxrupture_flare Staff=1
+    # Bow=1, fire damage + burn + projectile fumble (shown as stat lines).
+    # Repointed by tools/patches/mastery_ui_audit.py _RENAME_FIXES.
+    'tagSVCFlameSurgeDESC': ("Connects the player's tumultuous earth energies to "
+                             "their weapon, causing projectiles to explode on "
+                             "impact. ^y(Staff or Bow)"),
+    'tagSVCFlameArchDESC': ("Increases fire damage on staff and bow attacks, turning "
+                            "the caster's weapon into an instrument of destruction."),
+    # TEXT-LANE-7: the parent displays as War Dance (tagWarDanceNAME); SV's texts
+    # named it War Wind. Only the name changes (SVAERA's naming); the rest is SV's
+    # own text, which still matches the records (bleed + pierce + more targets,
+    # Sword/Axe/Spear; Finesse: negative cooldown + offensive ability + cost cut).
+    'tagLacerateDESC': ("Adds bleeding damage to War Dance and increases the number "
+                        "of enemies hit. ^y(Sword/Axe/Spear Required)"),
+    'tagFinesseDESC': ("Execute War Dance more frequently, and with greater "
+                       "precision, striking where the enemy is most vulnerable."),
+    # TEXT-LANE-8 (NEW WORDING, built on SVAERA's 'more targets'): Rend Armor's
+    # skillTargetNumber is 2 (levels 1-6), 3 (7-11), 4 (12-16); the shared vanilla
+    # tagSkillDescription134 says 'three'. Own tag, repointed by
+    # tools/patches/tooltip_desc_fixes.py.
+    'tagSVCRendArmorDESC': ("Increases the effectiveness of Batter causing it to hit "
+                            "more targets, two at first and up to four at higher "
+                            "levels, with enough force to dent their armor."),
+    # TEXT-LANE-9: both modifiers bind to Insidious Miasma by tree order but are
+    # drawn in another column; their texts named no parent. Existing text verbatim
+    # plus a NEW note naming the parent. Own tags (tagSkillDescription036 and
+    # tagNecrosisDESC stay untouched); repointed by tooltip_desc_fixes.py.
+    'tagSVCRavagesOfTimeDESC': ("Accelerates the effects of time on adjacent "
+                                "enemies' equipment causing weapons to dull and armor "
+                                "to crumble. ^y(Enhances Insidious Miasma)"),
+    'tagSVCNecrosisDESC': ("Weakens the constitution of adjacent enemies making them "
+                           "more susceptible to attacks that directly damage their "
+                           "life. ^y(Enhances Insidious Miasma)"),
+    # TEXT-LANE-10: the mastery-select blurb still said Theurgist; the mod names the
+    # Spirit class Necromancer. SVAERA's text, verbatim (two spaces as vanilla).
+    'tagMasteryDescription07': ("The Necromancer combines offense and defense with "
+                                "insidious life stealing skills that leech enemies' "
+                                "vitality while bolstering their own.  At higher "
+                                "levels the ability to summon a powerful Liche King "
+                                "dramatically increases damage-dealing ability."),
+    # TEXT-LANE-11 (NAMED DEFAULT = SVAERA's titles): SV renamed Spirit+Nature to
+    # Shaman, which the AE Runemaster pair Spirit+Runemaster also uses. SVAERA:
+    # Hierophant. (tagCClass35 goes back to base Illusionist via
+    # TEXT_BASE_RESTORE_TAGS.) Way back: drop this line and that entry.
+    'tagCClass36': 'Hierophant',
+    # TEXT-LANE-12: seven spelling errors inherited from SV 0.98i; only the
+    # misspelled word changes (SVAERA's spelling where it fixed it).
+    'tagConcussiveBlowDESC': ("While wielding a club-type weapon, this skill adds a "
+                              "chance to stun enemies on attack, and increases the "
+                              "duration of all stuns. ^y(Club/Mace/Maul/Hammer "
+                              "Required)"),
+    'tagMeteorDESC': ("Create an explosive meteor, whose impact will wreak "
+                      "unbelievable devastation over a large area."),
+    'tagBonespireDESC': ("Through your very essence, you raze a path ahead of you, "
+                         "spiring death up from the ground to attack the living. "
+                         "^y(Counts as Weapon Attack)"),
+    'tagHeartofFrostDESC': ("While Arctic Shell is active, the air around the player "
+                            "becomes icy cold and slows any attackers within its "
+                            "perimeter."),
+    'tagGloryDESC': ("Your standard garners you and your allies greater renown and "
+                     "drives you to near-mythical feats in battle."),
+    'tagPhantasmDESC': ("Temporarily summon a phantasm from deep within the dream "
+                        "world, an entity that will derange the minds of your enemies "
+                        "and disturb the very fabric of reality."),
+    'tagNewSkill256Desc': ("A protective grove of quillvines grow around you, "
+                           "attacking nearby enemies with barbed branches."),
 }
+
+# b107 TEXT-LANE-1/2 (R-266, the recharge display family + FAILBOAT): tags whose
+# correct English value IS the base game's own. SV 0.98i rewrote them (CooldownTime
+# to a bare ' Recharge' with no number; nine stat tags to print recharge through
+# stand-in fields; four with a '(FAILBOAT)' debug label), which hid every real
+# cooldown SV did not mirror and mislabeled real item and soul stats. The SV
+# per-file pass SKIPS these keys and nothing re-emits them, so the base definition
+# resolves - in every language, from the player's own Text_XX.arc (the B38 i18n
+# principle). SVAERA restored the same wording. The matching record half (the
+# stand-in fields removed from player skills) is tools/patches/recharge_display.py;
+# the check is tools/gate_recharge_display.py. build_text_arc() fails loud if a key
+# here is not defined in the base Text_EN.arc. Way back: delete the entry.
+TEXT_BASE_RESTORE_TAGS = (
+    'CooldownTime',                             # skillCooldownTime
+    'SkillCooldownReductionModifier',           # skillCooldownReductionModifier
+    'SkillManaCostReductionModifier',           # skillManaCostReductionModifier
+    'DefenseFear',                              # defensiveFear
+    'DefenseConvert',                           # defensiveConvert
+    'DefenseConfusion',                         # defensiveConfusion
+    'DefenseTaunt',                             # defensiveTaunt
+    'DamageDurationModifierDefensiveAbility',   # offensiveSlowDefensiveAbilityModifier
+    'DamageDurationModifierOffensiveAbility',   # offensiveSlowOffensiveAbilityModifier
+    'CharacterRunSpeed',                        # FAILBOAT (TEXT-LANE-2)
+    'CharacterSpellCastSpeed',                  # FAILBOAT
+    'CharacterAttackSpeed',                     # FAILBOAT
+    'DamageModifierPoison',                     # FAILBOAT
+    # TEXT-LANE-6: SV defines tagSkillDescription177 twice (Maul, then Quillvines);
+    # the de-duplicated text kept the Quillvines copy on Maul. Base = the Maul text.
+    'tagSkillDescription177',
+    # TEXT-LANE-11: SV's 'Trickster' for Occult+Nature collides with the AE
+    # Runemaster pair's 'Trickster'; base (and SVAERA) = Illusionist.
+    'tagCClass35',
+)
 
 # The union skip-set: any key in here is emitted ONLY by the fix block.
 _FIX_BLOCK_TAGS = {**OCCULT_FIX_TAGS, **TEXT_FIX_TAGS}
@@ -356,7 +473,7 @@ def build_modstrings(sv_arc_path: Path, uber_tags_path: Path = None,
             # (The engine keeps the FIRST definition of a duplicated tag, so
             # emitting SV's "Rogue Mastery" / "Duister" lines here made the
             # appended fix block a dead letter.)
-            if key in _FIX_BLOCK_TAGS:
+            if key in _FIX_BLOCK_TAGS or key in TEXT_BASE_RESTORE_TAGS:
                 continue
             # First-wins: a later SV file may redefine a tag with a different
             # value (e.g. xuniqueequipment.txt tagGate01='Magnificent gate' vs
@@ -629,6 +746,27 @@ def build_text_arc(sv_arc_path: Path, output_path: Path,
               "non-English base text (the language-switch bug). Pass the base "
               "Text_EN.arc as arg 4 or set SVC_BASE_TEXT_EN.")
 
+    # b107: TEXT_BASE_RESTORE_TAGS are emitted by NOTHING, so each must resolve from
+    # the base game's own text; a key the base does not define would show raw.
+    _restore_src = base_en_tags
+    if _restore_src is None and base_en_arc_path and Path(base_en_arc_path).exists():
+        _restore_src = load_base_en_tags(Path(base_en_arc_path))
+    if _restore_src is None:
+        print("  WARNING: TEXT_BASE_RESTORE_TAGS not checked against the base "
+              "Text_EN.arc (none supplied); run tools/gate_recharge_display.py")
+    else:
+        _missing = [k for k in TEXT_BASE_RESTORE_TAGS if k not in _restore_src]
+        if _missing:
+            raise SystemExit(
+                f"TEXT_BASE_RESTORE_TAGS: {_missing} not defined in the base "
+                f"Text_EN.arc; they would resolve to nothing. Remove them from "
+                f"TEXT_BASE_RESTORE_TAGS or define them in TEXT_FIX_TAGS.")
+        if '{%' not in _restore_src.get('CooldownTime', ''):
+            raise SystemExit("TEXT_BASE_RESTORE_TAGS: base CooldownTime has no "
+                             "number placeholder; the recharge line would be blank")
+        print(f"  Base-restore tags OK: {len(TEXT_BASE_RESTORE_TAGS)} SV overrides "
+              f"dropped, each resolves from the base text")
+
     # Protected from the de-clobber = the mod-authored manifest (validate_tags
     # requires these in Text.arc) UNION the Occult/Hunting golden-frozen tags
     # (validate_mastery_golden requires their exact Text.arc definitions; they
@@ -655,6 +793,14 @@ def build_text_arc(sv_arc_path: Path, output_path: Path,
             f"keeps the FIRST, so later intended values are silently dead). "
             f"Fix the emitters; see offenders above.")
     print(f"  Duplicate-tag gate OK: no conflicting duplicate definitions")
+
+    # b107 TEXT-LANE-11: all 66 class titles resolve and are unique (fail-loud).
+    if _restore_src is not None:
+        from gate_class_titles import problems as _class_title_problems
+        _ct = _class_title_problems(extract_tags(modstrings), _restore_src)
+        if _ct:
+            raise SystemExit(f"Class-title gate FAILED: {_ct}")
+        print("  Class-title gate OK: 66 titles resolve, none shared")
 
     print(f"\nBuilding Text.arc...")
     # We need to create a new arc with just modstrings.txt
