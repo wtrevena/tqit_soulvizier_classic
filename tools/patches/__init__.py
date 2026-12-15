@@ -1569,6 +1569,9 @@ REGISTRY = [
                             # Self test:     py tools/patches/phantom_loot_slots.py --selftest
                             # Negative test: py tools/patches/phantom_loot_slots.py --negtest
     'mastery_wiring_b107',  # build107 (R-265/R-266) wiring lane: bar junctions + nymph root wave
+    'b107_behaviour',       # build107 (R-265): inherited sound + shader refs (behaviour lane)
+                            # (integration: disjoint records from mastery_wiring_b107; lane
+                            # merge order wiring then behaviour, both before 'visuals')
     'visuals',              # build37: DB precondition invariant (writes nothing) - keep LAST
 ]
 

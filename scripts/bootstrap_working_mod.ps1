@@ -367,7 +367,10 @@ Write-Host "Created $dlcStubCount DLC stubs (blocks ~$dlcBlockedMB MB of DLC-spe
 Write-Host ''
 Write-Host 'Staging grafted render arcs (Rune Golem)...' -ForegroundColor Yellow
 $golemAssets = Join-Path $RepoRoot 'assets\runegolem'
-$golemArcs = @('_DRX_Meshes.arc', '_DRX_Textures.arc')
+# build107 (R-265): _DRX_Meshes.arc also carries Dream Image's 5 SVAERA run clips, and
+# _DRX_Effects.arc (Frost Nova's SVAERA .pfx + its one texture) joins the list; both are
+# rebuilt by tools/build_b107_drx_arcs.py. Way back: drop '_DRX_Effects.arc' here.
+$golemArcs = @('_DRX_Meshes.arc', '_DRX_Textures.arc', '_DRX_Effects.arc')
 $golemStaged = 0
 foreach ($ga in $golemArcs) {
     $src = Join-Path $golemAssets $ga

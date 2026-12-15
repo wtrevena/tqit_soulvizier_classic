@@ -86,7 +86,10 @@ if ($rootChildren.Count -ne 1 -or $rootChildren[0].Name -ne 'SoulvizierClassic' 
 #       resources + the game dir): the golem's node picture and its pet mesh /
 #       skins / spawn anim must resolve from the arcs we actually upload
 #       (_DRX_Meshes.arc + _DRX_Textures.arc), never from SVAERA's.
-Write-Host '=== Push-gate 1/3: dist == work artifact coupling (F9) ===' -ForegroundColor Cyan
+#   (4) build107 mastery behaviour gate against the DIST pair (R-265/R-266): Frost
+#       Nova's _DRX_Effects.arc, Dream Image's run clips in _DRX_Meshes.arc and the
+#       other behaviour arms must hold on what we actually upload, not only on work/.
+Write-Host '=== Push-gate 1/4: dist == work artifact coupling (F9) ===' -ForegroundColor Cyan
 $workMod = Join-Path $RepoRoot 'work\SoulvizierClassic'
 $coupled = @(
     @{ Name = 'SoulvizierClassic.arz'; Work = (Join-Path $workMod 'Database\SoulvizierClassic.arz'); Dist = (Join-Path $wrapperDir 'database\SoulvizierClassic.arz') },
@@ -118,7 +121,7 @@ if ($mismatch) {
     exit 1
 }
 
-Write-Host '=== Push-gate 2/3: contract suite against the DIST payload (F7) ===' -ForegroundColor Cyan
+Write-Host '=== Push-gate 2/4: contract suite against the DIST payload (F7) ===' -ForegroundColor Cyan
 $pyExe = Join-Path $env:LOCALAPPDATA 'Programs\Python\Python312\python.exe'
 if (-not (Test-Path $pyExe)) { $pyExe = 'py' }
 $env:PYTHONIOENCODING = 'utf-8'
@@ -134,7 +137,7 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
-Write-Host '=== Push-gate 3/3: Rune Golem render chain against the DIST pair (R-263) ===' -ForegroundColor Cyan
+Write-Host '=== Push-gate 3/4: Rune Golem render chain against the DIST pair (R-263) ===' -ForegroundColor Cyan
 $gameRoot = Require-Config 'TQAE_ROOT'
 & $pyExe (Join-Path $RepoRoot 'tools\validate_render_chain_golem.py') `
     (Join-Path $wrapperDir 'database\SoulvizierClassic.arz') `
@@ -145,7 +148,18 @@ if ($LASTEXITCODE -ne 0) {
     Write-Host 'The dist payload is missing golem art (_DRX_Meshes.arc / _DRX_Textures.arc). Re-run package_workshop.ps1.' -ForegroundColor Yellow
     exit 1
 }
-Write-Host 'Push-gates PASS (dist == work, contracts clean on dist, golem renders from dist) - proceeding to upload.' -ForegroundColor Green
+
+Write-Host '=== Push-gate 4/4: mastery behaviour gate against the DIST pair (build107) ===' -ForegroundColor Cyan
+& $pyExe (Join-Path $RepoRoot 'tools\gate_mastery_behaviour.py') `
+    (Join-Path $wrapperDir 'database\SoulvizierClassic.arz') `
+    (Join-Path $wrapperDir 'resources') `
+    $gameRoot
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "ERROR: mastery behaviour gate FAILED against dist (exit $LASTEXITCODE) - upload ABORTED." -ForegroundColor Red
+    Write-Host 'The dist payload is missing behaviour art (_DRX_Effects.arc / _DRX_Meshes.arc) or a gate arm regressed. Re-run package_workshop.ps1.' -ForegroundColor Yellow
+    exit 1
+}
+Write-Host 'Push-gates PASS (dist == work, contracts clean on dist, golem renders from dist, behaviour gate clean on dist) - proceeding to upload.' -ForegroundColor Green
 
 Write-Host '=== Upload to Steam Workshop ===' -ForegroundColor Cyan
 
