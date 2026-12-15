@@ -2405,6 +2405,10 @@ def apply_mastery_wave1_broken_fixes(db: ArzDatabase, base_db=None):
           f"restored onto dHanded/sHanded/spear at indices >15 "
           f"(Hew/Ensnare/Crosscut/Barrage/ThunderClap; 'Rest' preserved)")
     fixed += 1
+    b107_ported = _complete_pc_anim_b107_rows(db, base_db)
+    print(f"  b107 anim rows: {b107_ported} (clip,ref) pair(s) byte-copied from base "
+          f"(Taunt/LethalStrike/TripleHit on the rows vanilla binds them; soul "
+          f"pcsafe universal set unchanged)")
 
     print(f"  Mastery Wave 1 broken fixes applied: {fixed} item(s)")
     return fixed
@@ -2604,6 +2608,98 @@ def _complete_pc_anim_melee_rows(db: ArzDatabase, base_db: ArzDatabase):
     return total
 
 
+# build107 (R-265, BEHAVIOUR-11/12/V3): the (row, token) pairs base AE binds on a weapon
+# row and our SV-derived PC tables lack, for tokens live tree skills name: the
+# Runemaster-tree Taunt, Nether Strike (LethalStrike), Volley (TripleHit). Rows are
+# appended at the next free index (<= the SVAERA-proven 21; see the GRAFT #0 byte proof
+# above). ADD-ONLY. Way back: drop the call below (the pairs vanish; nothing else moved).
+# NOT here, on purpose:
+#   - Gouge's 'Puncture': base binds Puncture on no row at all (no vanilla clip to copy).
+#   - CallOfTheHunt on dualRanged (War Horn, Unyielding Phalanx): dualRanged is the ONE
+#     row lacking it at index <= 15, so binding it at 15 makes 'callofthehunt' universal
+#     and B-SOUL-PROC-2 (apply_svc_patches._pc_universal_special_anims) stops pcsafe-
+#     cloning every soul grant that names it (War Shout & co.): a soul-wide change the
+#     skill_quality module fails loud on. Left for Will / the soul lane (build107 report).
+# The guard below proves the soul pcsafe universal set is unchanged by these pairs.
+_B107_ANIM_ROW_TOKENS = {
+    'sHanded':    ('Taunt',),
+    'dHanded':    ('Taunt',),
+    'spear':      ('Taunt', 'LethalStrike'),
+    'bow':        ('LethalStrike', 'TripleHit'),
+}
+_B107_ANIM_EXPECT = 6     # pairs per table
+_B107_ANIM_IDX_CAP = 21   # SVAERA's PC tables populate sHanded/spear to 21, dHanded to 23
+
+
+def _complete_pc_anim_b107_rows(db: ArzDatabase, base_db: ArzDatabase):
+    """Byte-copy the _B107_ANIM_ROW_TOKENS (clip, ref) pairs from the SAME base AE table
+    and row into the mod's PC tables at the next free index. ADD-ONLY, fail-loud on any
+    spec drift. Returns the total pairs added."""
+    from apply_svc_patches import _pc_universal_special_anims
+    soul_universal_before = _pc_universal_special_anims(db)
+    mod_map = {n.replace('/', '\\').lower(): n for n in db.record_names()}
+    base_map = {n.replace('/', '\\').lower(): n for n in base_db.record_names()}
+    total = 0
+    for tbl in _MELEE_ANIM_TABLES:
+        mrec, brec = mod_map.get(tbl.lower()), base_map.get(tbl.lower())
+        if not mrec or not brec:
+            raise SystemExit(f"b107 anim rows: PC anim table missing "
+                             f"(mod={mrec}, base={brec}) for {tbl}")
+        bmap = {k.split('###')[0]: tf for k, tf in base_db.get_fields(brec).items()}
+        base_row_tok = {}
+        for fname, tf in bmap.items():
+            m = re.match(r'(.+?)SpecialAnimRef(\d+)$', fname)
+            if not (m and tf.values and str(tf.values[0]).strip()):
+                continue
+            row, idx = m.group(1), int(m.group(2))
+            clip_tf = bmap.get(f'{row}SpecialAnim{idx}')
+            clip = (str(clip_tf.values[0]).strip()
+                    if clip_tf and clip_tf.values else '')
+            if clip:
+                base_row_tok.setdefault(row, {})[str(tf.values[0]).strip().lower()] = (
+                    str(tf.values[0]).strip(), clip)
+        mod_refs, maxidx = {}, {}
+        for k, tf in db.get_fields(mrec).items():
+            m = re.match(r'(.+?)SpecialAnim(Ref)?(\d+)$', k.split('###')[0])
+            if m and tf.values and str(tf.values[0]).strip():
+                row, isref, idx = m.group(1), m.group(2), int(m.group(3))
+                maxidx[row] = max(maxidx.get(row, 0), idx)
+                if isref:
+                    mod_refs.setdefault(row, set()).add(str(tf.values[0]).strip().lower())
+        per_table = 0
+        for row, tokens in _B107_ANIM_ROW_TOKENS.items():
+            nxt = maxidx.get(row, 0) + 1
+            for tok in tokens:
+                if tok.lower() in mod_refs.get(row, set()):
+                    raise SystemExit(f"b107 anim rows: {mrec} row {row!r} already carries "
+                                     f"{tok!r} - spec drift, reconcile before shipping")
+                src = base_row_tok.get(row, {}).get(tok.lower())
+                if not src:
+                    raise SystemExit(f"b107 anim rows: base {brec} row {row!r} lacks "
+                                     f"{tok!r} - cannot copy it row-matched")
+                if nxt > _B107_ANIM_IDX_CAP:
+                    raise SystemExit(f"b107 anim rows: {mrec} row {row!r} would use index "
+                                     f"{nxt} > {_B107_ANIM_IDX_CAP} (beyond SVAERA's proof)")
+                ref, clip = src
+                db.set_field(mrec, f'{row}SpecialAnim{nxt}', clip, DATA_TYPE_STRING)
+                db.set_field(mrec, f'{row}SpecialAnimRef{nxt}', ref, DATA_TYPE_STRING)
+                mod_refs.setdefault(row, set()).add(tok.lower())
+                print(f"    b107 anim {mrec.rsplit(chr(92), 1)[-1]} {row}[{nxt}] "
+                      f"= {ref} ({clip.rsplit(chr(92), 1)[-1]})")
+                nxt += 1
+                per_table += 1
+        if per_table != _B107_ANIM_EXPECT:
+            raise SystemExit(f"b107 anim rows: {mrec} added {per_table} pair(s), expected "
+                             f"{_B107_ANIM_EXPECT} - spec drift, reconcile before shipping")
+        total += per_table
+    soul_universal_after = _pc_universal_special_anims(db)
+    if soul_universal_after != soul_universal_before:
+        raise SystemExit(f"b107 anim rows: the soul pcsafe universal anim set moved "
+                         f"{sorted(soul_universal_before)} -> {sorted(soul_universal_after)}; "
+                         f"that re-shapes every soul grant (B-SOUL-PROC-2) - out of scope")
+    return total
+
+
 def apply_mastery_wave1_boosts(db: ArzDatabase):
     """MASTERY WAVE 1 boosts: Defense / Earth / Storm
     (docs/MASTERY_AUDIT_2026-07-09.md section 3 Wave 1; Will approved all
@@ -2685,10 +2781,14 @@ def apply_mastery_wave1_boosts(db: ArzDatabase):
     er = arr(DM, 'defensiveElementalResistance')
     expect(er and len(er) > 40 and max(er[:40]) == 0.0,
            f"defensivemastery elemRes head not zeroed (len {er and len(er)})")
+    # build107 (R-265, BEHAVIOUR-4): the kept SV tail starts at 0.8 at ML41, so the
+    # ladder FELL from 8.0 to 0.8; floor the tail at the head's 8.0 (ML41-50 = 8.0,
+    # ML51-72 keep SV's own 8.8..25.6). Way back: `+ er[40:]` again.
+    head = [round(0.2 * (i + 1), 1) for i in range(40)]
     db.set_field(DM, 'defensiveElementalResistance',
-                 [round(0.2 * (i + 1), 1) for i in range(40)] + er[40:])
+                 head + [max(head[-1], x) for x in er[40:]])
     print(f"  DEF drxdefensivemastery: elemRes ML1-40 0 -> 0.2/lvl (8%% @40); "
-          f"tail {len(er) - 40} entries kept")
+          f"tail {len(er) - 40} entries kept, floored at {head[-1]} (no mid-ladder drop)")
 
     RA = r'records\skills\defensive\drxbatter_rendarmor.dbr'
     rv = arr(RA, 'offensiveSlowDefensiveReductionMin')
@@ -2719,12 +2819,13 @@ def apply_mastery_wave1_boosts(db: ArzDatabase):
     MT = r'records\skills\earth\drxmeteor.dbr'
     mcd = arr(MT, 'skillCooldownTime')
     expect(mcd and abs(mcd[0] - 360.0) < 0.01, f"meteor cd {mcd} != 360")
-    db.set_field(MT, 'skillCooldownTime', 60.0)
+    # build107 (R-266, Will: "change meteor recharge from 60 to like 40"). Way back: 60.0.
+    db.set_field(MT, 'skillCooldownTime', 40.0)
     VO = r'records\skills\earth\drxvolcanicorb.dbr'
     vcd = arr(VO, 'skillCooldownTime')
     expect(vcd and abs(vcd[0] - 4.0) < 0.01, f"volcanicorb cd {vcd} != 4")
     db.set_field(VO, 'skillCooldownTime', 1.5)
-    print("  EARTH: Meteor cd 360->60; Volcanic Orb cd 4->1.5")
+    print("  EARTH: Meteor cd 360->40 (R-266); Volcanic Orb cd 4->1.5")
 
     EM = r'records\skills\earth\drxearthmastery.dbr'
     mn = arr(EM, 'characterMana')
@@ -3051,7 +3152,7 @@ def apply_mastery_wave2_boosts(db: ArzDatabase, base_db=None):
           f"double-slot KEPT (removal forbidden); revertible")
 
     # ---- DREAM (exact numbers from PART III) ------------------------------
-    tf_cleared = 0
+    tf_cleared = sa3_cleared = 0
     for t in range(1, 21):
         rec = r'records\xpack\skills\dream\pet\nightmare_%02d.dbr' % t
         need(rec)
@@ -3062,7 +3163,18 @@ def apply_mastery_wave2_boosts(db: ArzDatabase, base_db=None):
                 clear_field(rec, f); touched = True
         if touched:
             clear_field(rec, 'skillLevel4'); tf_cleared += 1
+        # build107 (R-265, BEHAVIOUR-17 / LINEAGE-V2): the same missing Time Field skill
+        # is also specialAttack3SkillName on tiers 05..20 (100% chance on 05). Clear the
+        # name exactly as SVAERA did (its nightmare_NN keep chance/delay/range/timeout
+        # and name no Time Field record). Way back: drop this clear.
+        cur = arr(rec, 'specialAttack3SkillName')
+        if cur and 'dreampet_timefield' in str(cur[0]).lower():
+            clear_field(rec, 'specialAttack3SkillName'); sa3_cleared += 1
+    expect(sa3_cleared == 16, f"nightmare specialAttack3 Time Field cleared on "
+                              f"{sa3_cleared} tier(s), expected 16 (05..20)")
     print(f"  DREAM nightmare: dangling timefield self-buff cleared on {tf_cleared} tier(s) (MasterMind repoint already shipped W1 B5)")
+    print(f"  DREAM nightmare: dangling timefield specialAttack3SkillName cleared on "
+          f"{sa3_cleared} tier(s) (SVAERA's shape; build107)")
 
     PH = r'records\xpack\skills\dream\drxphantasm.dbr'; need(PH)
     pcd = arr(PH, 'skillCooldownTime')
@@ -5065,6 +5177,14 @@ def main():
             raise SystemExit(
                 "Rune Golem render-chain validation FAILED on the written .arz; "
                 "this build does not ship (A9b gate, R-263)")
+        # ── B107 MASTERY BEHAVIOUR gate (R-265/R-266, fail-loud): no mid-ladder drop, the
+        # Meteor pin, SVAERA-only arc closure, summon chain, sound chain, Lightning shader,
+        # base-row anim tokens (see tools/gate_mastery_behaviour.py; --negtest there).
+        from gate_mastery_behaviour import validate as _validate_behaviour
+        if _validate_behaviour(str(output_path), str(_mod_resources), str(_game_dir)) != 0:
+            raise SystemExit(
+                "Mastery behaviour gate FAILED on the written .arz; this build does not "
+                "ship (B107 gate, tools/gate_mastery_behaviour.py)")
     else:
         # Without BOTH the game dir and the mod's staged Resources beside the
         # output (the standard work/ layout), mod-side art cannot be resolved

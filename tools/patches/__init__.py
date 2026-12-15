@@ -1568,6 +1568,7 @@ REGISTRY = [
                             #                   py tools/gate_guaranteed_drops_measured.py [arz]
                             # Self test:     py tools/patches/phantom_loot_slots.py --selftest
                             # Negative test: py tools/patches/phantom_loot_slots.py --negtest
+    'b107_behaviour',       # build107 (R-265): inherited sound + shader refs (behaviour lane)
     'visuals',              # build37: DB precondition invariant (writes nothing) - keep LAST
 ]
 
