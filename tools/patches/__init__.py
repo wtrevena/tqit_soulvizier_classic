@@ -120,6 +120,8 @@ REGISTRY = [
                             # disjoint - upgrades the bossarena chain in place + adds 1 champion + 1 soul
     'hunting_occult_improvements',  # build37: Will-approved H/O skill edits; runs late (was the
                                     # finalization-phase interim call) so it wins any collision
+    'occult_hunting_r266',  # R-266 (build107) golden lane: Dark Invigoration, Darklings, Hunting icons
+    'hunting_stray_offtiles',  # R-266 GOLDEN-6b (build107): 4 Hunting stray single Off connector tiles
     'damage_display',       # build38: restore AE floating combat-text FontStyles on xpack
                             # gameengine (SV's pre-AE record lacks them; touches only gameengine)
     'death_xp_penalty',     # b93 (Will R-80 2026-07-27) + R-254 (Will 2026-08-14, "another
@@ -371,6 +373,9 @@ REGISTRY = [
                             # R-94 quarrysmark pin + b98 Maenad-clip provenance are RETIRED -
                             # see the reconciliation block in its docstring). Negative test:
                             # py tools/patches/toxeus_hunt_encounter.py --negtest
+    'occult_hunting_recharge',  # R-266 GOLDEN-6 (build107): O/H recharge stand-ins; text lane FALLBACK -> set its ROUTE='fallback' (never drop).
+                            # AFTER toxeus_hunt_encounter on purpose: that module clones drxflashpowder into
+                            # svc_hunt_rundown, which must keep its build105 bytes.
     'enslaver_shroud',      # b98 (Will 2026-07-28, R-95): the Enslaver's PERSISTENT black shroud.
                             # He ALREADY carries the marauders' shadowcloak pak on
                             # charFxPakRunningNames - a channel that only renders while RUNNING,

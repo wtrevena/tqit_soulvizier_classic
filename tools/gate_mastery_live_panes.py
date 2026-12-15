@@ -119,10 +119,11 @@ INFO_KINDS = {'info_DEP_OUTSIDE_TREE'}
 # Subject: the skill record for skill kinds; '<skill>:<field>' for ICON; the button record
 # for BUTTON_RECORD / SKILL_EMPTY; 'x,y' for DUPCELL.
 EXCEPTIONS = {
-    (r'records\xpack3\ui\skills\mastery 6\panectrl.dbr', 'ICON',
-     r'records\skills\hunting\drxtempest_expose.dbr:skilldownbitmapname'):
-        ('BL-R262-DEBT-3', "Hunting Flayer has no skillDownBitmapName (up icon resolves). "
-         "GOLDEN-FROZEN (Will's hand-tuning, A7): report only, Will's call."),
+    # BL-R262-DEBT-3 (Hunting Flayer had no skillDownBitmapName) DISCHARGED by R-266 / build107:
+    # tools/patches/occult_hunting_r266.py GOLDEN-5 sets SV 0.4.1 / 0.9's tempest_synergydown.tex.
+    # BL-R263-DEBT-5 (Nature Sylvan Protection drawn on row 5, its pet skill tier 6) DISCHARGED by
+    # R-265 / build107: the wiring lane draws it on row 6 (528,93) (tools/build_svc_database.py
+    # _GRAFT_SKILLS, verified by tools/patches/mastery_wiring_b107.py); see _SYLVAN_SIG below.
 }
 
 _GOLEM = r'records\xpack2\skills\runemaster\_drx_runegolem.dbr'
