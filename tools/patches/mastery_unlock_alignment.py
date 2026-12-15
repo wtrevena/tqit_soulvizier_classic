@@ -96,6 +96,18 @@ E. STORM (m4) broken button. skill25 (col1 row3) points skillName at
    remains. WILL-VETO: retired (not repointed) because the sole existing variant is
    already the live Inversion button.
 
+BUILD107 CORRECTIONS (R-266, lane fix/b107-layout, see local/lane107/layout/REPORT.md):
+  A. (LAYOUT-1) Ravages of Time and Necrosis modify INSIDIOUS MIASMA, not Death Chill Aura
+     (drxspiritskilltree slots 6/7 bind to drxspiritward slot 5). Moving them to col4 put them
+     under Dark Covenant (Necrosis on its plain line) and left Miasma's own line
+     (drxspiritwardbuff, rows 2-5) hooking Distortion Wave's upgrades. NAMED DEFAULT: both go
+     back to SV 0.98i's cells col3 row3/row5; the Spirit-pane copies of Chaotic Resonance and
+     Psionic Immolation take the only free tier-3 cell (col4 row3) and a free tier-5 cell off
+     every line (col2 row5). Distortion Wave's shared line still runs up col3 (accepted,
+     STRUCTURE-9 / STRUCTURE-4).
+  D. (LAYOUT-2) the Rupture (Flame Surge) bar carries a Connect junction at row 4, where its
+     own modifier Burning Bolts sits (vanilla draws a junction wherever a chained skill sits).
+
 GOLDEN: masteries 1/2/3/4/7 are NOT A7-frozen (the golden covers only Occult m5 +
 Hunting m6). This module touches ONLY m1/m2/m3/m4/m7, so the A7 golden gate stays green
 by construction. The permanent gate tools/gate_unlock_alignment.py enforces
@@ -127,6 +139,7 @@ def _bar(tiles, on):
     return [_BARROOT + "SkillBar" + t + suf for t in tiles]
 _STRAIGHT2 = (["Bottom", "Top"])                 # adjacent (1-tier) modifier bar
 _STRAIGHT3 = (["Bottom", "Middle", "Top"])       # 2-tier straight bar
+_JUNCTION3 = (["Bottom", "Connect", "Top"])      # 2-tier bar with a skill on its middle row
 
 
 # ---------------------------------------------------------------------------
@@ -160,12 +173,16 @@ def _list_of(db, rec, field):
 # --- fix tables --------------------------------------------------------------------
 # BUTTON MOVES: (mastery, button, expect_skill_tail, target_col, target_row, label)
 _MOVES = [
-    # A. Spirit Distortion-Wave GT rows (buttons reference shared dream records) + the
-    #    Death Chill Aura modifiers relocated to col4 to free row3/row5.
-    (7, "skill28", "drxdistortionwave_chaoticresonance.dbr", 3, 3, "Spirit Chaotic Resonance -> row3 (Dream twin)"),
-    (7, "skill29", "drxdistortionwave_psionicimmolation.dbr", 3, 5, "Spirit Psionic Immolation -> row5 (Dream twin)"),
-    (7, "skill07", "drxdeathchillaura_ravagesoftime.dbr", 4, 3, "Spirit Ravages of Time col3->col4 row3"),
-    (7, "skill08", "drxdeathchillaura_necrosis.dbr", 4, 5, "Spirit Necrosis col3->col4 row5"),
+    # A. Spirit. build107 LAYOUT-1 (R-266 NAMED DEFAULT): Ravages of Time and Necrosis are
+    #    INSIDIOUS MIASMA's modifiers (tree slots 6/7 bind to drxspiritward slot 5; b77 called
+    #    them Death Chill Aura's) and go back to SV 0.98i's cells col3 row3/row5, where
+    #    Miasma's own line (drxspiritwardbuff) puts its junction and end. The Spirit-pane
+    #    copies of the shared Dream modifiers move to free cells on their tier rows beside
+    #    Distortion Wave's column. Way back: b77's cells (CR c3r3, PI c3r5, RoT c4r3, Nec c4r5).
+    (7, "skill28", "drxdistortionwave_chaoticresonance.dbr", 4, 3, "Spirit Chaotic Resonance -> col4 row3 (only free tier-3 cell, LAYOUT-1)"),
+    (7, "skill29", "drxdistortionwave_psionicimmolation.dbr", 2, 5, "Spirit Psionic Immolation -> col2 row5 (free tier-5 cell off every line, LAYOUT-1)"),
+    (7, "skill07", "drxdeathchillaura_ravagesoftime.dbr", 3, 3, "Spirit Ravages of Time (Insidious Miasma modifier) -> SV col3 row3 (LAYOUT-1)"),
+    (7, "skill08", "drxdeathchillaura_necrosis.dbr", 3, 5, "Spirit Necrosis (Insidious Miasma modifier) -> SV col3 row5 (LAYOUT-1)"),
     # C. Warfare col3 grafted-family restack + hamstring aligned in col4.
     (1, "skill26", "drx_clubslam.dbr", 3, 1, "Warfare Club Slam -> col3 row1"),
     (1, "skill27", "drx_clubslam_fissure.dbr", 3, 2, "Warfare Slam Fissure -> col3 row2"),
@@ -197,7 +214,7 @@ _TIER_WRITES = [
 _BAR_WRITES = [
     ("records\\skills\\warfare\\drx_clubslam.dbr", _STRAIGHT2, "Club Slam bar -> adjacent len2 (to Fissure)"),
     ("records\\skills\\earth\\drxringofflame.dbr", _STRAIGHT2, "Ring of Flame bar -> adjacent len2 (to Soften Metal)"),
-    ("records\\skills\\earth\\drxrupture.dbr", _STRAIGHT3, "Rupture bar -> straight len3 row3->row5"),
+    ("records\\skills\\earth\\drxrupture.dbr", _JUNCTION3, "Rupture bar -> len3 row3->row5, Connect at row4 (Burning Bolts, LAYOUT-2)"),
 ]
 
 # E. Storm broken button to retire from every panectrl copy.

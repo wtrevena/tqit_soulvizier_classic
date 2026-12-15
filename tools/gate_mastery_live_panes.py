@@ -73,6 +73,10 @@ THE INVARIANTS (per live button, then per tree)
                       skillTier 5 (lit at 16, refusing points until 24); gate_unlock_alignment
                       reads panes 1-9 only, so nothing saw it. Vanilla AE: 0 findings.
   Structural: PANE_MISSING / NO_TREE (a live pane or its tree does not resolve) always fail.
+  L10..L13, L9b (build107 LAYOUT-5): the DRAWING arms (modifier column, connector lines read
+                      from the buff / pet record, duplicate pictures, recursive tier) live in
+                      tools/gate_mastery_layout.py with their own exceptions, negtest and
+                      controls; validate() runs them on every build through its hook.
 
 EXCEPTIONS: a named, pinned list (`EXCEPTIONS`), one BL debt id per (pane, kind, subject),
 never a silent skip. Golden panes 5 (Occult) and 6 (Hunting) are Will's hand-tuning under the
@@ -611,6 +615,8 @@ def validate(arz_path, game_dir, tags, mod_resources, base_arz=None, table=None,
     if resolver is None:
         print('  gate_mastery_live_panes: L5 ICON NOT CHECKED (no mod Resources dir)')
     findings, rows = run(ov, tags, resolver)
+    from gate_mastery_layout import hook as _layout_hook   # LAYOUT-5 drawing arms (R-266)
+    findings, exceptions = _layout_hook(ov, findings, EXCEPTIONS if exceptions is None else exceptions)
     rc, _ = report(findings, EXCEPTIONS if exceptions is None else exceptions,
                    label or str(arz_path))
     for pn in (table or []):

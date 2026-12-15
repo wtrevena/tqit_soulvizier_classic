@@ -3337,6 +3337,13 @@ def fix_broken_mastery_skills(db: ArzDatabase):
                 continue
 
             for field in DISPLAY_FIELDS:
+                # build107 LAYOUT-3 (R-266): _get_field returns the FIRST tile only, so this
+                # copy left 18 drawn stubs with On empty and one stray Off tile (vanilla: 0).
+                # Buff and pet lines draw from the buff / pet record, so the stub needs no
+                # tile. Occult + Hunting stay as they are (Will's golden; its own lane).
+                if field == 'skillConnectionOff' and not any(
+                        m in tree_name.lower() for m in ('stealth', 'hunting')):
+                    continue
                 val = _get_field(source, field)
                 if val:
                     db.set_field(skill_actual, field, val, DATA_TYPE_STRING)

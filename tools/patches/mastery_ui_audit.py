@@ -94,10 +94,15 @@ _DREAM_UI = "records\\xpack\\ui\\skills\\mastery 9\\%s"
 # 1 + 5: broken graft icons -> resolving equivalents.  (skill record, up.tex, down.tex)
 # Every target verified present in the shipped mod arcs UNION the base-game arcs.
 _ICON_FIXES = [
-    # Warfare - Fissure (Slam modifier); no base "fissure" icon, use the Onslaught AoE.
+    # build107 LAYOUT-4 (R-266): the four SVAERA grafts below get SVAERA's OWN icons back
+    # (b38 had given each a picture another skill on its pane already shows). The .tex
+    # members are byte-copied from SVAERA's _DRX_Textures.arc into the mod's shipped minimal
+    # assets/runegolem/_DRX_Textures.arc (tools/drx_textures_members.py), so they resolve.
+    # Way back: the b38 InGameUI pictures (Onslaught / Barrage / FlameArch / Freeze).
+    # Warfare - Fissure (Slam modifier): SVAERA's fissure icon.
     (_SK % r"warfare\drx_clubslam_fissure.dbr",
-     r"InGameUI\Icons\Skills\Warfare\OnslaughtUp01.tex",
-     r"InGameUI\Icons\Skills\Warfare\OnslaughtDown01.tex"),
+     r"_DRX_Textures\InGameUI\icons\skills\warfare\fissure_up.tex",
+     r"_DRX_Textures\InGameUI\icons\skills\warfare\fissure_down.tex"),
     # Defense - Perfect Block == Ragnarok Active Block (EXACT icon, base XPack3\UI).
     (_SK % r"defensive\drx_activeblock.dbr",
      r"XPack3\UI\icons\skills\activeblock_up.tex",
@@ -106,18 +111,20 @@ _ICON_FIXES = [
     (_SK % r"earth\drx_firenova.dbr",
      r"XPack3\UI\icons\skills\firenova_up.tex",
      r"XPack3\UI\icons\skills\firenova_down.tex"),
-    # Earth - Burning Bolts (staff fire projectiles) -> Barrage icon.
+    # Earth - Burning Bolts: SVAERA's rupture_burning icon.
     (_SK % r"earth\drxrupture_burning.dbr",
-     r"InGameUI\Icons\Skills\Earth\BarrageUp01.tex",
-     r"InGameUI\Icons\Skills\Earth\BarrageDown01.tex"),
-    # Earth - drxrupture_flare renamed to "Flame Arch" below -> the Flame Arch icon.
+     r"_DRX_Textures\InGameUI\icons\skills\earth\rupture_burning_up.tex",
+     r"_DRX_Textures\InGameUI\icons\skills\earth\rupture_burning_down.tex"),
+    # Earth - drxrupture_flare (shown as "Flame Arch" below): SVAERA's rupture_flare icon.
+    # SVAERA's record points its DOWN field at the up file; the arc carries its own
+    # rupture_flare_down.tex, used here (NAMED DEFAULT; way back: the up file twice).
     (_SK % r"earth\drxrupture_flare.dbr",
-     r"InGameUI\Icons\Skills\Earth\FlameArchUp01.tex",
-     r"InGameUI\Icons\Skills\Earth\FlameArchDown01.tex"),
-    # Storm - Frost Nova (expanding frost ring) -> Freeze icon.
+     r"_DRX_Textures\InGameUI\icons\skills\earth\rupture_flare_up.tex",
+     r"_DRX_Textures\InGameUI\icons\skills\earth\rupture_flare_down.tex"),
+    # Storm - Frost Nova: SVAERA's frostnova icon.
     (_SK % r"storm\drxfrostnova.dbr",
-     r"InGameUI\Icons\Skills\Storm\FreezeUp01.tex",
-     r"InGameUI\Icons\Skills\Storm\FreezeDown01.tex"),
+     r"_DRX_Textures\InGameUI\icons\skills\storm\frostnova_up.tex",
+     r"_DRX_Textures\InGameUI\icons\skills\storm\frostnova_down.tex"),
     # Dream - Dream Image == Ragnarok Dream Image (EXACT icon, base XPack3\UI).
     # NB: Dream skills live under records\xpack\skills\dream\ (not records\skills\).
     (r"records\xpack\skills\dream\drx_summoncopy.dbr",
