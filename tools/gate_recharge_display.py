@@ -101,7 +101,8 @@ def table(db, base, mod_tags, base_tags):
     print("  named tooltips (recharge line as printed, from skillCooldownTime):")
     for label, rec in NAMED:
         f = rd._fields(db, rec) if db.has_record(rec) else {}
-        stand = {k: f[k] for k in rd.STAND_IN_FIELDS if k in f}
+        stand = {k: f[k] for k in rd.STAND_IN_FIELDS
+                 if k in f and any(float(x) != 0 for x in f[k])}   # zero prints nothing
         print(f"    {label:24s} {_fmt(cd_line, f.get('skillCooldownTime')):40s} "
               f"stand-ins left: {stand or 'none'}")
 
