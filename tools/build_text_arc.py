@@ -299,7 +299,11 @@ TEXT_FIX_TAGS = {
 # cooldown SV did not mirror and mislabeled real item and soul stats. The SV
 # per-file pass SKIPS these keys and nothing re-emits them, so the base definition
 # resolves - in every language, from the player's own Text_XX.arc (the B38 i18n
-# principle). SVAERA restored the same wording. The matching record half (the
+# principle). SVAERA's Text.arc carries the base wording for 11 of the 13 recharge /
+# FAILBOAT tags; for SkillCooldownReductionModifier and SkillManaCostReductionModifier
+# it appends ' Modifier' ('-X% Recharge Modifier', '-X% Energy Cost Modifier'), and the
+# base wording is restored for those two as well (text vet m4-r2; measured 2026-12-15
+# against Workshop item 2076433374). The matching record half (the
 # stand-in fields removed from player skills) is tools/patches/recharge_display.py;
 # the check is tools/gate_recharge_display.py. build_text_arc() fails loud if a key
 # here is not defined in the base Text_EN.arc. Way back: delete the entry.

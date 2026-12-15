@@ -42,11 +42,17 @@ no _GRAFT_INSERT_AFTER entry).
 
 Contract: patches-registry module - MODULE_NAME + apply(db, tags) + verify(db, tags).
 Writes no Text tag. Disjoint from every other REGISTRY module's records.
+
+verify() also pins the DTYPE of the five fields B adds and of the existing skillLevel5 (vet
+minor M2, BL-R266-INTEG-6: a value compare alone passes 50 == 50.0, so an INT flip of
+specialAttack3Chance stayed GREEN). Negtest (planted defects on a built arz, in memory):
+    py tools/patches/mastery_wiring_b107.py --negtest <SoulvizierClassic.arz>
 """
 
 MODULE_NAME = ("build107 mastery WIRING (R-265/R-266): Onslaught + Sylvan Nymph bar junctions, "
                "Sylvan Nymph pets carry the root wave")
 
+_DT_INT = 0
 _DT_FLOAT = 1
 _DT_STR = 2
 
@@ -140,6 +146,20 @@ def apply(db, tags):
           "10.0..5.25, MediumRange; SVAERA / vanilla shape)" % ps.rsplit('\\', 1)[-1])
 
 
+# The dtype of every field B writes (apply passes these explicitly) and of the existing
+# skillLevel5 it relies on (INT on all 20 tiers, measured on the build107 arz 6c2f73e1).
+_WANT_DTYPE = {"skillName%d" % _SLOT: _DT_STR, "specialAttack3SkillName": _DT_STR,
+               "specialAttack3Chance": _DT_FLOAT, "specialAttack3Delay": _DT_FLOAT,
+               "specialAttack3Range": _DT_STR, "skillLevel%d" % _SLOT: _DT_INT}
+
+
+def _dtype(db, rec, field):
+    for k, tf in (db.get_fields(rec) or {}).items():
+        if k.split('###')[0] == field:
+            return tf.dtype
+    return None
+
+
 def verify(db, tags):
     """Re-assert A and B on the finalized db (a later writer must not undo them)."""
     bad = []
@@ -159,9 +179,78 @@ def verify(db, tags):
             got = _first(db.get_field_value(r, f))
             if got != v:
                 bad.append("%s %s=%r want %r" % (r, f, got, v))
+        for f, dt in _WANT_DTYPE.items():
+            got = _dtype(db, r, f)
+            if got != dt:
+                bad.append("%s %s dtype %r want %r" % (r, f, got, dt))
     if bad:
         for b in bad:
             print("  FAIL:", b)
         raise SystemExit("mastery_wiring_b107.verify: %d defect(s)" % len(bad))
     print("  mastery_wiring_b107.verify OK: 2 junctions, 20 nymph tiers carry %s"
           % ps.rsplit('\\', 1)[-1])
+
+
+# ----------------------------------------------------------------- negtest ---
+def _negtest(arz_path):
+    """Plant each defect class on the built arz in memory: verify() must go RED on every plant
+    and stay GREEN unplanted and after restoration. Exit 0 = PASS."""
+    import os
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+    from arz_patcher import ArzDatabase
+
+    db = ArzDatabase.from_arz(Path(arz_path))
+
+    def red():
+        try:
+            verify(db, None)
+        except SystemExit:
+            return True
+        return False
+
+    base = red()
+    print('baseline (unplanted): %s' % ('RED' if base else 'GREEN'))
+
+    def plant(label, tier, field, val, dtype=None):
+        r = _resolve(db, _PET % tier)
+        ff = db.get_fields(r)
+        key = next(k for k in ff if k.split('###')[0] == field)
+        old, old_dt = list(ff[key].values), ff[key].dtype
+        ff[key].values = [val]
+        if dtype is not None:
+            ff[key].dtype = dtype
+        hit = red()
+        ff[key].values, ff[key].dtype = old, old_dt
+        print('  NEG %-62s %s' % (label, 'RED (as required)' if hit else 'MISSED'))
+        return hit
+
+    ps = _pet_skill(db)
+    plants = [
+        # the integration vet's plant dtype_nymph_chance_int (M2)
+        ('tier 10 specialAttack3Chance dtype FLOAT -> INT (value 50)', 10,
+         'specialAttack3Chance', 50, _DT_INT),
+        ('tier 1 specialAttack3Delay dtype FLOAT -> INT (value 10)', 1,
+         'specialAttack3Delay', 10, _DT_INT),
+        ('tier 20 skillName5 dtype STRING -> INT', 20, 'skillName%d' % _SLOT, ps, _DT_INT),
+        ('tier 7 skillLevel5 dtype INT -> FLOAT (value 0.0)', 7, 'skillLevel%d' % _SLOT, 0.0,
+         _DT_FLOAT),
+        # the integration vet's plant nymph10_chance0 (BL-R265-WIRING-5: only this verify sees it)
+        ('tier 10 specialAttack3Chance 0', 10, 'specialAttack3Chance', 0.0),
+        ('tier 5 specialAttack3Range ShortRange', 5, 'specialAttack3Range', 'ShortRange'),
+    ]
+    n = sum(plant(*p) for p in plants)
+    rest = red()
+    print('restoration (unplanted re-run): %s' % ('RED' if rest else 'GREEN'))
+    good = not base and n == len(plants) and not rest
+    print('NEGTEST RESULT: %s - %d/%d plants RED' % ('PASS' if good else 'FAIL', n, len(plants)))
+    return 0 if good else 1
+
+
+if __name__ == '__main__':
+    import sys
+    if len(sys.argv) == 3 and sys.argv[1] == '--negtest':
+        raise SystemExit(_negtest(sys.argv[2]))
+    print('usage: py tools/patches/mastery_wiring_b107.py --negtest <SoulvizierClassic.arz>')
+    raise SystemExit(2)

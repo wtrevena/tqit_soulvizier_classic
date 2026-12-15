@@ -39,10 +39,20 @@ THE ARMS
   B4 DEP_CHAIN  a modifier's in-tree skillDependancy is its own parent or another modifier of
                 that same parent (vanilla 0 hits).
   B5 SHARED     no skill record sits in two mastery trees (vanilla, SV, SVAERA: 0).
+  B6 PATHS      (vet minor M1, BL-R266-INTEG-5) the PC records' skillTree1..12 (the 11
+                mastery trees + the quest reward tree) and each tree's exact SET of skill
+                record paths == the PIN (tools/mastery_tree_paths.json). A saved character
+                keys its points by skill record path, so a path dropped from a tree, an
+                unknown path added, a consistent rename (references repointed: no other gate
+                sees it) or a tree moved to another skillTreeN slot = FAIL, naming the tree
+                and the path, on every pane, golden included (like B1). Slot ORDER is not
+                part of this pin (B1 and the layout gates own it). A deliberate change edits
+                the pin under a ruling id (its 'about' and 'ruling_log'), never regenerates
+                it to make a red build green.
 EXCEPTIONS: a named, pinned list, one debt id per (arm, subject); a COLUMN exception also pins
 the cell the button is drawn at today, so it covers that one drawing and no other. An
 exception that does not fire is STALE = FAIL. Golden panes 5 (Occult) / 6 (Hunting): B2..B5 findings are reported and
-never fail (Will's hand-tuning under the A7 freeze); B1 fails everywhere.
+never fail (Will's hand-tuning under the A7 freeze); B1 and B6 fail everywhere.
 
 USAGE
   py tools/gate_mastery_binding.py <mod.arz> <game dir> [--table N]
@@ -51,6 +61,8 @@ USAGE
   py tools/gate_mastery_binding.py --negtest <fixed.arz> <game dir>
   py tools/gate_mastery_binding.py --diff <before.arz> <after.arz> <game dir>
   py tools/gate_mastery_binding.py --generate-pin <reviewed.arz> <game dir>
+  py tools/gate_mastery_binding.py --tree-paths <mod.arz> <game dir>     (B6 alone; a report
+       for any build, e.g. to prove an older build's tree path sets equal the pin)
 exit 0 = PASS, 1 = FAIL, 2 = usage / load error. In the build battery: build_hook().
 """
 import copy
@@ -62,11 +74,13 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gate_mastery_live_panes import (Overlay, load_context, pc_trees, live_windows,   # noqa: E402
                                      _first, norm, _ROW_FROM_Y, _COL_FROM_X, MAX_PANES,
-                                     GOLDEN_PANES)
+                                     GOLDEN_PANES, PC_RECORDS)
 
 PIN_PATH = Path(__file__).resolve().parent / 'mastery_modifier_parents.json'
+TREE_PIN_PATH = Path(__file__).resolve().parent / 'mastery_tree_paths.json'
+PIN_EVERYWHERE = ('PIN', 'PATHS')     # arms that fail on the golden panes too
 MOD_CLASSES = ('Skill_Modifier', 'Skill_ProjectileModifier')
-ARMS = ('PIN', 'COLUMN', 'PET_CARRY', 'DEP_CHAIN', 'SHARED')
+ARMS = ('PIN', 'COLUMN', 'PET_CARRY', 'DEP_CHAIN', 'SHARED', 'PATHS')
 # B3: pet-skill classes that vanilla AE names in a specialAttackNSkillName on EVERY pet tier
 # that carries them under a pet modifier (measured 2026-12-14 over all vanilla pet modifiers:
 # 174 tiers, 0 untriggered). Passives, toggles, auras and secondaries run without a trigger.
@@ -185,6 +199,83 @@ def load_pin(path=PIN_PATH):
     return out
 
 
+def load_tree_pin(path=TREE_PIN_PATH):
+    """-> {pc slot: (norm tree, frozenset of norm skill paths)} from the B6 pin. Every
+    ruling_log entry must name a ruling id: the pin changes only under a ruling."""
+    if not Path(path).is_file():
+        raise SystemExit('gate_mastery_binding: pinned tree path table missing: %s' % path)
+    d = json.loads(Path(path).read_text(encoding='utf-8'))
+    log = d.get('ruling_log') or []
+    if not log or any(not str(e.get('ruling', '')).startswith('R-') for e in log):
+        raise SystemExit('gate_mastery_binding: %s ruling_log is empty or has an entry with no '
+                         'ruling id (R-NNN); the tree path pin changes only under a ruling' % path)
+    out = {}
+    for t in d['trees']:
+        out[int(t['pc_slot'])] = (norm(t['tree']), frozenset(norm(x) for x in t['skills']))
+    return out
+
+
+def tree_paths(ov):
+    """-> ({pc slot: (norm tree, frozenset of norm skill paths)}, [disagreement messages])
+    over skillTree1..12 of both PC records."""
+    per_pc, msgs = [], []
+    for pc in PC_RECORDS:
+        m = {}
+        for i in range(1, 13):
+            t = ov.f1(pc, 'skillTree%d' % i)
+            if not t or not str(t).strip():
+                continue
+            tf = ov.fields(t) or {}
+            m[i] = (norm(t), frozenset(norm(_first(v)) for k, v in tf.items()
+                                       if k.startswith('skillName') and k[9:].isdigit() and v
+                                       and str(_first(v)).strip()))
+        per_pc.append(m)
+    if per_pc[0] != per_pc[1]:
+        msgs.append('%s and %s carry different skill trees or tree path sets'
+                    % (_tail(PC_RECORDS[0]), _tail(PC_RECORDS[1])))
+    return per_pc[0], msgs
+
+
+TREE_PIN_RULE = ('a deliberate change edits tools/mastery_tree_paths.json under a ruling id '
+                 '(ruling_log); never regenerate the pin to make a red build green')
+
+
+def run_paths(ov, tree_pin, pn_of):
+    """B6 PATHS: the live PC tree path sets against the pin. -> [Finding]."""
+    F = []
+    got, msgs = tree_paths(ov)
+    for msg in msgs:
+        F.append(Finding('PATHS', 0, PC_RECORDS[1], msg))
+    pin_slot = {t: i for i, (t, _s) in tree_pin.items()}
+    for i, (t, paths) in sorted(got.items()):
+        pn = pn_of.get(t, 0)
+        if t not in pin_slot:
+            F.append(Finding('PATHS', pn, t, 'skillTree%d %s is not a pinned tree (%s)'
+                             % (i, _tail(t), TREE_PIN_RULE)))
+            continue
+        if pin_slot[t] != i:
+            F.append(Finding('PATHS', pn, t, 'tree %s sits at skillTree%d, pinned at skillTree%d '
+                             '(%s)' % (_tail(t), i, pin_slot[t], TREE_PIN_RULE)))
+        want = tree_pin[pin_slot[t]][1]
+        gone, new = sorted(want - paths), sorted(paths - want)
+        hint = (' - possible RENAME (gone: %s; new: %s)' % (', '.join(_tail(x) for x in gone),
+                                                          ', '.join(_tail(x) for x in new))
+                if gone and new else '')
+        for x in gone:
+            F.append(Finding('PATHS', pn, x, '%s: pinned skill path %s is GONE from the tree; a '
+                             'saved character with points in it would strand them%s (%s)'
+                             % (_tail(t), x, hint, TREE_PIN_RULE)))
+        for x in new:
+            F.append(Finding('PATHS', pn, x, '%s: unknown skill path %s is in the tree (not '
+                             'pinned)%s (%s)' % (_tail(t), x, hint, TREE_PIN_RULE)))
+    live = {t for t, _s in got.values()}
+    for i, (t, _s) in sorted(tree_pin.items()):
+        if t not in live:
+            F.append(Finding('PATHS', 0, t, 'pinned tree %s (skillTree%d) is not on the PC '
+                             'records (%s)' % (_tail(t), i, TREE_PIN_RULE)))
+    return F
+
+
 # --------------------------------------------------------------------------- arms
 class Finding:
     __slots__ = ('arm', 'pn', 'subject', 'msg', 'cell')
@@ -201,9 +292,12 @@ def _tail(s):
     return str(s).rsplit('\\', 1)[-1]
 
 
-def run(ov, pin=None):
+def run(ov, pin=None, tree_pin=None):
     panes = model(ov)
     F = []
+    # B6 PATHS (checked first: a renamed or dropped path is the save-stranding class)
+    if tree_pin is not None:
+        F.extend(run_paths(ov, tree_pin, {p['ntree']: p['pn'] for p in panes}))
     # B1 PIN
     if pin is not None:
         got = derived_parents(panes)
@@ -345,7 +439,7 @@ def classify(findings, exceptions):
         if e is not None and (len(e) < 3 or e[2] == f.cell):
             fired.add(f.key())
             excepted.append(f)
-        elif f.arm != 'PIN' and f.pn in GOLDEN_PANES:
+        elif f.arm not in PIN_EVERYWHERE and f.pn in GOLDEN_PANES:
             reported.append(f)
         else:
             failing.append(f)
@@ -400,9 +494,9 @@ def print_table(panes, pn):
 
 # --------------------------------------------------------------------------- entry points
 def validate(arz_path, game_dir, base_arz=None, table=None, exceptions=None, label=None,
-             pin_path=PIN_PATH):
+             pin_path=PIN_PATH, tree_pin_path=TREE_PIN_PATH):
     ov = load_context(arz_path, game_dir, base_arz=base_arz)
-    F, panes = run(ov, load_pin(pin_path))
+    F, panes = run(ov, load_pin(pin_path), load_tree_pin(tree_pin_path))
     rc, _, _ = report(F, EXCEPTIONS if exceptions is None else exceptions, label or str(arz_path))
     for pn in (table or []):
         print_table(panes, pn)
@@ -421,8 +515,8 @@ def build_hook(output_path, base_path, game_dir, gate_unavailable):
     if validate(str(output_path), str(game_dir), base_arz=str(base_path)) != 0:
         raise SystemExit("R-265 mastery binding gate FAILED on the written .arz; a modifier is "
                          "bound by tree order to a skill it is not drawn with, its pets do not "
-                         "carry its pet skill, or a tree order moved (see "
-                         "tools/gate_mastery_binding.py)")
+                         "carry its pet skill, a tree order moved, or a tree's skill path set "
+                         "changed (B6: %s; see tools/gate_mastery_binding.py)" % TREE_PIN_RULE)
 
 
 def base_control(game_dir):
@@ -449,6 +543,8 @@ def base_control(game_dir):
 
 
 # build105 `8317da99`: the three dead skills, splash's lock and Hamstring's cross-chain lock.
+# B6 PATHS adds nothing here: build105's 12 tree path sets and skillTree slots equal the pin
+# (measured 2026-12-15, and the control run proves it on every run).
 CONTROL_SIGNATURE = {
     ('PIN', r'records\skills\warfare\drxhamstring.dbr'),
     ('PIN', r'records\skills\warfare\drx_ancestralmod.dbr'),
@@ -472,7 +568,7 @@ CONTROL_SIGNATURE = {
 
 def control(arz_path, game_dir):
     ov = load_context(arz_path, game_dir)
-    F, panes = run(ov, load_pin())
+    F, panes = run(ov, load_pin(), load_tree_pin())
     rc, failing, stale = report(F, EXCEPTIONS, 'CONTROL (build105) %s' % arz_path)
     got = {f.key() for f in failing} | {('STALE', k[1]) for k in stale}
     for s in sorted(CONTROL_SIGNATURE - got):
@@ -510,6 +606,19 @@ def diff(before_arz, after_arz, game_dir):
     return 0
 
 
+def tree_paths_report(arz_path, game_dir):
+    """B6 alone on any build (no other arm). exit 0 = the build's tree path sets equal the pin."""
+    ov = load_context(arz_path, game_dir)
+    F = run_paths(ov, load_tree_pin(), {p['ntree']: p['pn'] for p in model(ov)})
+    got, _ = tree_paths(ov)
+    for f in F:
+        print('  FAIL  pane %-2d [PATHS] %s' % (f.pn, f.msg))
+    print('TREE PATHS %s: %d trees, %d skill paths -> %s (%d findings)'
+          % (arz_path, len(got), sum(len(s) for _t, s in got.values()),
+             'EQUAL TO THE PIN' if not F else 'DIFFERS FROM THE PIN', len(F)))
+    return 0 if not F else 1
+
+
 def generate_pin(arz_path, game_dir, path=PIN_PATH):
     ov = load_context(arz_path, game_dir)
     got = derived_parents(model(ov))
@@ -529,6 +638,7 @@ def generate_pin(arz_path, game_dir, path=PIN_PATH):
 def negtest(arz_path, game_dir):
     ov = load_context(arz_path, game_dir)
     pin = load_pin()
+    tpin = load_tree_pin()
     WAR = r'records\skills\warfare\drxwarfareskilltree.dbr'
     NAT = r'records\skills\nature\drxnatureskilltree.dbr'
     DEF = r'records\skills\defensive\drxdefensiveskilltree.dbr'
@@ -542,6 +652,10 @@ def negtest(arz_path, game_dir):
     RW = r'records\skills\nature\drx_nymph_petmodifier_rootwave.dbr'
     RWP = r'records\skills\nature\drx_nymph_petskill_rootwave.dbr'
     NYMPH20 = r'records\skills\nature\pet\sylvannymph_20.dbr'
+    WARHORN = r'records\skills\warfare\drxwarhorn.dbr'
+    WARHORN2 = r'records\skills\warfare\drxwarhorn_renamed.dbr'
+    QRT = r'records\quests\rewards\questrewardskilltree.dbr'
+    UNKNOWN = r'records\skills\nature\drx_negtest_unknown.dbr'
 
     def pf(rec):
         f = ov.fields(rec)
@@ -589,6 +703,54 @@ def negtest(arz_path, game_dir):
                 return
         raise SystemExit('negtest: no Occult modifier directly after its parent')
 
+    def m_rename(tree, old, new):
+        """B6: a CONSISTENT rename (the vet's rename_warhorn): the record moves to a new path
+        and every reference the gates read is repointed (tree slot, the pane's buttons, any
+        skillDependancy in the tree), so only the path set changes."""
+        def m(p):
+            f = p.setdefault(norm(tree), pf(tree))
+            for k, v in names(f).items():
+                if norm(v) == norm(old):
+                    f['skillName%d' % k] = [new]
+            p[norm(new)] = pf(old)
+            p[norm(old)] = None
+            for pane in model(ov):
+                for b in list((ov.fields(pane['pane']) or {}).get('tabSkillButtons') or []):
+                    if norm(ov.f1(b, 'skillName') or '') == norm(old):
+                        bf = p.setdefault(norm(b), pf(b))
+                        bf['skillName'] = [new]
+            for v in names(ov.fields(tree)).values():
+                if norm(v) != norm(old) and norm(ov.f1(v, 'skillDependancy') or '') == norm(old):
+                    sf = p.setdefault(norm(v), pf(v))
+                    sf['skillDependancy'] = [new]
+        return m
+
+    def m_drop(tree, rec):
+        """B6: the tree slot holding rec is emptied (the record itself still exists)."""
+        def m(p):
+            f = p.setdefault(norm(tree), pf(tree))
+            for k, v in names(f).items():
+                if norm(v) == norm(rec):
+                    f.pop('skillName%d' % k)
+        return m
+
+    def m_drop_last(tree):
+        def m(p):
+            f = p.setdefault(norm(tree), pf(tree))
+            f.pop('skillName%d' % max(names(f)))
+        return m
+
+    def m_add_unknown(p):   # a new record (a copy of the mastery skill) appended to Nature
+        f = p.setdefault(norm(NAT), pf(NAT))
+        nm = names(f)
+        f['skillName%d' % (max(nm) + 1)] = [UNKNOWN]
+        p[norm(UNKNOWN)] = pf(nm[1])
+
+    def m_swap_slots(p):    # Nature and Spirit swap skillTreeN slots on both PCs
+        for pc in PC_RECORDS:
+            f = p.setdefault(norm(pc), pf(pc))
+            f['skillTree7'], f['skillTree8'] = f['skillTree8'], f['skillTree7']
+
     # build105 Warfare order of slots 15..29 and Nature order of slots 21..27
     W105 = {15: 'drxwarhorn.dbr', 16: 'drxbattlerage.dbr', 17: 'drxbattlerage_crushingblow.dbr',
             18: 'drxbattlerage_counterattack.dbr', 19: 'drxbattlestandard.dbr',
@@ -628,8 +790,20 @@ def negtest(arz_path, game_dir):
         ('Occult tree order changed (golden tree: PIN still fails)', m_ocount, {('PIN', None)}, {}),
         ('a planted stale exception', lambda p: None, {('STALE', None)},
          {('COLUMN', r'records\skills\warfare\drxwarhorn_doomhorn.dbr'): ('BL-NEGTEST', 'stale')}),
+        # B6 PATHS (vet minor M1): the save-stranding class every other gate passed
+        ('War Horn renamed consistently (references repointed, the vet plant rename_warhorn)',
+         m_rename(WAR, WARHORN, WARHORN2), {('PATHS', norm(WARHORN)), ('PATHS', norm(WARHORN2))},
+         {}),
+        ('War Horn dropped from the Warfare tree', m_drop(WAR, WARHORN),
+         {('PATHS', norm(WARHORN))}, {}),
+        ('quest reward tree drops its last skill (a tree with no pane)', m_drop_last(QRT),
+         {('PATHS', None)}, {}),
+        ('an unknown skill path added to the Nature tree', m_add_unknown,
+         {('PATHS', norm(UNKNOWN))}, {}),
+        ('Nature and Spirit swap skillTree7 / skillTree8 on both PCs', m_swap_slots,
+         {('PATHS', norm(NAT))}, {}),
     ]
-    F0, _ = run(ov, pin)
+    F0, _ = run(ov, pin, tpin)
     rc0, _, _ = report(F0, EXCEPTIONS, 'NEGTEST baseline (unplanted) %s' % arz_path)
     results = []
     for label, mutate, want, extra in plants:
@@ -637,7 +811,7 @@ def negtest(arz_path, game_dir):
         mutate(patch)
         exc = dict(EXCEPTIONS)
         exc.update(extra)
-        fs, _ = run(ov.with_patch(patch), pin)
+        fs, _ = run(ov.with_patch(patch), pin, tpin)
         failing, _, _, stale = classify(fs, exc)
         got = {f.key() for f in failing} | {('STALE', k[1]) for k in stale}
         hit = all(any(g[0] == w[0] and (w[1] is None or g[1] == w[1]) for g in got)
@@ -645,7 +819,7 @@ def negtest(arz_path, game_dir):
         results.append(bool(got) and hit)
         print('  NEG %-66s %s  %s' % (label, 'RED (as required)' if got and hit else 'MISSED',
                                       sorted(got)[:6]))
-    Fr, _ = run(ov, pin)
+    Fr, _ = run(ov, pin, tpin)
     rcr = 0 if not any(classify(Fr, EXCEPTIONS)[i] for i in (0, 3)) else 1
     n = sum(results)
     ok = rc0 == 0 and n == len(plants) and rcr == 0
@@ -671,6 +845,8 @@ def main(argv):
             return negtest(args[1], args[2])
         if args[:1] == ['--diff'] and len(args) == 4:
             return diff(args[1], args[2], args[3])
+        if args[:1] == ['--tree-paths'] and len(args) == 3:
+            return tree_paths_report(args[1], args[2])
         if args[:1] == ['--generate-pin'] and len(args) == 3:
             return generate_pin(args[1], args[2])
         if len(args) == 2 and not args[0].startswith('--'):

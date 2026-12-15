@@ -759,6 +759,11 @@ dead Psionic Beam circle at (428,31), a dead Dream Image frame on Lucid Dream's 
   casts it. `tools/gate_mastery_binding.py` (post-write battery) pins every
   modifier's parent (`tools/mastery_modifier_parents.json`) and checks column, pet carry, in-chain
   dependency and shared records (`--negtest`, `--control`, `--diff <before> <after> <game dir>`).
+  Its arm B6 PATHS (2026-12-15, `BL-R266-INTEG-5`) also pins each PC skill tree's slot and exact skill
+  path SET (`tools/mastery_tree_paths.json`, the 11 masteries + the quest reward tree): renaming,
+  dropping or adding a tree skill path, even with every reference repointed, goes RED, because a save
+  with points on the old path strands them. A deliberate path change edits that pin by hand under a
+  ruling id (`ruling_log`); `--tree-paths <arz> <game dir>` checks any build against it.
 - **Lessons of the build107 mastery fixes (R-265 / R-266, 2026-12-15):**
   - **Lines live where the game draws them from.** A buff skill's line is on its BUFF record and a pet
     modifier's on its PET SKILL (vanilla 14 of 14 buff lines); a `_right` tile is the same-column
