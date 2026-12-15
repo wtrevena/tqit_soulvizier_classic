@@ -3173,16 +3173,6 @@ def apply_mastery_wave2_boosts(db: ArzDatabase, base_db=None):
     db.set_field(DBB, 'skillCastChance', [45.0] * 16)
     print("  NEIDAN deathbomb: skillCastChance 33 -> 45 (x16; corpse-explosion clear engine)")
 
-    SP = r'records\xpack4\skills\neidan\splash.dbr'
-    if not db.has_record(SP):
-        _import_base_game_record(db, base_db, SP)
-    need(SP)
-    dep = arr(SP, 'skillDependancy')
-    expect(not dep, f"splash already has skillDependancy: {dep}")
-    db.set_field(SP, 'skillDependancy',
-                 'records\\xpack4\\skills\\neidan\\shenpao.dbr', DATA_TYPE_STRING)
-    print("  NEIDAN splash (Spreading Influence): +skillDependancy=shenpao (attaches the ML40 modifier)")
-
     print("  Mastery Wave 2 boosts applied "
           "(Warfare 4, Nature 4, Spirit 4, Dream 6, RuneMaster 2, Neidan 4)")
 
@@ -3590,6 +3580,33 @@ def _create_ui_slot(db, mastery_ui_num, slot_num, skill_ref, pos_x, pos_y,
     return True
 
 
+def _tree_insert_slot(db: ArzDatabase, tree, slot, rec, after_tail):
+    """R-265/R-266 (WIRING-1/2): insert `rec` into SkillTree `tree` at skillName{slot} and
+    shift skillName{slot..N} up by one. The engine binds a modifier to the nearest EARLIER
+    non-modifier slot, so a modifier must sit directly after its parent's modifier group.
+    Only skillNameN values move (the skillLevelN fields, all 0, stay put); no record path
+    changes and nothing is removed. Fail loud unless skillName{slot-1} is `after_tail`
+    (the tree drifted under the plan). Saves key skills by record path, not slot."""
+    def name(i):
+        v = db.get_field_value(tree, 'skillName%d' % i)
+        v = v[0] if isinstance(v, list) and v else v
+        return str(v).strip() if v else ''
+    prev = name(slot - 1).replace('/', '\\').lower().rsplit('\\', 1)[-1]
+    if prev != after_tail.lower():
+        raise SystemExit("tree insert: %s skillName%d is %r, expected %r - the tree changed; "
+                         "reconcile before shipping" % (tree, slot - 1, prev, after_tail))
+    last = slot
+    while name(last):
+        last += 1
+    if last == slot:
+        raise SystemExit("tree insert: %s skillName%d is empty - nothing to shift; an "
+                         "append is not an insert" % (tree, slot))
+    db.set_field(tree, 'skillName%d' % last, name(last - 1), DATA_TYPE_STRING)  # new field
+    for i in range(last - 1, slot, -1):
+        db.set_field(tree, 'skillName%d' % i, name(i - 1))   # existing field: keep its dtype
+    db.set_field(tree, 'skillName%d' % slot, rec)
+
+
 def restore_legacy_skills(db: ArzDatabase, db41: ArzDatabase):
     """Restore high-impact skills from SV 0.4.1 and reorganise skill trees.
 
@@ -3736,9 +3753,13 @@ def restore_legacy_skills(db: ArzDatabase, db41: ArzDatabase):
         warfare_tree = nm98.get(
             r'records\skills\warfare\drxwarfareskilltree.dbr'.lower())
         if warfare_tree:
-            db.set_field(warfare_tree, 'skillName26',
-                         hamstring_new_path, DATA_TYPE_STRING)
-            print("  Warfare skillName26 = Hamstring")
+            # R-265/R-266 (WIRING-1): a modifier binds to the nearest EARLIER non-modifier
+            # tree slot, so Hamstring (an Onslaught modifier) goes right after Onslaught's
+            # modifier group (Onslaught 11, its modifiers 12..14), not at the end (slot 26
+            # bound it to Ancestral Horn from the first port to build105).
+            _tree_insert_slot(db, warfare_tree, 15, hamstring_new_path,
+                              'drxonslaught_craven.dbr')
+            print("  Warfare skillName15 = Hamstring (Onslaught modifier; 15..25 -> 16..26)")
             total += 1
 
         if _create_ui_slot(db, 1, 25, hamstring_new_path,
@@ -4000,9 +4021,11 @@ _TREE_DRE = r'records\xpack\skills\dream\drxdreamskilltree.dbr'
 
 _GRAFT_SKILLS = [
     # --- Warfare (tree drxwarfareskilltree; UI ingameui mastery 1) ---
-    (r'records\skills\warfare\drx_clubslam.dbr',          _TREE_WAR, 27, _UI_ING % 1, 26, 328,  31, False, 'Slam'),
-    (r'records\skills\warfare\drx_clubslam_fissure.dbr',  _TREE_WAR, 28, _UI_ING % 1, 27, 328, 217, True,  'Fissure'),
-    (r'records\skills\warfare\drx_ancestralmod.dbr',      _TREE_WAR, 29, _UI_ING % 1, 28, 328, 341, True,  'Lasting Legacy'),
+    # R-265/R-266 (WIRING-1): Lasting Legacy (an Ancestral Horn modifier) sits directly
+    # after the horn (26, once Hamstring is inserted at 15), then Slam and Fissure.
+    (r'records\skills\warfare\drx_clubslam.dbr',          _TREE_WAR, 28, _UI_ING % 1, 26, 328,  31, False, 'Slam'),
+    (r'records\skills\warfare\drx_clubslam_fissure.dbr',  _TREE_WAR, 29, _UI_ING % 1, 27, 328, 217, True,  'Fissure'),
+    (r'records\skills\warfare\drx_ancestralmod.dbr',      _TREE_WAR, 27, _UI_ING % 1, 28, 328, 341, True,  'Lasting Legacy'),
     # --- Defense (tree drxdefensiveskilltree; UI ingameui mastery 2) ---
     (r'records\skills\defensive\drx_activeblock.dbr',     _TREE_DEF, 26, _UI_ING % 2, 25, 428,  31, False, 'Perfect Block'),
     (r'records\skills\defensive\drx_summonphalanx.dbr',   _TREE_DEF, 27, _UI_ING % 2, 26, 428, 155, False, 'Unyielding Phalanx'),
@@ -4016,10 +4039,20 @@ _GRAFT_SKILLS = [
     (r'records\skills\storm\drxfrostnova.dbr',            _TREE_STO, 27, _UI_ING % 4, 27, 428, 155, False, 'Frost Nova'),
     # --- Nature (tree drxnatureskilltree; UI ingameui mastery 8) ---
     (r'records\skills\nature\drx_earthbind.dbr',                    _TREE_NAT, 26, _UI_ING % 8, 25, 328,  31, False, 'Earthbind'),
-    (r'records\skills\nature\drx_nymph_petmodifier_rootwave.dbr',   _TREE_NAT, 27, _UI_ING % 8, 26, 328, 155, True,  'Sylvan Protection'),
+    # R-265/R-266 (WIRING-2): Sylvan Protection (a Sylvan Nymph pet modifier) is INSERTED
+    # at 21, right after the nymph's modifier group (18..20; _GRAFT_INSERT_AFTER), and drawn
+    # at (528,93) = column 5 row 6 (its pet skill's tier 6) on the nymph's bar.
+    (r'records\skills\nature\drx_nymph_petmodifier_rootwave.dbr',   _TREE_NAT, 21, _UI_ING % 8, 26, 528,  93, True,  'Sylvan Protection'),
     # --- Dream (tree drxdreamskilltree; UI xpack mastery 9) ---
     (r'records\xpack\skills\dream\drx_summoncopy.dbr',    _TREE_DRE, 26, _UI_XP9,     25, 128,  31, False, 'Dream Image'),
 ]
+
+# R-265/R-266: graft modifiers INSERTED at their tree slot (later slots shift up one) instead
+# of appended to a free one: root -> the record tail that must sit right before the slot.
+_GRAFT_INSERT_AFTER = {
+    r'records\skills\nature\drx_nymph_petmodifier_rootwave.dbr':
+        "drxsylvannymph_petmodifier_overgrowth.dbr",
+}
 
 # The 8 genuinely-NEW SV-authored display tags (strings ported verbatim from
 # SVAERA's Text.arc; fancy quotes normalized to ASCII - house rule: no em dashes).
@@ -4220,12 +4253,15 @@ def graft_svaera_mastery_skills(db: ArzDatabase, base_db, svaera_db):
         # tree slot must be FREE (additive law)
         existing = db.get_field_value(tree, f'skillName{tslot}')
         existing = existing[0] if isinstance(existing, list) and existing else existing
-        if existing and str(existing).strip():
+        if svp in _GRAFT_INSERT_AFTER:   # R-265/R-266: insert after the parent's group
+            _tree_insert_slot(db, tree, tslot, svp, _GRAFT_INSERT_AFTER[svp])
+        elif existing and str(existing).strip():
             raise SystemExit(
                 f"build36 graft: tree slot {tree} skillName{tslot} already "
                 f"occupied by {existing!r} - the tree changed under the graft; "
                 f"reconcile the slot plan before shipping")
-        db.set_field(tree, f'skillName{tslot}', svp, DATA_TYPE_STRING)
+        else:
+            db.set_field(tree, f'skillName{tslot}', svp, DATA_TYPE_STRING)
         _graft_create_ui_slot(db, uifolder, uislot, svp, x, y, circ, label)
         if uifolder.startswith(r'records\ingameui'):
             # recover the mastery number from the folder path tail
@@ -5136,6 +5172,7 @@ def main():
                 f'needs the mod Resources dir beside the output ({_mod_resources})',
                 'build into the work/ layout (work/<mod>/Database/<mod>.arz with '
                 'work/<mod>/Resources beside it)')
+    __import__('gate_mastery_binding').build_hook(output_path, base_path, _game_dir, _gate_unavailable)  # R-265/R-266 WIRING-5: modifier binding gate
 
     # ── PORTAL-PAGE / ACT-SELECTION DLC-CAP gate (fail-loud): the shipped .arz must
     # override records\ingameui\teleportmap\teleportmap.dbr and

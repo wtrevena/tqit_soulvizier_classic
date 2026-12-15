@@ -1568,6 +1568,7 @@ REGISTRY = [
                             #                   py tools/gate_guaranteed_drops_measured.py [arz]
                             # Self test:     py tools/patches/phantom_loot_slots.py --selftest
                             # Negative test: py tools/patches/phantom_loot_slots.py --negtest
+    'mastery_wiring_b107',  # build107 (R-265/R-266) wiring lane: bar junctions + nymph root wave
     'visuals',              # build37: DB precondition invariant (writes nothing) - keep LAST
 ]
 

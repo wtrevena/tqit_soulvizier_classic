@@ -1,0 +1,606 @@
+#!/usr/bin/env python3
+r"""GATE (R-265 / R-266, build107 WIRING lane; audit LINEAGE-13): every mastery MODIFIER is
+wired to the skill it is drawn with, and its effect has something to act on.
+
+THE DEFECT CLASS
+----------------
+Three skills a player could put points into did nothing from build36 (or the first port) to
+build105: Warfare Hamstring (bound to Ancestral Horn), Warfare Lasting Legacy (bound to Slam)
+and Nature Sylvan Protection (bound to Earthbind, and no nymph pet carried its pet skill).
+Every mastery gate stayed green, because none of them asks which skill a modifier modifies.
+
+THE ENGINE RULE (the only modifier -> parent link; no field on either record names the other)
+  A modifier binds to the nearest EARLIER non-modifier skill in its SkillTree's skillNameN
+  order. Modifier classes: Skill_Modifier, Skill_ProjectileModifier, SkillSecondary_*.
+  Calibration (--base-control, vanilla TQAE database.arz, all 11 mastery trees on the live
+  AE panes): 107 of 107 modifiers are drawn in their order-parent's COLUMN on a HIGHER row,
+  and the modifier names agree with the derived parent (listed by --base-control). The repo
+  relied on the rule since b70 (tools/patches/mastery_sv_alignment.py); this gate measures it.
+
+THE MODEL = tools/gate_mastery_live_panes.py's: records = mod arz OVER base arz; live panes =
+the AE HUD skills windows; pane -> tree = the PC skillTreeK whose skillName1 is the pane's
+mastery button skill (never by pane index).
+
+THE ARMS
+  B1 PIN        each modifier's slot-order parent == the PINNED intended parent
+                (tools/mastery_modifier_parents.json, all 11 trees; Occult and Hunting pinned
+                exactly as they are, read only). A new unpinned modifier, a pinned modifier gone,
+                or a changed parent = FAIL on every pane, golden included (a tree order change
+                is never a hand-tuning edit). Regenerate only with a reviewed before/after
+                table (--diff), never to make a red build green.
+  B2 COLUMN     a drawn modifier sits in its parent's column on a higher row.
+  B3 PET_CARRY  a pet modifier's (petSkillName) parent spawns pets (spawnObjects) and every
+                resolving pet tier lists that pet skill in a skillNameN (else the modifier has
+                nothing to raise). Vanilla's one exception: Arc Discharge (16 of 20 wisps).
+  B4 DEP_CHAIN  a modifier's in-tree skillDependancy is its own parent or another modifier of
+                that same parent (vanilla 0 hits).
+  B5 SHARED     no skill record sits in two mastery trees (vanilla, SV, SVAERA: 0).
+EXCEPTIONS: a named, pinned list, one debt id per (arm, subject); an exception that does not
+fire is STALE = FAIL. Golden panes 5 (Occult) / 6 (Hunting): B2..B5 findings are reported and
+never fail (Will's hand-tuning under the A7 freeze); B1 fails everywhere.
+
+USAGE
+  py tools/gate_mastery_binding.py <mod.arz> <game dir> [--table N]
+  py tools/gate_mastery_binding.py --base-control <game dir>
+  py tools/gate_mastery_binding.py --control <build105.arz> <game dir>
+  py tools/gate_mastery_binding.py --negtest <fixed.arz> <game dir>
+  py tools/gate_mastery_binding.py --diff <before.arz> <after.arz> <game dir>
+  py tools/gate_mastery_binding.py --generate-pin <reviewed.arz> <game dir>
+exit 0 = PASS, 1 = FAIL, 2 = usage / load error. In the build battery: build_hook().
+"""
+import copy
+import json
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from gate_mastery_live_panes import (Overlay, load_context, pc_trees, live_windows,   # noqa: E402
+                                     _first, norm, _ROW_FROM_Y, _COL_FROM_X, MAX_PANES,
+                                     GOLDEN_PANES)
+
+PIN_PATH = Path(__file__).resolve().parent / 'mastery_modifier_parents.json'
+MOD_CLASSES = ('Skill_Modifier', 'Skill_ProjectileModifier')
+ARMS = ('PIN', 'COLUMN', 'PET_CARRY', 'DEP_CHAIN', 'SHARED')
+
+_SPIRIT_DREAM_SHARED = ('drxsandsofsleep', 'drxsandsofsleep_troubleddreams', 'drxdistortionwave',
+                        'drxdistortionwave_chaoticresonance',
+                        'drxdistortionwave_psionicimmolation')
+# (arm, subject lower) -> (debt id, why). Subject = the modifier record (B1..B4) or the shared
+# record (B5).
+EXCEPTIONS = {
+    ('COLUMN', r'records\skills\warfare\drx_ancestralmod.dbr'):
+        ('BL-R265-WIRING-1', "Lasting Legacy now modifies Ancestral Horn (R-265/R-266) but stays "
+         "drawn at (328,31): the horn is on the top row (628,31), so vanilla's cell (directly "
+         "above the horn) does not exist; which top-row cell is Will's call (WIRING-1 question)."),
+    ('COLUMN', r'records\skills\spirit\drxdeathchillaura_ravagesoftime.dbr'):
+        ('LAYOUT-1', "Ravages of Time (modifies Insidious Miasma, column 3) drawn in column 4 by "
+         "b77. The build107 LAYOUT lane moves it back to (328,279); DROP this exception when "
+         "that lane merges (it then goes STALE)."),
+    ('COLUMN', r'records\skills\spirit\drxdeathchillaura_necrosis.dbr'):
+        ('LAYOUT-1', "Necrosis (modifies Insidious Miasma, column 3) drawn in column 4 by b77. "
+         "The build107 LAYOUT lane moves it back to (328,155); DROP this exception when that "
+         "lane merges (it then goes STALE)."),
+}
+for _t in _SPIRIT_DREAM_SHARED:
+    EXCEPTIONS[('SHARED', r'records\xpack\skills\dream\%s.dbr' % _t)] = (
+        'STRUCTURE-4', "Patch 11.C cross-graft: the record sits in Spirit slots 26-30 and in the "
+        "Dream tree. Cloning it would strand points saved under the shared path; what a Spirit "
+        "plus Dream character sees is an in-game check owed (point in Sands of Sleep from the "
+        "Spirit pane, check the Dream pane, save, reload).")
+
+# Vanilla AE's own exception (--base-control only).
+VANILLA_EXCEPTIONS = {
+    ('PET_CARRY', r'records\xpack3\skills\allmasteries\storm_stormwisp_petmodifier_arcingchaos.dbr'):
+        ('VANILLA', "Arc Discharge: vanilla AE lists its pet skill on 16 of 20 Storm Wisp tiers."),
+}
+
+
+def is_modifier(cls):
+    c = str(cls or '')
+    return c in MOD_CLASSES or c.startswith('SkillSecondary_')
+
+
+# --------------------------------------------------------------------------- model
+def model(ov):
+    """-> list of pane dicts: pn, pane, tree, slots [(i, norm rec, raw rec, class)],
+    pos {norm skill: (col, row, x, y)}, parent {norm mod: (slot, norm parent)}."""
+    trees = pc_trees(ov)
+    out, seen = [], set()
+    for win in live_windows(ov):
+        wf = ov.fields(win)
+        for pn in range(1, MAX_PANES + 1):
+            pane = _first(wf.get('skillCtrlPane%d' % pn))
+            if not pane or (pn, norm(pane)) in seen:
+                continue
+            seen.add((pn, norm(pane)))
+            pf = ov.fields(pane)
+            if not pf:
+                continue
+            btns = list(pf.get('tabSkillButtons') or [])
+            if not btns:
+                continue
+            tree = trees.get(norm(ov.f1(btns[0], 'skillName') or ''))
+            tf = ov.fields(tree) if tree else None
+            if not tf:
+                continue
+            pos = {}
+            for b in btns:
+                bf = ov.fields(b)
+                sn = _first(bf.get('skillName')) if bf else None
+                if sn:
+                    x, y = _first(bf.get('bitmapPositionX')), _first(bf.get('bitmapPositionY'))
+                    pos.setdefault(norm(sn), (_COL_FROM_X.get(x), _ROW_FROM_Y.get(y), x, y))
+            slots = sorted((int(k[9:]), norm(_first(v)), _first(v), ov.f1(_first(v), 'Class'))
+                           for k, v in tf.items()
+                           if k.startswith('skillName') and k[9:].isdigit() and v
+                           and str(_first(v)).strip())
+            parent, cur = {}, None
+            for i, s, _raw, cls in slots:
+                if is_modifier(cls):
+                    parent[s] = cur
+                else:
+                    cur = (i, s)
+            out.append(dict(pn=pn, pane=pane, tree=tree, ntree=norm(tree), slots=slots,
+                            pos=pos, parent=parent))
+    return out
+
+
+def derived_parents(panes):
+    """{norm tree: {norm modifier: norm parent or ''}} over the live mastery trees."""
+    out = {}
+    for p in panes:
+        out.setdefault(p['ntree'], {}).update(
+            {m: (par[1] if par else '') for m, par in p['parent'].items()})
+    return out
+
+
+def load_pin(path=PIN_PATH):
+    if not Path(path).is_file():
+        raise SystemExit('gate_mastery_binding: pinned parent table missing: %s' % path)
+    d = json.loads(Path(path).read_text(encoding='utf-8'))
+    out = {}
+    for tree, mod, par in d['bindings']:
+        out.setdefault(norm(tree), {})[norm(mod)] = norm(par) if par else ''
+    return out
+
+
+# --------------------------------------------------------------------------- arms
+class Finding:
+    __slots__ = ('arm', 'pn', 'subject', 'msg')
+
+    def __init__(self, arm, pn, subject, msg):
+        self.arm, self.pn, self.subject, self.msg = arm, pn, norm(subject), msg
+
+    def key(self):
+        return (self.arm, self.subject)
+
+
+def _tail(s):
+    return str(s).rsplit('\\', 1)[-1]
+
+
+def run(ov, pin=None):
+    panes = model(ov)
+    F = []
+    # B1 PIN
+    if pin is not None:
+        got = derived_parents(panes)
+        pn_of = {p['ntree']: p['pn'] for p in panes}
+        for tree, mods in got.items():
+            want = pin.get(tree)
+            if want is None:
+                F.append(Finding('PIN', pn_of[tree], tree, 'tree %s is not pinned' % tree))
+                continue
+            for m, par in mods.items():
+                if m not in want:
+                    F.append(Finding('PIN', pn_of[tree], m, '%s: new modifier %s (binds to %s) '
+                                     'is not pinned' % (_tail(tree), _tail(m), _tail(par))))
+                elif want[m] != par:
+                    F.append(Finding('PIN', pn_of[tree], m, '%s: %s binds to %s, pinned parent '
+                                     'is %s' % (_tail(tree), _tail(m), _tail(par) or '(none)',
+                                                _tail(want[m]))))
+            for m in want:
+                if m not in mods:
+                    F.append(Finding('PIN', pn_of[tree], m, '%s: pinned modifier %s is no longer '
+                                     'a modifier of this tree' % (_tail(tree), _tail(m))))
+        for tree in pin:
+            if tree not in got:
+                F.append(Finding('PIN', 0, tree, 'pinned tree %s is not a live mastery tree'
+                                 % tree))
+    # B2..B4 per pane
+    for p in panes:
+        pn, pos = p['pn'], p['pos']
+        slot_of = {s: i for i, s, _r, _c in p['slots']}
+        for i, m, raw, cls in p['slots']:
+            if m not in p['parent']:
+                continue
+            par = p['parent'][m]
+            pm = pos.get(m)
+            if par is None:
+                F.append(Finding('COLUMN', pn, m, 'slot %d %s has no earlier non-modifier slot'
+                                 % (i, _tail(m))))
+                continue
+            pp = pos.get(par[1])
+            # B2 COLUMN
+            if pm is not None:
+                if pp is None:
+                    F.append(Finding('COLUMN', pn, m, 'slot %d %s is drawn at (%s,%s) but its '
+                                     'parent %s (slot %d) is not drawn'
+                                     % (i, _tail(m), pm[2], pm[3], _tail(par[1]), par[0])))
+                elif pm[0] != pp[0] or pm[0] is None or (pm[1] or 0) <= (pp[1] or 0):
+                    F.append(Finding('COLUMN', pn, m, 'slot %d %s drawn at (%s,%s) c%s r%s, but it '
+                                     'modifies slot %d %s drawn at (%s,%s) c%s r%s (vanilla: same '
+                                     'column, higher row)'
+                                     % (i, _tail(m), pm[2], pm[3], pm[0], pm[1], par[0],
+                                        _tail(par[1]), pp[2], pp[3], pp[0], pp[1])))
+            mf = ov.fields(raw) or {}
+            # B3 PET_CARRY
+            ps = _first(mf.get('petSkillName'))
+            if ps:
+                pets = []
+                for r in (ov.fields(par[1]) or {}).get('spawnObjects') or []:
+                    if r and norm(r) not in pets:
+                        pets.append(norm(r))
+                if not pets:
+                    F.append(Finding('PET_CARRY', pn, m, '%s raises pet skill %s, but its parent '
+                                     '%s (slot %d) spawns no pets' % (_tail(m), _tail(ps),
+                                                                      _tail(par[1]), par[0])))
+                else:
+                    miss, n = [], 0
+                    for pet in pets:
+                        pf = ov.fields(pet)
+                        if pf is None:
+                            continue
+                        n += 1
+                        carried = any(k.startswith('skillName') and k[9:].isdigit() and v
+                                      and norm(_first(v)) == norm(ps) for k, v in pf.items())
+                        if not carried:
+                            miss.append(_tail(pet))
+                    if miss:
+                        F.append(Finding('PET_CARRY', pn, m, '%s raises pet skill %s, but %d of %d '
+                                         'pet tiers of %s do not list it (%s)'
+                                         % (_tail(m), _tail(ps), len(miss), n, _tail(par[1]),
+                                            ', '.join(miss[:4]) + (' ...' if len(miss) > 4 else ''))))
+            # B4 DEP_CHAIN
+            dep = norm(_first(mf.get('skillDependancy')) or '')
+            if dep and dep in slot_of:
+                dpar = p['parent'].get(dep)
+                if not (dep == par[1] or (dpar is not None and dpar[1] == par[1])):
+                    F.append(Finding('DEP_CHAIN', pn, m, '%s (modifies %s) requires %s (slot %d), '
+                                     'which is outside its chain'
+                                     % (_tail(m), _tail(par[1]), _tail(dep), slot_of[dep])))
+    # B5 SHARED
+    where = defaultdict(list)
+    for p in panes:
+        for i, s, _r, _c in p['slots']:
+            if i != 1 and (p['pn'], p['ntree']) not in [(a, b) for a, b, _ in where[s]]:
+                where[s].append((p['pn'], p['ntree'], i))
+    for s, lst in where.items():
+        if len({t for _, t, _ in lst}) > 1:
+            pns = sorted({pn for pn, _, _ in lst})
+            golden_only = all(pn in GOLDEN_PANES for pn in pns)
+            F.append(Finding('SHARED', pns[0] if golden_only else min(
+                pn for pn in pns if pn not in GOLDEN_PANES), s, '%s sits in %d mastery trees: %s'
+                % (_tail(s), len(lst), ', '.join('pane %d %s slot %d' % (pn, _tail(t), i)
+                                                   for pn, t, i in lst))))
+    return F, panes
+
+
+def classify(findings, exceptions):
+    failing, reported, excepted, fired = [], [], [], set()
+    for f in findings:
+        if f.key() in exceptions:
+            fired.add(f.key())
+            excepted.append(f)
+        elif f.arm != 'PIN' and f.pn in GOLDEN_PANES:
+            reported.append(f)
+        else:
+            failing.append(f)
+    stale = [k for k in exceptions if k not in fired]
+    return failing, reported, excepted, stale
+
+
+def report(findings, exceptions, label):
+    failing, reported, excepted, stale = classify(findings, exceptions)
+    print('=' * 78)
+    print('MASTERY BINDING GATE (R-265/R-266) - %s' % label)
+    for f in sorted(failing, key=lambda f: (f.pn, f.arm, f.subject)):
+        print('  FAIL  pane %-2d [%s] %s' % (f.pn, f.arm, f.msg))
+    for f in sorted(excepted, key=lambda f: (f.pn, f.arm)):
+        d, why = exceptions[f.key()]
+        print('  EXCEPTED pane %-2d [%s] %s -> %s: %s' % (f.pn, f.arm, f.msg, d, why))
+    for f in sorted(reported, key=lambda f: (f.pn, f.arm)):
+        print('  GOLDEN-REPORT (%s) pane %-2d [%s] %s' % (GOLDEN_PANES[f.pn], f.pn, f.arm, f.msg))
+    for k in stale:
+        print('  FAIL  [STALE_EXCEPTION] %s %s no longer fires - remove it and close %s'
+              % (k[0], k[1], exceptions[k][0]))
+    ok = not failing and not stale
+    print('RESULT: %s - %d failing, %d excepted, %d golden reported, %d stale'
+          % ('PASS' if ok else 'FAIL', len(failing), len(excepted), len(reported), len(stale)))
+    return (0 if ok else 1), failing, stale
+
+
+def binding_rows(panes):
+    rows = []
+    for p in sorted(panes, key=lambda p: p['pn']):
+        for i, m, raw, cls in p['slots']:
+            if m in p['parent']:
+                par = p['parent'][m]
+                rows.append((p['pn'], p['ntree'], i, m, par[0] if par else None,
+                             par[1] if par else ''))
+    return rows
+
+
+def print_table(panes, pn):
+    for p in panes:
+        if p['pn'] != pn:
+            continue
+        print('\n  BINDING TABLE pane %d %s: slot record class | drawn | modifies' % (pn, p['tree']))
+        for i, s, raw, cls in p['slots']:
+            pos = p['pos'].get(s)
+            cell = '(%s,%s) c%s r%s' % (pos[2], pos[3], pos[0], pos[1]) if pos else 'not drawn'
+            par = p['parent'].get(s, 'base')
+            pt = '-' if par == 'base' else ('%d %s' % (par[0], _tail(par[1])) if par else '(none)')
+            print('   %2d %-44s %-32s %-20s %s' % (i, _tail(s), cls, cell, pt))
+
+
+# --------------------------------------------------------------------------- entry points
+def validate(arz_path, game_dir, base_arz=None, table=None, exceptions=None, label=None,
+             pin_path=PIN_PATH):
+    ov = load_context(arz_path, game_dir, base_arz=base_arz)
+    F, panes = run(ov, load_pin(pin_path))
+    rc, _, _ = report(F, EXCEPTIONS if exceptions is None else exceptions, label or str(arz_path))
+    for pn in (table or []):
+        print_table(panes, pn)
+    sys.stdout.flush()
+    return rc
+
+
+def build_hook(output_path, base_path, game_dir, gate_unavailable):
+    """The build battery's one-line hook: run on the written arz, raise SystemExit on FAIL;
+    report unavailable (never PASS) without the base arz."""
+    if not (game_dir and Path(game_dir).is_dir() and base_path):
+        gate_unavailable('R-265 mastery binding',
+                         'needs the base-game database.arz (argv[5]) and its game dir',
+                         'pass the base-game database.arz as argv[5]')
+        return
+    if validate(str(output_path), str(game_dir), base_arz=str(base_path)) != 0:
+        raise SystemExit("R-265 mastery binding gate FAILED on the written .arz; a modifier is "
+                         "bound by tree order to a skill it is not drawn with, its pets do not "
+                         "carry its pet skill, or a tree order moved (see "
+                         "tools/gate_mastery_binding.py)")
+
+
+def base_control(game_dir):
+    ov = load_context(None, game_dir)
+    F, panes = run(ov, None)
+    rc, _, _ = report(F, VANILLA_EXCEPTIONS, 'BASE CONTROL vanilla TQAE (B2..B5, no pin)')
+    n = sum(len(p['parent']) for p in panes)
+    agree, other = 0, []
+    for p in panes:
+        for m, par in p['parent'].items():
+            mt, pt = _tail(m).lower(), _tail(par[1]).lower() if par else ''
+            stem = mt.split('_', 1)[0]
+            if pt.startswith(stem) or stem.startswith(pt[:-4]):
+                agree += 1
+            else:
+                other.append('%s -> %s' % (_tail(m), _tail(par[1]) if par else '(none)'))
+    print('LINEAGE: %d of %d vanilla modifiers share their name stem with the derived parent; '
+          'the rest, by eye:' % (agree, n))
+    for o in other:
+        print('   ', o)
+    print('BASE-CONTROL RESULT: %s (%d modifiers over %d live trees)'
+          % ('PASS - vanilla is GREEN' if rc == 0 else 'FAIL - the rule is wrong', n, len(panes)))
+    return rc
+
+
+# build105 `8317da99`: the three dead skills, splash's lock and Hamstring's cross-chain lock.
+CONTROL_SIGNATURE = {
+    ('PIN', r'records\skills\warfare\drxhamstring.dbr'),
+    ('PIN', r'records\skills\warfare\drx_ancestralmod.dbr'),
+    ('PIN', r'records\skills\nature\drx_nymph_petmodifier_rootwave.dbr'),
+    ('COLUMN', r'records\skills\warfare\drxhamstring.dbr'),
+    ('COLUMN', r'records\skills\nature\drx_nymph_petmodifier_rootwave.dbr'),
+    ('PET_CARRY', r'records\skills\nature\drx_nymph_petmodifier_rootwave.dbr'),
+    ('DEP_CHAIN', r'records\skills\warfare\drxhamstring.dbr'),
+    ('DEP_CHAIN', r'records\xpack4\skills\neidan\splash.dbr'),
+    ('STALE', r'records\skills\warfare\drx_ancestralmod.dbr'),
+}
+
+
+def control(arz_path, game_dir):
+    ov = load_context(arz_path, game_dir)
+    F, panes = run(ov, load_pin())
+    rc, failing, stale = report(F, EXCEPTIONS, 'CONTROL (build105) %s' % arz_path)
+    got = {f.key() for f in failing} | {('STALE', k[1]) for k in stale}
+    for s in sorted(CONTROL_SIGNATURE - got):
+        print('  MISSING from gate output:', s)
+    for s in sorted(got - CONTROL_SIGNATURE):
+        print('  UNEXPECTED in gate output:', s)
+    ok = rc == 1 and got == CONTROL_SIGNATURE
+    print('CONTROL RESULT: %s' % ('PASS - RED with exactly the pinned build105 signature (%d)'
+                                  % len(CONTROL_SIGNATURE) if ok else 'FAIL'))
+    return 0 if ok else 1
+
+
+def diff(before_arz, after_arz, game_dir):
+    """Before/after binding table over every modifier of the 11 live trees; prints the rows
+    whose parent changed. exit 0 always (a report)."""
+    base = load_context(None, game_dir).layers[-1][1]
+    rows = {}
+    for lab, arz in (('before', before_arz), ('after', after_arz)):
+        ov = load_context(arz, game_dir, base_db=base)
+        for pn, tree, i, m, pi, par in binding_rows(model(ov)):
+            rows.setdefault((tree, m), {})[lab] = (pn, i, pi, par)
+    changed = 0
+    print('BINDING DIFF %s -> %s: %d (tree, modifier) rows' % (before_arz, after_arz, len(rows)))
+    print('  pane | modifier | before: slot -> parent slot parent | after: slot -> parent slot '
+          'parent | SAME/CHANGED')
+    for k in sorted(rows, key=lambda k: (rows[k].get('after', rows[k].get('before'))[0],
+                                         rows[k].get('after', rows[k].get('before'))[1])):
+        b, a = rows[k].get('before'), rows[k].get('after')
+        same = b is not None and a is not None and b[3] == a[3]
+        changed += 0 if same else 1
+        fmt = lambda r: ('%2d -> %2s %s' % (r[1], r[2], _tail(r[3]))) if r else 'ABSENT'
+        print('  %2s | %-44s | %-48s | %-48s | %s'
+              % ((a or b)[0], _tail(k[1]), fmt(b), fmt(a), 'SAME' if same else 'CHANGED'))
+    print('BINDING DIFF: %d of %d modifier parents changed' % (changed, len(rows)))
+    return 0
+
+
+def generate_pin(arz_path, game_dir, path=PIN_PATH):
+    ov = load_context(arz_path, game_dir)
+    got = derived_parents(model(ov))
+    rows = sorted([t, m, p] for t, mods in got.items() for m, p in mods.items())
+    Path(path).write_text(json.dumps({
+        'about': 'R-265/R-266 pinned modifier -> parent bindings (tools/gate_mastery_binding.py '
+                 'B1). Derived by SkillTree order from the build107 wiring-lane arz after a '
+                 'reviewed before/after table vs build105 (exactly 3 rows differ: Hamstring -> '
+                 'Onslaught, Lasting Legacy -> Ancestral Horn, Sylvan Protection -> Sylvan Nymph). '
+                 'Occult and Hunting rows are pinned as they are (read only). Never regenerate '
+                 'to make a red build green.',
+        'bindings': rows}, indent=1) + '\n', encoding='utf-8')
+    print('wrote %s (%d bindings over %d trees)' % (path, len(rows), len(got)))
+    return 0
+
+
+def negtest(arz_path, game_dir):
+    ov = load_context(arz_path, game_dir)
+    pin = load_pin()
+    WAR = r'records\skills\warfare\drxwarfareskilltree.dbr'
+    NAT = r'records\skills\nature\drxnatureskilltree.dbr'
+    DEF = r'records\skills\defensive\drxdefensiveskilltree.dbr'
+    OCC = r'records\skills\stealth\drxstealthskilltree.dbr'
+    HAM_BTN = r'records\ingameui\player skills\mastery 1\skill25.dbr'
+    NYMPH07 = r'records\skills\nature\pet\sylvannymph_07.dbr'
+    SPLASH = r'records\xpack4\skills\neidan\splash.dbr'
+    HAM = r'records\skills\warfare\drxhamstring.dbr'
+    LL = r'records\skills\warfare\drx_ancestralmod.dbr'
+    RW = r'records\skills\nature\drx_nymph_petmodifier_rootwave.dbr'
+
+    def pf(rec):
+        f = ov.fields(rec)
+        if f is None:
+            raise SystemExit('negtest: %s does not resolve' % rec)
+        return copy.deepcopy(f)
+
+    def names(tf):
+        return {int(k[9:]): _first(v) for k, v in tf.items()
+                if k.startswith('skillName') and k[9:].isdigit() and v and _first(v)}
+
+    def m_order(tree, order):
+        """re-write the given tree slots in the given record-tail order (the build105 order)."""
+        def m(p):
+            f = p.setdefault(norm(tree), pf(tree))
+            by_tail = {_tail(v).lower(): v for v in names(f).values()}
+            for i, t in sorted(order.items()):
+                f['skillName%d' % i] = [by_tail[t]]
+        return m
+
+    def m_field(rec, field, val):
+        def m(p):
+            f = p.setdefault(norm(rec), pf(rec))
+            if val is None:
+                f.pop(field, None)
+            else:
+                f[field] = [val]
+        return m
+
+    def m_ocount(p):     # Occult: move the last modifier one slot up past its parent (swap)
+        f = p.setdefault(norm(OCC), pf(OCC))
+        nm = names(f)
+        for i in sorted(nm, reverse=True):
+            if is_modifier(ov.f1(nm[i], 'Class')) and i - 1 in nm and \
+                    not is_modifier(ov.f1(nm[i - 1], 'Class')):
+                f['skillName%d' % i], f['skillName%d' % (i - 1)] = [nm[i - 1]], [nm[i]]
+                return
+        raise SystemExit('negtest: no Occult modifier directly after its parent')
+
+    # build105 Warfare order of slots 15..29 and Nature order of slots 21..27
+    W105 = {15: 'drxwarhorn.dbr', 16: 'drxbattlerage.dbr', 17: 'drxbattlerage_crushingblow.dbr',
+            18: 'drxbattlerage_counterattack.dbr', 19: 'drxbattlestandard.dbr',
+            20: 'drxbattlestandard_petmodifier_glory.dbr',
+            21: 'drxbattlestandard_petmodifier_triumph.dbr', 22: 'drxonslaught_hamstring.dbr',
+            23: 'drxwarhorn_doomhorn.dbr', 24: 'drxweapontraining.dbr',
+            25: 'drxancestralhorn.dbr', 26: 'drxhamstring.dbr', 27: 'drx_clubslam.dbr',
+            28: 'drx_clubslam_fissure.dbr', 29: 'drx_ancestralmod.dbr'}
+    N105 = {21: 'drxnaturesblessing.dbr', 22: 'drxnaturesblessing_treeskin.dbr',
+            23: 'drxsprite_summons.dbr', 24: 'drxrenewal.dbr', 25: 'drxforceofnature.dbr',
+            26: 'drx_earthbind.dbr', 27: 'drx_nymph_petmodifier_rootwave.dbr'}
+    plants = [
+        ('Warfare back to the build105 order (Hamstring 26, Lasting Legacy 29)',
+         m_order(WAR, W105), {('PIN', norm(HAM)), ('PIN', norm(LL)), ('COLUMN', norm(HAM))}, {}),
+        ('Nature back to the build105 order (Sylvan Protection 27)', m_order(NAT, N105),
+         {('PIN', norm(RW)), ('COLUMN', norm(RW)), ('PET_CARRY', norm(RW))}, {}),
+        ('sylvannymph_07 drops the root wave (skillName5)', m_field(NYMPH07, 'skillName5', None),
+         {('PET_CARRY', norm(RW))}, {}),
+        ('splash requires Shen Pao again (Wave 2 dependency)',
+         m_field(SPLASH, 'skillDependancy', r'records\xpack4\skills\neidan\shenpao.dbr'),
+         {('DEP_CHAIN', norm(SPLASH))}, {}),
+        ('Hamstring button moved to column 3 (x 328)', m_field(HAM_BTN, 'bitmapPositionX', 328),
+         {('COLUMN', norm(HAM))}, {}),
+        ('Hamstring button moved below Onslaught row (y 403 -> same row)',
+         m_field(HAM_BTN, 'bitmapPositionY', 403), {('COLUMN', norm(HAM))}, {}),
+        ('Onslaught record shared into the Defense tree (skillName40)',
+         m_field(DEF, 'skillName40', r'records\skills\warfare\drxonslaught.dbr'),
+         {('SHARED', r'records\skills\warfare\drxonslaught.dbr')}, {}),
+        ('Occult tree order changed (golden tree: PIN still fails)', m_ocount, {('PIN', None)}, {}),
+        ('a planted stale exception', lambda p: None, {('STALE', None)},
+         {('COLUMN', r'records\skills\warfare\drxwarhorn_doomhorn.dbr'): ('BL-NEGTEST', 'stale')}),
+    ]
+    F0, _ = run(ov, pin)
+    rc0, _, _ = report(F0, EXCEPTIONS, 'NEGTEST baseline (unplanted) %s' % arz_path)
+    results = []
+    for label, mutate, want, extra in plants:
+        patch = {}
+        mutate(patch)
+        exc = dict(EXCEPTIONS)
+        exc.update(extra)
+        fs, _ = run(ov.with_patch(patch), pin)
+        failing, _, _, stale = classify(fs, exc)
+        got = {f.key() for f in failing} | {('STALE', k[1]) for k in stale}
+        hit = all(any(g[0] == w[0] and (w[1] is None or g[1] == w[1]) for g in got)
+                  for w in want)
+        results.append(bool(got) and hit)
+        print('  NEG %-66s %s  %s' % (label, 'RED (as required)' if got and hit else 'MISSED',
+                                      sorted(got)[:6]))
+    Fr, _ = run(ov, pin)
+    rcr = 0 if not any(classify(Fr, EXCEPTIONS)[i] for i in (0, 3)) else 1
+    n = sum(results)
+    ok = rc0 == 0 and n == len(plants) and rcr == 0
+    print('NEGTEST RESULT: %s - %d/%d plants RED, baseline %s, restoration %s'
+          % ('PASS' if ok else 'FAIL', n, len(plants), 'GREEN' if rc0 == 0 else 'RED',
+             'GREEN' if rcr == 0 else 'RED'))
+    return 0 if ok else 1
+
+
+def main(argv):
+    args = list(argv[1:])
+    table = []
+    if '--table' in args:
+        i = args.index('--table')
+        table = [int(args[i + 1])]
+        del args[i:i + 2]
+    try:
+        if args[:1] == ['--base-control'] and len(args) == 2:
+            return base_control(args[1])
+        if args[:1] == ['--control'] and len(args) == 3:
+            return control(args[1], args[2])
+        if args[:1] == ['--negtest'] and len(args) == 3:
+            return negtest(args[1], args[2])
+        if args[:1] == ['--diff'] and len(args) == 4:
+            return diff(args[1], args[2], args[3])
+        if args[:1] == ['--generate-pin'] and len(args) == 3:
+            return generate_pin(args[1], args[2])
+        if len(args) == 2 and not args[0].startswith('--'):
+            return validate(args[0], args[1], table=table)
+    except FileNotFoundError as e:
+        print('gate_mastery_binding: load error: %s' % e)
+        return 2
+    print(__doc__)
+    return 2
+
+
+if __name__ == '__main__':
+    raise SystemExit(main(sys.argv))

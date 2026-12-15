@@ -119,12 +119,6 @@ EXCEPTIONS = {
      r'records\skills\hunting\drxtempest_expose.dbr:skilldownbitmapname'):
         ('BL-R262-DEBT-3', "Hunting Flayer has no skillDownBitmapName (up icon resolves). "
          "GOLDEN-FROZEN (Will's hand-tuning, A7): report only, Will's call."),
-    (r'records\xpack3\ui\skills\mastery 8\panectrl.dbr', 'TIER_ROW',
-     r'records\skills\nature\drx_nymph_petmodifier_rootwave.dbr'):
-        ('BL-R263-DEBT-5', "Nature Sylvan Protection (build36 graft, a pet modifier with no "
-         "skillTier of its own) is drawn on row 5 (328,155) but its pet skill "
-         "drx_nymph_petskill_rootwave carries skillTier 6 (L9 ALT arm). R-263 default 7: a "
-         "named exception, fixed in its own lane (not the Rune Golem lane)."),
 }
 
 _GOLEM = r'records\xpack2\skills\runemaster\_drx_runegolem.dbr'
@@ -147,7 +141,12 @@ CONTROL_SIGNATURE = {
     ('9', 'HIDDEN_TREE_SKILL', r'records\xpack\skills\dream\drx_summoncopy.dbr'),
     ('9', 'DEP_HIDDEN', r'records\xpack\skills\dream\drxpsionictouch_psionicburn.dbr'),
 } | _GOLEM_SIG
-CONTROL_SIGNATURES = {'build103': CONTROL_SIGNATURE, 'build104': set(_GOLEM_SIG)}
+# R-265/R-266 (build107): the BL-R263-DEBT-5 exception is retired (Sylvan Protection drawn on
+# row 6 = its pet skill's tier), so every build up to build105 `8317da99` also shows its row-5
+# TIER_ROW finding; build105 shows that alone.
+_SYLVAN_SIG = {('8', 'TIER_ROW', r'records\skills\nature\drx_nymph_petmodifier_rootwave.dbr')}
+CONTROL_SIGNATURES = {'build103': CONTROL_SIGNATURE | _SYLVAN_SIG,
+                      'build104': set(_GOLEM_SIG) | _SYLVAN_SIG, 'build105': set(_SYLVAN_SIG)}
 
 _ROW_FROM_Y = {403: 1, 341: 2, 279: 3, 217: 4, 155: 5, 93: 6, 31: 7}
 _COL_FROM_X = {128: 1, 228: 2, 328: 3, 428: 4, 528: 5, 628: 6}
@@ -737,7 +736,7 @@ def negtest(arz_path, text_arc, mod_resources, game_dir):
         ('R-263: Rune Golem button back on row 4 (y 217, tier 5)', m_field(RG_BTN, 'bitmapPositionY', 217), {(10, 'TIER_ROW')}, {}),
         ('R-263: golem name tag unresolved', m_field(_GOLEM, 'skillDisplayName', 'x2tagNoSuchGolemR263'), {(10, 'NAME_UNRESOLVED')}, {}),
         ('R-263: golem down icon unresolved', m_field(_GOLEM, 'skillDownBitmapName', r'_DRX_Textures\Xpack2\UI\skills\runemaster\nosuch_r263.tex'), {(10, 'ICON')}, {}),
-        ('L9 ALT: Sylvan Protection pet tier aligned -> its exception goes STALE', m_field(_rw_pet, 'skillTier', 5), {(0, 'STALE')}, {}),
+        ('L9 ALT: Sylvan Protection pet tier 6 -> 5 (drawn on row 6, R-265)', m_field(_rw_pet, 'skillTier', 5), {(8, 'TIER_ROW')}, {}),
     ]
     findings0, _ = run(ov, tags, res, intended)
     rc0, _ = report(findings0, EXCEPTIONS, 'NEGTEST baseline (unplanted) ' + str(arz_path))

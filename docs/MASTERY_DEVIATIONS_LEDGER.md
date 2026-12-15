@@ -142,14 +142,17 @@ reassignments · **(c) ANIM/GRANTED** = cast-castability or granted-behavior cha
 Audit diagnosis: cleanest tree; only real deficit = pet uptime. *(MASTERY_AUDIT_2026-07-09 §1 #4.)*
 
 **(a) ADDED (4 slots):**
-- `drxhamstring.dbr` - **Hamstring**, slot 26 / UI skill25 (428,279). Legacy restore from SV 0.4.1
+- `drxhamstring.dbr` - **Hamstring**, slot 15 / UI skill25 (428,217). Legacy restore from SV 0.4.1
   (`restore_legacy_skills` Patch 11.D, `build_svc_database.py`): cloned from the 0.98i
   `drxonslaught_hamstring` shape, then 0.4.1 fields imported; `Skill_Modifier`,
-  `skillDependancy → drxonslaught_ignorepain`. Tag `tagSkillName011` "Hamstring".
-- `drx_clubslam.dbr` - **Slam**, slot 27 / UI M1 skill26 (328,31). SVAERA graft (`d10f04c`); a
+  `skillDependancy → drxonslaught_ignorepain`. Tag `tagSkillName011` "Hamstring". build107 (R-265/R-266):
+  inserted at slot 15, right after Onslaught's modifiers 12..14, so it modifies Onslaught (old slots
+  15..25 moved to 16..26); from the first port to build105 it sat at slot 26 and bound to Ancestral Horn.
+- `drx_clubslam.dbr` - **Slam**, slot 28 (27 until build105) / UI M1 skill26 (328,31). SVAERA graft (`d10f04c`); a
   cyclops-club ground-slam line AoE (`Skill_AttackWave`, anim `Hew`). **Depends on GROUP 0** (§2).
-- `drx_clubslam_fissure.dbr` - **Fissure**, slot 28 / UI skill27 (328,217, circular). Slam modifier.
-- `drx_ancestralmod.dbr` - **Lasting Legacy**, slot 29 / UI skill28 (328,341, circular). Ancestral-Horn modifier.
+- `drx_clubslam_fissure.dbr` - **Fissure**, slot 29 (28 until build105) / UI skill27 (328,217, circular). Slam modifier.
+- `drx_ancestralmod.dbr` - **Lasting Legacy**, slot 27 / UI skill28 (328,341, circular). Ancestral-Horn modifier.
+  build107 (R-265/R-266): slot 27 directly after Ancestral Horn (26); at slot 29 to build105 it bound to Slam.
 - New SV tags authored via the data path: `tagSlam_NAME/DESC`, `tagSlam_FissureNAME/DESC`.
 
 **(b) MODIFIED (Wave 2, `e57ca7e`):**
@@ -318,11 +321,14 @@ Audit diagnosis: COMPARABLE summoner/sustain; below on personal burst/CC; Force-
 a charm-resist copy-paste bug. *(§1 #5.)*
 
 **(a) ADDED (2 slots, SVAERA graft `d10f04c`):**
-- `drx_earthbind.dbr` - **Earthbind**, slot 26 / UI M8 skill25 (328,31). Radius-22 root/immobilize AoE
+- `drx_earthbind.dbr` - **Earthbind**, slot 27 (26 until build105) / UI M8 skill25 (328,31). Radius-22 root/immobilize AoE
   (`Skill_AttackRadius`, anim `Colossus` = 8/8 universal, the **safest graft of all**, no GROUP 0
   dependency). Fills Nature's audited weakest axis (thin hard-CC).
-- `drx_nymph_petmodifier_rootwave.dbr` - **Sylvan Protection**, slot 27 / UI skill26 (328,155, circular).
+- `drx_nymph_petmodifier_rootwave.dbr` - **Sylvan Protection**, slot 21 / UI skill26 (528,93, circular).
   Nymph Rootwave pet-modifier; its pet-skill `drx_nymph_petskill_rootwave` rides the closure (pet anim `Overgrowth`).
+  build107 (R-265/R-266): inserted at slot 21 right after the nymph's modifiers 18..20 (old 21..26 moved to
+  22..27), drawn on row 6 under the nymph, and the 20 `sylvannymph_NN` pets now carry the pet skill
+  (`skillName5` + `specialAttack3`, the vanilla / SVAERA shape); to build105 it sat at slot 27 bound to Earthbind.
 
 **(b) MODIFIED - includes 2 in-place *reassignments* (the truest "reassignment" per Will's word):**
 - **Patch 11.B (`restore_legacy_skills`, from SV 0.4.1) - same record path, different skill identity:**

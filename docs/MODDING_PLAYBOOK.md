@@ -716,7 +716,7 @@ A mastery screen is FOUR record families, and only one chain of them is live on 
   `skillTier`. A button on a lower row than its tier is a lit, pictured node that refuses
   points until the higher level (the build36 Rune Golem: row 4, tier 5). The live-pane gate's
   L9 `TIER_ROW` checks every pane (a pet modifier / toggled aura is checked through its
-  pet / buff skill); `gate_unlock_alignment` reads panes 1-9 only.
+  pet / buff skill); `gate_unlock_alignment` reads the live panes 1-11, mod over base (build107).
 - **the connector bars** (`skillConnectionOn/Off` on the PARENT skill, one piece per row from
   the parent's own row down the column: index 0 = the parent's row): `Bottom` at the parent,
   `Connect` at a row where a dependent sits, `Middle` where the bar only passes, `Top` at the
@@ -747,10 +747,16 @@ dead Psionic Beam circle at (428,31), a dead Dream Image frame on Lucid Dream's 
   battery.
 - Pane -> tree is by the mastery button's skill (== tree `skillName1`), never by index
   (vanilla pane 7 is Spirit = `skillTree8`).
-- A skill MODIFIER binds to the nearest lower-indexed non-modifier TREE slot (b70), so a new
-  modifier must be inserted right after its parent, which renumbers every later slot. That is a
-  save-safety question (unproven), which is why appending is the default and a mid-tree insert
-  needs Will.
+- A skill MODIFIER (`Skill_Modifier`, `Skill_ProjectileModifier`, `SkillSecondary_*`) binds to the
+  nearest lower-indexed non-modifier TREE slot (b70; measured: all 107 vanilla AE modifiers sit in
+  their order-parent's column on a higher row, `py tools/gate_mastery_binding.py --base-control
+  <game dir>`), so a new modifier must be inserted right after its parent's modifier group, which
+  renumbers every later slot. Saves key skills by record path (no slot index), but a mid-tree insert
+  still needs Will (R-265/R-266 granted three: Hamstring, Lasting Legacy, Sylvan Protection, done with
+  `_tree_insert_slot` in `build_svc_database.py`). A pet modifier also needs its `petSkillName` listed
+  on every pet tier its parent spawns. `tools/gate_mastery_binding.py` (post-write battery) pins every
+  modifier's parent (`tools/mastery_modifier_parents.json`) and checks column, pet carry, in-chain
+  dependency and shared records (`--negtest`, `--control`, `--diff <before> <after> <game dir>`).
 
 ---
 
