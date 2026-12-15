@@ -10361,3 +10361,41 @@ Will decided the TYPE only. Everything below was chosen without him (the orchest
 ### 5. DEBTS (registered in `docs/BACKLOG.md`, R-264 block)
 
 `BL-R263-DEBT-1` REWORDED (carried by `BL-R264-DEBT-1`); `BL-R263-DEBT-9` DISCHARGED on this branch; `BL-R263-DEBT-10` (b) partly addressed. New: `BL-R264-DEBT-1` (P1, Will / in-game), `-2` (P1, a build105 save with golem points), `-3` (P1, WILL decision: permanence), `-4` (P3, the tooltip Summon Limit line), `-5` (P2, a cast at the limit), `-6` (P2, the pet panel health bar / `showStatusWidgetWhenPet`), `-7` (P3, the taunt clip), `-8` (P2, leash feel), `-9` (P3, WILL decision: cooldown 15 vs 60), `-10` (P3, WILL decision: the Core Dweller party portrait), `-11` (P3, WILL decision: command sounds and stance controllers), `-12` (P1, vet / ship), `-13` (P3, tooling: `gate_ruling_ids` A2 reads a status update as a reused number). Carried open: `BL-R263-DEBT-2/3/4/5/7/8/10`.
+
+## R-265 [2026-12-14] PENDING (lanes cut from branch `fix/mastery-audit-b107`; target build107, after build106 = R-264 ships. Will gives the go-ahead to fix the mastery issues found by the build105 all-mastery audit)
+
+**ORIGIN (Will, verbatim):**
+
+> (2026-12-14) "go ahead and fix all the issues with the masteries that you selected. make sure you are using Sonnet 5.5 or Opus 5.5 sub agents to work on this Fable 5.2 we will run out of usage"
+
+Context: on 2026-12-14 the orchestrator reported the verified results of the build105 all-mastery audit (answer owed under R-264; data in the ignored folder `local/audit106/`, canonical document `docs/MASTERY_AUDIT_BUILD105.md` being written on branch `docs/mastery-audit-b105`) and asked Will three things: (1) is a permanent golem right, (2) "May I reorder the Warfare and Nature trees internally to fix the three dead skills?", (3) "May I do the safe batch (the Defense resistance drop, wrong tooltips and recharge numbers, typos, the Spreading Influence lock) as build 107?". The quote above is his whole reply.
+
+- **DECIDED BY WILL:** go ahead and fix the mastery issues the audit report selected.
+- **DECIDED BY WILL (process):** the work is done by Sonnet 5.5 or Opus 5.5 sub agents, never Fable sub agents, to conserve usage.
+- **THE ORCHESTRATOR'S READING (not Will's words; he may correct any line):**
+  - The go-ahead covers the three dead skills (Warfare Hamstring, Warfare Lasting Legacy, Nature Sylvan Protection). Their fix needs those modifiers moved to a different position in the internal order of the Warfare and Nature skill trees. This is a NARROW, WILL-GRANTED EXCEPTION to R-26: only these moves, only inside those two trees, no skill removed, no record path changed, no screen position changed except where the audit found the drawing itself wrong.
+  - The go-ahead covers the other confirmed defects the report listed in the nine non-golden masteries (Warfare, Defense, Earth, Storm, Spirit, Nature, Dream, Runemaster, Neidan) and in the shared tooltip and item-label text: wrong numbers, missing effects, wrong or missing text, wrong drawing.
+  - It is NOT read as lifting the Occult and Hunting freeze. Those findings stay report only until Will says otherwise in so many words (asked back 2026-12-14).
+  - It is NOT read as a ruling on the golem's permanence. R-264 stands as written: permanent is a named default.
+  - Findings with no single right answer (a design preference, or an effect only the game can show) are not guessed at: they stay registered debts with a recommendation.
+- R-26 otherwise binds every lane: nothing is removed from any tree and nothing else is renumbered.
+
+## R-266 [2026-12-14] PENDING (same lanes as R-265, target build107; the golem part lands with build106 = R-264. Will answers the three questions of 2026-12-14, widens the go-ahead to everything the audit found, and orders four specific changes)
+
+**ORIGIN (Will, verbatim):**
+
+> (2026-12-14) "ok lets make the dweller permanent. fix all the issues you found in massive parallel fashion and in maximum econcomical and efficient way without breaking anything or regressing anything. remember to use independent vet agents to check your work. for dark invigoration add it so staff and thrown are not excluded. change meteor recharge from 60 to like 40, sixty is way too long for any skill. add this to our backlog of things to do. improve the darklinngs damage scaling and stat spike issue fix that. add that as backlog or do it in parallel now if you can. yes you can reodrder the warfare and nature trees. yes you can do the safe batch and you can also do the risky batches, just fix everytying in a cost efficient way but make sure to have agents independently check the owrk implement > vet > fix >re-vet -> re fix -> ... -> confergence"
+
+Context: the reply to the three questions recorded under R-265, sent while the R-265 lanes were being launched.
+
+- **DECIDED BY WILL:** the summon is permanent. READING: "the dweller" is the Runemaster golem of R-264 (the question put to him was whether the golem should be permanent; the Earth mastery's Core Dweller is already permanent in this mod). R-264's permanence is therefore Will's decision as of this ruling. The other R-264 build106 choices (limit 1 rising to 2 at skill level 6, one cast brings the pair, recharge left at 15 seconds, follower leash, pet panel entry) stay NAMED DEFAULTS.
+- **DECIDED BY WILL:** the Warfare and Nature trees may be reordered internally (the R-26 exception of R-265 is now his in so many words, with the same narrow scope: the three dead modifiers only).
+- **DECIDED BY WILL:** do the safe batch AND the risky batches: fix everything the audit found.
+- **DECIDED BY WILL (Occult, Dark Invigoration):** staff and thrown weapons are no longer excluded.
+- **DECIDED BY WILL (Earth, Meteor):** recharge from 60 seconds to about 40 ("like 40"). Built as 40. His remark "sixty is way too long for any skill" is recorded as a remark: no other skill's recharge is changed under it; the list of skills at 60 seconds or more goes to the backlog as a question for him.
+- **DECIDED BY WILL (Occult, Darklings):** fix the stat spike and improve the damage scaling, as backlog or in parallel now if possible. Done in parallel now. He named no numbers: the scaling is built as a NAMED DEFAULT with a before and after table for him.
+- **DECIDED BY WILL (process):** massively parallel, economical, nothing broken or regressed, independent vet agents, implement then vet then fix then re-vet until convergence.
+- **THE ORCHESTRATOR'S READING (not Will's words; he may correct any line):**
+  - "fix all the issues you found" plus his direct orders on two Occult items lifts the Occult and Hunting freeze FOR THE AUDIT'S FINDINGS in those two masteries and for the two orders above, and for nothing else: no value of his hand tuning is touched beyond what a named finding needs, nothing is reverted to SV, and every changed golden field gets a waiver that cites this ruling.
+  - "the risky batches" covers findings with more than one defensible answer: the option closest to the original authors' work is built as a NAMED DEFAULT with a one-line way back and listed for his review. It does not cover guessing at effects only the game can show: those stay registered debts.
+  - R-26 otherwise still binds: nothing is removed from any tree and nothing else is renumbered.
