@@ -518,6 +518,8 @@ fixed. Wholesale SVAERA adoption rejected on all 12 trees; only additive hybrid 
 
 ## 6) BUILD107 (R-265 + R-266; integrated candidate on `fix/mastery-audit-b107`, NOT vetted, NOT on `main`, NOT shipped)
 
+*[2026-12-15: SHIPPED as build107: vetted, merged to `main` (`0df8cf2`), on DEV and on Steam (ManifestID `3022635418685330509`); nothing seen in game. The heading above is the candidate's wording, kept as history. Record: `docs/BACKLOG.md` BUILD107 SHIP RECORD.]*
+
 Will's go-aheads of 2026-12-14 (`docs/WILL_RULINGS.md` R-265, R-266) fix the build105 audit's findings (`docs/MASTERY_AUDIT_BUILD105.md`). Per tree below: what changed, the lane, and whether it is a fix with one answer or a NAMED DEFAULT (an orchestrator choice Will may overrule; list and ways back in R-265 / R-266). No skill removed, no record path renamed; the only slot moves are the three R-265 modifiers inside Warfare and Nature. Full record: `docs/BACKLOG.md` BUILD107 INTEGRATION block.
 
 - **Warfare (slot 1):** Hamstring slot 26 -> 15 (modifies Onslaught), Lasting Legacy 29 -> 27 (modifies Ancestral Horn), Slam 27 -> 28, Fissure 28 -> 29, old 15..25 -> 16..26 (wiring; see the (a) entries above); Onslaught bar [3] Connect (wiring); Lasting Legacy drawn at (328,31) (NAMED DEFAULT); Fissure's own SVAERA icon (layout); Lineal Chains / Doom Bond descriptions, Lacerate / Finesse say War Dance (text); Lineal Chains effect shader TrailAdditive (behaviour, NAMED DEFAULT); War Horn on two thrown weapons gets the base CallOfTheHunt row (behaviour).

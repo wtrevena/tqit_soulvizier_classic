@@ -10,7 +10,7 @@
 >
 > Severity: P1 = a skill a player can invest in that most likely does nothing; P2 = a clearly wrong player-visible result; P3 = cosmetic, minor or rare. Paths use the database's backslashes.
 >
-> **BUILD107 STATUS (2026-12-15, appended; the register below is kept as the record of the build105 audit):** Will gave the go-ahead on 2026-12-14 (`docs/WILL_RULINGS.md` R-265, R-266: fix everything the audit found, safe and risky batches; the Occult / Hunting freeze lifted only for these findings and his two Occult orders). Five lanes fixed them and were combined into the **build107 candidate** on branch `fix/mastery-audit-b107` (integrated, NOT yet vetted, NOT on `main`, NOT on DEV or Steam). Status per id (details and lanes: `docs/BACKLOG.md` BUILD107 INTEGRATION block; everything is still inferred from files, nothing seen in game):
+> **BUILD107 STATUS (2026-12-15, appended; the register below is kept as the record of the build105 audit):** Will gave the go-ahead on 2026-12-14 (`docs/WILL_RULINGS.md` R-265, R-266: fix everything the audit found, safe and risky batches; the Occult / Hunting freeze lifted only for these findings and his two Occult orders). Five lanes fixed them and were combined into the **build107 candidate** on branch `fix/mastery-audit-b107` (integrated, NOT yet vetted, NOT on `main`, NOT on DEV or Steam) [**2026-12-15: SHIPPED as build107: vetted, merged to `main`, on DEV and on Steam (ManifestID `3022635418685330509`); the per-id statuses below are unchanged by the ship; record `docs/BACKLOG.md` BUILD107 SHIP RECORD**]. Status per id (details and lanes: `docs/BACKLOG.md` BUILD107 INTEGRATION block; everything is still inferred from files, nothing seen in game):
 >
 > | Status | Ids |
 > |---|---|
