@@ -1,12 +1,12 @@
 # WILL'S TEST GUIDE - build40-dev bosses + SV areas (Helos traveler hub; deployed to DEV + DEV2 2026-07-14)
 
-> # 🗿 R-264 THE RUNE GOLEM, NOW A NORMAL PET SUMMON (build106 candidate, branch `fix/rune-golem-spawnpet`, 2026-12-14: built and gated, NOT vetted, NOT merged, NOT on DEV, NOT on Steam)
+> # 🗿 R-264 THE RUNE GOLEM, NOW A NORMAL PET SUMMON (build106, 2026-12-15: vetted, merged, ON DEV (Custom Quest SoulvizierClassicDEV); NOT yet on Steam)
 >
-> Your word (2026-12-13): *"use the standard pet sommon type."* Done on a branch: the golem is now cast the way every other pet in the game is (the Core Dweller, the wolves, the Liche King) instead of SVAERA's ground-placed summon. **Until build106 ships, DEV and Steam still run build105** (the old golem that lasts 19 to 25 seconds).
+> Your word (2026-12-13): *"use the standard pet sommon type."* Done: the golem is now cast the way the Core Dweller, the wolves and the Liche King are, instead of SVAERA's ground-placed summon. **build106 is on DEV now. Steam still runs build105** (the old golem that lasts 19 to 25 seconds) until build106 is uploaded.
 >
 > **What the golem is:** not the Earth mastery's Core Dweller. It is the Ragnarok Granite Golem's stone body recoloured brown with pink eyes, moving with the Core Dweller's animations.
 >
-> **Chosen for you, NOT your decision (each is a one-line change on your word):** it is now **permanent** (it stays until it dies, like the Core Dweller); **one golem** at skill levels 1 to 5 and **two from level 6**, and one cast calls the whole pair; the **cooldown stays 15 seconds**; it now **follows you like the Core Dweller** instead of chasing enemies far away. Want it temporary again (19 to 25 seconds)? Say so: it is one switch, and that version is built and gated too.
+> **Chosen for you, NOT your decision (each is a one-line change on your word):** it is now **permanent** (it stays until it dies, like the Core Dweller); **one golem** at skill levels 1 to 5 and **two from level 6**, and one cast calls the whole pair; the **cooldown stays 15 seconds**; its **follow and leash distances are set to the base game Core Dweller's**, so it should stay near you instead of chasing enemies far away (not yet seen in game). Want it temporary again (19 to 25 seconds)? Say so: it is one switch, and that version is built and gated too.
 >
 > **Checklist (full quit of TQ first; once it is on Steam, also restart Steam):**
 > 1. **Old save first:** load a Runemaster character that already has golem points from build105, if you have one. The points should still be there and the skill should cast. No such character: skip this.
@@ -20,6 +20,8 @@
 > 9. Save, quit, reload: are the golems still with you, or do you have to cast again?
 >
 > **FAIL criterion:** no golem appears, it is invisible, it never attacks, it vanishes on its own, an old character lost its golem points or will not load, or the game crashes on the cast. Say which.
+>
+> **Still in force from build105 (chosen for you, each reversible on your word):** (1) the golem sits on row 5 and unlocks at Runemaster 24 (not lowered to unlock at 16); (2) Menhir Wall's bar has a junction at the golem; (4) its name stays "Runic Golem" (SVAERA's text); plus the noted, unchanged golem issues: two of its attack procs may never fire because no animation is bound for them (`BL-R263-DEBT-2`), its retaliation passive is probably inert (`BL-R263-DEBT-3`), and Nature's Sylvan Protection is drawn one row below the level its pet skill unlocks at (`BL-R263-DEBT-5`). Build105's choice (3), a temporary 19 to 25 second golem, is the one build106 replaces (see above).
 >
 > The build105 golem checklist (R-263) that stood here is replaced by this one, because build106 changes how the golem is summoned; it is in git history at commit `d3b0834`.
 
