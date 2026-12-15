@@ -120,6 +120,7 @@ REGISTRY = [
                             # disjoint - upgrades the bossarena chain in place + adds 1 champion + 1 soul
     'hunting_occult_improvements',  # build37: Will-approved H/O skill edits; runs late (was the
                                     # finalization-phase interim call) so it wins any collision
+    'occult_hunting_r266',  # R-266 (build107) golden lane: Dark Invigoration, Darklings, Hunting icons
     'damage_display',       # build38: restore AE floating combat-text FontStyles on xpack
                             # gameengine (SV's pre-AE record lacks them; touches only gameengine)
     'death_xp_penalty',     # b93 (Will R-80 2026-07-27) + R-254 (Will 2026-08-14, "another

@@ -174496,7 +174496,12 @@
     "tag::tagSVCTempestDESC": "Will-authorized H/O improvement wave 2026-07-12 (H2/H3: new Tempest description)",
     "tag::tagSVCTempestNAME": "Will-authorized H/O improvement wave 2026-07-12 (H2: new Tempest skill name)",
     "tag::tagSkillDescription171": "Will-authorized H/O improvement wave 2026-07-12 (H3: rewrite inaccurate Scatter Shot Arrows tooltip)",
-    "tag::tagSkillDescription172": "Will-authorized H/O improvement wave 2026-07-12 (H3: rewrite inaccurate Gouge tooltip)"
+    "tag::tagSkillDescription172": "Will-authorized H/O improvement wave 2026-07-12 (H3: rewrite inaccurate Gouge tooltip)",
+    "field::records\\skills\\stealth\\drxopenwound.dbr::Staff": "R-266 (Will 2026-12-14, verbatim: 'for dark invigoration add it so staff and thrown are not excluded'): GOLDEN-1 / audit TEXT-V5, Dark Invigoration Staff 0 -> 1 so its '(All Weapons)' tooltip is true (tools/patches/occult_hunting_r266.py)",
+    "field::records\\skills\\stealth\\drxopenwound.dbr::RangedOneHand": "R-266 (Will 2026-12-14, verbatim: 'for dark invigoration add it so staff and thrown are not excluded'): GOLDEN-1 / audit TEXT-V5, Dark Invigoration RangedOneHand 0 -> 1 so its '(All Weapons)' tooltip is true (tools/patches/occult_hunting_r266.py)",
+    "field::records\\skills\\hunting\\drxspear_tempest.dbr::skillUpBitmapName": "R-266 (Will 2026-12-14, verbatim: 'fix all the issues you found'): GOLDEN-4 / audit LINEAGE-8, Tempest drew Gouge's icon; skillUpBitmapName -> the SV 0.4.1 / 0.9 / SVAERA Tempest icon in DRXtextures.arc (tools/patches/occult_hunting_r266.py)",
+    "field::records\\skills\\hunting\\drxspear_tempest.dbr::skillDownBitmapName": "R-266 (Will 2026-12-14, verbatim: 'fix all the issues you found'): GOLDEN-4 / audit LINEAGE-8, Tempest drew Gouge's icon; skillDownBitmapName -> the SV 0.4.1 / 0.9 / SVAERA Tempest icon in DRXtextures.arc (tools/patches/occult_hunting_r266.py)",
+    "field::records\\skills\\hunting\\drxtempest_expose.dbr::skillDownBitmapName": "R-266 (Will 2026-12-14, verbatim: 'fix all the issues you found'): GOLDEN-5 / audit STRUCTURE-15 + LINEAGE-9 (BL-R262-DEBT-3), Flayer had no down icon; added SV 0.4.1 / 0.9's own tempest_synergydown.tex (tools/patches/occult_hunting_r266.py)"
   },
   "tags": {
     "tagBladeMasteryDESC": [

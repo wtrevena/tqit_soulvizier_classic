@@ -115,10 +115,8 @@ INFO_KINDS = {'info_DEP_OUTSIDE_TREE'}
 # Subject: the skill record for skill kinds; '<skill>:<field>' for ICON; the button record
 # for BUTTON_RECORD / SKILL_EMPTY; 'x,y' for DUPCELL.
 EXCEPTIONS = {
-    (r'records\xpack3\ui\skills\mastery 6\panectrl.dbr', 'ICON',
-     r'records\skills\hunting\drxtempest_expose.dbr:skilldownbitmapname'):
-        ('BL-R262-DEBT-3', "Hunting Flayer has no skillDownBitmapName (up icon resolves). "
-         "GOLDEN-FROZEN (Will's hand-tuning, A7): report only, Will's call."),
+    # BL-R262-DEBT-3 (Hunting Flayer had no skillDownBitmapName) DISCHARGED by R-266 / build107:
+    # tools/patches/occult_hunting_r266.py GOLDEN-5 sets SV 0.4.1 / 0.9's tempest_synergydown.tex.
     (r'records\xpack3\ui\skills\mastery 8\panectrl.dbr', 'TIER_ROW',
      r'records\skills\nature\drx_nymph_petmodifier_rootwave.dbr'):
         ('BL-R263-DEBT-5', "Nature Sylvan Protection (build36 graft, a pet modifier with no "
