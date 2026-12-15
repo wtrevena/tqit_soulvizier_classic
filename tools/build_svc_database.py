@@ -2407,7 +2407,7 @@ def apply_mastery_wave1_broken_fixes(db: ArzDatabase, base_db=None):
     fixed += 1
     b107_ported = _complete_pc_anim_b107_rows(db, base_db)
     print(f"  b107 anim rows: {b107_ported} (clip,ref) pair(s) byte-copied from base "
-          f"(Taunt/LethalStrike/TripleHit on the rows vanilla binds them; soul "
+          f"(Taunt/LethalStrike/TripleHit/CallOfTheHunt on the rows vanilla binds them; soul "
           f"pcsafe universal set unchanged)")
 
     print(f"  Mastery Wave 1 broken fixes applied: {fixed} item(s)")
@@ -2610,24 +2610,30 @@ def _complete_pc_anim_melee_rows(db: ArzDatabase, base_db: ArzDatabase):
 
 # build107 (R-265, BEHAVIOUR-11/12/V3): the (row, token) pairs base AE binds on a weapon
 # row and our SV-derived PC tables lack, for tokens live tree skills name: the
-# Runemaster-tree Taunt, Nether Strike (LethalStrike), Volley (TripleHit). Rows are
-# appended at the next free index (<= the SVAERA-proven 21; see the GRAFT #0 byte proof
-# above). ADD-ONLY. Way back: drop the call below (the pairs vanish; nothing else moved).
+# Runemaster-tree Taunt, Nether Strike (LethalStrike), Volley (TripleHit), and War Horn /
+# Unyielding Phalanx (CallOfTheHunt) on the dual-thrown row. Rows are appended at the next
+# free index (<= the SVAERA-proven 21; see the GRAFT #0 byte proof above), each with the
+# base row's own SpecialAnimSpeed (a missing Speed field reads as 1.0 in Game.dll's loader
+# 0x100f2f40, so Taunt would play 3x faster than vanilla's 0.33). ADD-ONLY. Way back: drop
+# the call below (the pairs vanish; nothing else moved).
 # NOT here, on purpose:
 #   - Gouge's 'Puncture': base binds Puncture on no row at all (no vanilla clip to copy).
-#   - CallOfTheHunt on dualRanged (War Horn, Unyielding Phalanx): dualRanged is the ONE
-#     row lacking it at index <= 15, so binding it at 15 makes 'callofthehunt' universal
-#     and B-SOUL-PROC-2 (apply_svc_patches._pc_universal_special_anims) stops pcsafe-
-#     cloning every soul grant that names it (War Shout & co.): a soul-wide change the
-#     skill_quality module fails loud on. Left for Will / the soul lane (build107 report).
+# CallOfTheHunt on dualRanged sits at index >= 16 (_B107_ANIM_ROW_FLOOR): dualRanged is
+# the ONE row lacking it at index <= 15, so binding it at 15 would make 'callofthehunt'
+# universal and B-SOUL-PROC-2 (apply_svc_patches._pc_universal_special_anims, which counts
+# indices <= 15 only) would stop pcsafe-cloning every soul grant that names it: a soul-wide
+# change. At 16 the soul set is untouched; Game.dll's table loader reads indices 1..24 on
+# every row (0x100f3630 loop, cmp edi,0x18 after inc), the same >15 space GRAFT #0 uses.
 # The guard below proves the soul pcsafe universal set is unchanged by these pairs.
 _B107_ANIM_ROW_TOKENS = {
     'sHanded':    ('Taunt',),
     'dHanded':    ('Taunt',),
     'spear':      ('Taunt', 'LethalStrike'),
     'bow':        ('LethalStrike', 'TripleHit'),
+    'dualRanged': ('CallOfTheHunt',),
 }
-_B107_ANIM_EXPECT = 6     # pairs per table
+_B107_ANIM_ROW_FLOOR = {'dualRanged': 16}   # first index used on that row (see above)
+_B107_ANIM_EXPECT = 7     # pairs per table
 _B107_ANIM_IDX_CAP = 21   # SVAERA's PC tables populate sHanded/spear to 21, dHanded to 23
 
 
@@ -2657,7 +2663,9 @@ def _complete_pc_anim_b107_rows(db: ArzDatabase, base_db: ArzDatabase):
                     if clip_tf and clip_tf.values else '')
             if clip:
                 base_row_tok.setdefault(row, {})[str(tf.values[0]).strip().lower()] = (
-                    str(tf.values[0]).strip(), clip)
+                    str(tf.values[0]).strip(), clip,
+                    bmap.get(f'{row}SpecialAnimSpeed{idx}'))
+        mfields = {k.split('###')[0] for k in db.get_fields(mrec)}
         mod_refs, maxidx = {}, {}
         for k, tf in db.get_fields(mrec).items():
             m = re.match(r'(.+?)SpecialAnim(Ref)?(\d+)$', k.split('###')[0])
@@ -2668,7 +2676,7 @@ def _complete_pc_anim_b107_rows(db: ArzDatabase, base_db: ArzDatabase):
                     mod_refs.setdefault(row, set()).add(str(tf.values[0]).strip().lower())
         per_table = 0
         for row, tokens in _B107_ANIM_ROW_TOKENS.items():
-            nxt = maxidx.get(row, 0) + 1
+            nxt = max(maxidx.get(row, 0) + 1, _B107_ANIM_ROW_FLOOR.get(row, 0))
             for tok in tokens:
                 if tok.lower() in mod_refs.get(row, set()):
                     raise SystemExit(f"b107 anim rows: {mrec} row {row!r} already carries "
@@ -2680,12 +2688,19 @@ def _complete_pc_anim_b107_rows(db: ArzDatabase, base_db: ArzDatabase):
                 if nxt > _B107_ANIM_IDX_CAP:
                     raise SystemExit(f"b107 anim rows: {mrec} row {row!r} would use index "
                                      f"{nxt} > {_B107_ANIM_IDX_CAP} (beyond SVAERA's proof)")
-                ref, clip = src
+                ref, clip, speed_tf = src
                 db.set_field(mrec, f'{row}SpecialAnim{nxt}', clip, DATA_TYPE_STRING)
                 db.set_field(mrec, f'{row}SpecialAnimRef{nxt}', ref, DATA_TYPE_STRING)
+                if speed_tf is not None and speed_tf.values:
+                    sk = f'{row}SpecialAnimSpeed{nxt}'
+                    if sk in mfields:   # dtype law: an existing field keeps its own dtype
+                        raise SystemExit(f"b107 anim rows: {mrec} already has {sk} with no "
+                                         f"clip at that index - spec drift")
+                    db.set_field(mrec, sk, speed_tf.values[0], speed_tf.dtype)  # new field
                 mod_refs.setdefault(row, set()).add(tok.lower())
                 print(f"    b107 anim {mrec.rsplit(chr(92), 1)[-1]} {row}[{nxt}] "
-                      f"= {ref} ({clip.rsplit(chr(92), 1)[-1]})")
+                      f"= {ref} ({clip.rsplit(chr(92), 1)[-1]}, speed "
+                      f"{speed_tf.values[0] if speed_tf is not None and speed_tf.values else '-'})")
                 nxt += 1
                 per_table += 1
         if per_table != _B107_ANIM_EXPECT:

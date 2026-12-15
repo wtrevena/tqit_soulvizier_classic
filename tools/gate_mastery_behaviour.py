@@ -20,16 +20,20 @@ mastery trees the HUD can open (PC skillTree1..12 minus the quest reward tree):
   B4 SUMMON     every pet-skill reference (skillNameN, specialAttackNSkillName,
                 initialSkillName, dyingSkillName, buffSelfSkillName) on every tier of every
                 pet a tree skill spawns resolves as a record in mod UNION base.
-  B5 SOUND      every sound record a tree skill or a spawned pet names resolves, and every
-                file its soundNameN lists resolves (mod arcs, base Resources, base Audio);
+  B5 SOUND      every sound record a tree skill, a spawned pet, or a skill such a pet casts
+                (one hop: the B4 pet-skill fields) names resolves, and every file its
+                soundNameN lists resolves (mod arcs, base Resources, base Audio);
                 a miss that vanilla ships identically (the same field value on the same
                 record, or the same sound record failing the same way) is a vanilla
                 convention and is skipped (e.g. the Nature wolves' SpiritAnimalCastPak).
-  B6 SHADER     every Class Lightning record a tree skill or spawned pet names has a Shader
-                and Texture that resolve.
+  B6 SHADER     every Class Lightning record a tree skill, spawned pet or pet skill names
+                has a Shader and Texture that resolve.
   B7 ANIM_ROW   for every token a castable tree skill names, every weapon row on which the
                 base AE PC table binds that token also binds it in the mod's table (both
                 tables). Modifiers and passives are never cast directly and are skipped.
+                Only indices 1..24 count: Game.dll's PC table loader reads
+                <row>SpecialAnim/Speed/Ref 1..24 and nothing past it (0x100f3630: inc edi,
+                call, cmp edi,0x18, jl), so a binding at 25+ is a binding the game never sees.
 
 Named exceptions are (arm, subject, detail) triples with a reason; an exception that no
 longer fires is itself RED (STALE_EXCEPTION), so the list cannot rot. Occult and Hunting
@@ -59,6 +63,7 @@ PC_ANM_TABLES = (r'records\creature\pc\anm\anm_malepc01.dbr',
 METEOR = r'records\skills\earth\drxmeteor.dbr'
 METEOR_CD = 40.0          # R-266: "change meteor recharge from 60 to like 40"
 SVAERA_ARCS = ('_drx_effects', '_drx_meshes', '_drx_textures')
+ANIM_IDX_MAX = 24         # Game.dll PC anim-table loader reads indices 1..24 (see B7)
 GOLDEN = ('Occult', 'Hunting')
 _TREE_MASTERY = (('warfare', 'Warfare'), ('defensive', 'Defense'), ('earth', 'Earth'),
                  ('storm', 'Storm'), ('stealth', 'Occult'), ('hunting', 'Hunting'),
@@ -74,14 +79,15 @@ EXCEPTIONS = {
         "Occult Darklings tiers 07..20 name the switched-off 'xxx' link attack (golden, "
         "R-266 GOLDEN-2): the golden lane repairs it; the integrator DROPS this exception "
         "after that merge (it turns STALE, i.e. RED, once the reference resolves)",
-    ('B7', r'records\creature\pc\anm\anm_', "row dualranged lacks 'callofthehunt'"):
-        "War Horn / Unyielding Phalanx token on the dual-thrown row: binding it at index 15 "
-        "makes it universal for B-SOUL-PROC-2 and un-clones every soul grant that names it "
-        "(a soul-wide change); left for Will / the soul lane (build107 behaviour report)",
     ('B5', r'records\skills\stealth\drxpet\drx_shadowdemon_', 'drx_demon_death_soundpak'):
         "Occult Darklings deathSound1 names drxpet\\drx_demon_death_soundpak.dbr; the record "
         "sits in drxpet\\drx_pet_fx\\ (SV 0.98i slip, SVAERA repointed it). Golden (R-266 "
         "GOLDEN-3): the golden lane's call; the integrator DROPS this exception if it fixes it",
+    ('B5', r'records\skills\stealth\drxpet\drx_', 'xxxrecords\\sounds\\soundpak\\spells\\'):
+        "Occult Darklings pet skills (drx_1stboom_chain_synergy skillHitSound, drx_petskill_boom "
+        "and _display skillSwipeSound) carry SV 0.98i's own 'xxx'-prefixed switch-off of a "
+        "sound record (byte-equal in SV 0.98i). Golden (R-266): report only; the integrator "
+        "DROPS this exception if the golden lane changes them",
 }
 
 
@@ -276,6 +282,12 @@ def check(ctx):
 
     # ---- B5 SOUND chain + B6 Lightning shader -------------------------------------------
     subjects = [(m, sp) for m, _s_, sp in skills] + [(m, p) for (m, _sp, p) in pets.values()]
+    seen = {_norm(x) for _m, x in subjects}
+    for _k, (mastery, _sp, p) in sorted(pets.items()):   # one hop: the skills pets cast
+        for k, v in sorted((ctx.fields(p) or {}).items()):
+            if _PET_SKILL_RE.match(k) and _s(v) and _norm(_s(v)) not in seen:
+                seen.add(_norm(_s(v)))
+                subjects.append((mastery, _s(v)))
     for mastery, subj in subjects:
         if not ctx.is_mod(subj):
             continue
@@ -331,7 +343,7 @@ def _anim_rows(f):
     rows = {}
     for k, v in f.items():
         m = re.match(r'(.+?)SpecialAnimRef(\d+)$', k)
-        if m and _s(v):
+        if m and _s(v) and 1 <= int(m.group(2)) <= ANIM_IDX_MAX:
             rows.setdefault(m.group(1), set()).add(_s(v).lower())
     return rows
 
@@ -400,6 +412,7 @@ def negtest(arz_path, mod_resources, game_dir):
     BF = r'records\xpack\sounds\soundpak\monsters\bonefiend_bite.dbr'
     DS = r'records\skills\nature\drxregrowth_dissemination.dbr'
     WC = r'records\skills\warfare\effects\warchain_lightning.dbr'
+    DSURGE = r'records\xpack\skills\dream\pet\drxnightmare_dreamsurge.dbr'
     MT = r'records\xpack\creatures\pc\malepc01.dbr'
 
     def p_ladder():   # the build105 shape: 0.2/level to 8.0 at 40, then SV's 0.8 at 41
@@ -443,6 +456,21 @@ def negtest(arz_path, mod_resources, game_dir):
                 return
         raise SystemExit('negtest: no TripleHit on the bow row (FIXED build?)')
 
+    def p_row_far():  # Volley moved past the loader's 1..24 read range
+        t = rec(PC_ANM_TABLES[0])
+        for k, tf in db.get_fields(t).items():
+            if k.split('###')[0].startswith('bowSpecialAnimRef') and tf.values \
+                    and str(tf.values[0]).strip().lower() == 'triplehit':
+                tf.values = ['Rest']
+                db._modified.add(t)
+                db.set_field(t, 'bowSpecialAnimRef30', 'TripleHit', DATA_TYPE_STRING)  # new
+                return
+        raise SystemExit('negtest: no TripleHit on the bow row (FIXED build?)')
+
+    def p_petsound():  # a skill a pet casts (one hop) names a missing sound record
+        db.set_field(rec(DSURGE), 'skillHitSound',
+                     r'records\sounds\soundpak\spells\storm\nosuch_b107pak.dbr')
+
     real_bytes = ctx.mod_arc_bytes
 
     def p_pfx():      # a shipped .pfx that names an asset no arc carries
@@ -460,7 +488,11 @@ def negtest(arz_path, mod_resources, game_dir):
               ('B5', 'Bone Fiend bite names a file AE lacks', BF, p_sound),
               ('B5', 'Dissemination hit sound record in the wrong folder', DS, p_soundrec),
               ('B6', 'Lineal Chains names a missing shader', WC, p_shader),
-              ('B7', 'Volley token gone from the bow row', PC_ANM_TABLES[0], p_row)]
+              ('B7', 'Volley token gone from the bow row', PC_ANM_TABLES[0], p_row),
+              ('B7', 'Volley bound only at index 30 (past the loader)', PC_ANM_TABLES[0],
+               p_row_far),
+              ('B5', 'Nightmare Dream Surge (pet skill) hit sound missing', DSURGE,
+               p_petsound)]
     ok = True
     red, stale = evaluate(ctx, verbose=False)
     if red or stale:
