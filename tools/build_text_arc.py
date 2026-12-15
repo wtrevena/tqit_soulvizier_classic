@@ -794,6 +794,14 @@ def build_text_arc(sv_arc_path: Path, output_path: Path,
             f"Fix the emitters; see offenders above.")
     print(f"  Duplicate-tag gate OK: no conflicting duplicate definitions")
 
+    # b107 TEXT-LANE-11: all 66 class titles resolve and are unique (fail-loud).
+    if _restore_src is not None:
+        from gate_class_titles import problems as _class_title_problems
+        _ct = _class_title_problems(extract_tags(modstrings), _restore_src)
+        if _ct:
+            raise SystemExit(f"Class-title gate FAILED: {_ct}")
+        print("  Class-title gate OK: 66 titles resolve, none shared")
+
     print(f"\nBuilding Text.arc...")
     # We need to create a new arc with just modstrings.txt
     # Use SVAERA's Text.arc as a template for the structure

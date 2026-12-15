@@ -36,7 +36,8 @@ augmentSkillName1..4, and skillName / buffSkillName / petSkillName on item class
 plus that closure; minus the Occult/Hunting closure and minus every record the
 golden snapshot captures. The base-game arz is loaded (cached) so base-only trees
 (Neidan) and base items granting a mod-overridden skill are in scope; without it
-the module runs mod-only and SAYS so (no silent narrowing).
+apply() and verify() STOP the build (a mod-only scope would silently build a
+different database).
 
 REMOVAL RULE per stand-in field on an in-scope Skill* record of the mod db:
   * KEEP_LINEAGE: SVAERA's twin keeps the field -> keep (lineage).
@@ -46,7 +47,16 @@ REMOVAL RULE per stand-in field on an in-scope Skill* record of the mod db:
     when the value equals the record's own skillCooldownTime (the SV stand-in
     signature) or the record is in LINEAGE_STALE (SV had it equal to the cooldown or
     SV itself mismatched, the mod retuned the cooldown, and SVAERA's twin lacks the
-    field). Anything else is kept and printed as a real stat.
+    field). Anything else is UNDECIDED: left in place by apply() but FAILS verify()
+    (fail closed) until a person files it under KEEP_OVERRIDES (a real stat, with
+    the reason) or LINEAGE_STALE (a stale stand-in, with the lineage evidence).
+WATCHED FIELDS (verify only, nothing removed): SV also rewrote
+SkillManaCostReductionModifier and DamageDurationModifier{Defensive,Offensive}Ability
+to print 'Recharge :' / 'Cooldown :'. On an in-scope ACTIVE record (not a buff or
+passive) a non-zero skillManaCostReductionModifier, or an offensiveSlow*AbilityModifier
+equal to the record's cooldown, is the same stand-in by another field: UNDECIDED.
+build105 and this lane carry none (the build is unchanged by the arm); it keeps a
+future graft from reopening the defect class.
 Never an item record, never an Occult/Hunting record, never a field ADDED.
 Records no tooltip shows (monster skills, pet skills, unreferenced records) are
 left untouched.
@@ -93,6 +103,14 @@ LINEAGE_STALE = {
 # Way back for a single record: {(record, field): reason}. Empty = the named default.
 KEEP_OVERRIDES = {}
 
+# verify-only arms (see WATCHED FIELDS above): field -> 'any' (any non-zero value on an
+# active record) or 'eqcd' (only a value equal to the record's own cooldown).
+WATCHED_ACTIVE_FIELDS = {
+    'skillManaCostReductionModifier': 'any',
+    'offensiveSlowDefensiveAbilityModifier': 'eqcd',
+    'offensiveSlowOffensiveAbilityModifier': 'eqcd',
+}
+
 _ITEM_CLASS_PREFIXES = ('Item', 'Armor', 'Weapon', 'Jewelry', 'LootRandomizer',
                         'OneShot', 'Quest')
 _ITEM_SKILL_FIELDS = ('itemSkillName', 'augmentSkillName1', 'augmentSkillName2',
@@ -102,6 +120,9 @@ _SUB_FIELDS = ('buffSkillName', 'petSkillName')
 _PC = r'records\xpack\creatures\pc\malepc01.dbr'
 
 _BASE = {'state': 'unloaded', 'db': None, 'path': None}
+_NO_BASE = ("recharge_display: the base-game database.arz was not found (set SVC_BASE_ARZ "
+            "or see tools/check_build_inputs.py); without it base-only trees (Neidan) and "
+            "base items are out of scope and the build would silently differ. Stopping.")
 
 
 def _norm(p):
@@ -289,13 +310,33 @@ def classify(db, scope):
             elif k in LINEAGE_STALE:
                 out.append((rec, fld, vals, cd, cls, 'REMOVE', LINEAGE_STALE[k]))
             else:
-                out.append((rec, fld, vals, cd, cls, 'KEEP', 'buff/passive, no stand-in evidence'))
+                out.append((rec, fld, vals, cd, cls, 'UNDECIDED',
+                            'buff/passive, non-zero and not its cooldown: file it under '
+                            'KEEP_OVERRIDES (real stat) or LINEAGE_STALE (stale stand-in)'))
+        if _live_class(cls):
+            continue
+        for fld, mode in WATCHED_ACTIVE_FIELDS.items():
+            vals = f.get(fld)
+            try:
+                if not vals or all(float(x) == 0 for x in vals):
+                    continue
+            except (TypeError, ValueError):
+                continue
+            if (key, fld) in KEEP_OVERRIDES:
+                out.append((rec, fld, vals, cd, cls, 'KEEP',
+                            'override: ' + KEEP_OVERRIDES[(key, fld)]))
+            elif mode == 'any' or _eq_cd(vals, cd):
+                out.append((rec, fld, vals, cd, cls, 'UNDECIDED',
+                            f'watched field on an active record ({mode}): an SV-style '
+                            f'stand-in by another field'))
     return out
 
 
 def apply(db, tags):
     print("\n=== b107 recharge display: SV recharge stand-ins off player skills ===")
     base = load_base()
+    if base is None:
+        raise SystemExit(_NO_BASE)
     scope, oh, note = player_scope(db, base)
     print(f"  scope: {len(scope)} player-visible skill records ({note}); "
           f"{len(oh)} Occult/Hunting records excluded (golden lane)")
@@ -305,6 +346,9 @@ def apply(db, tags):
         if verdict == 'REMOVE':
             if db.remove_field(rec, fld):
                 removed += 1
+        elif verdict == 'UNDECIDED':
+            print(f"  UNDECIDED {rec} {fld}={vals[:3]} cd={cd and cd[:3]} ({why}); "
+                  f"left in place, verify() will fail")
         else:
             print(f"  KEEP {rec} {fld}={vals[:3]} cd={cd and cd[:3]} ({why})")
     recs = len({r[0] for r in rows if r[5] == 'REMOVE'})
@@ -317,13 +361,16 @@ def problems(db, base=None):
     rule says must go. Empty = the invariant holds."""
     scope, _oh, note = player_scope(db, base)
     bad = [(r, f, v, c, why) for r, f, v, c, cls, verdict, why in classify(db, scope)
-           if verdict == 'REMOVE']
+           if verdict in ('REMOVE', 'UNDECIDED')]
     return bad, note
 
 
 def verify(db, tags):
     print("\n=== Gate b107: recharge display (no SV stand-in on a player skill) ===")
-    bad, note = problems(db, load_base())
+    base = load_base()
+    if base is None:
+        raise SystemExit(_NO_BASE)
+    bad, note = problems(db, base)
     for r, f, v, c, why in bad[:40]:
         print(f"  STAND-IN [{r}] {f}={v[:3]} cd={c and c[:3]} ({why})")
     if bad:

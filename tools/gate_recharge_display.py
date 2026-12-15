@@ -15,7 +15,11 @@ SHIPPED PAIR:
       'Seconds to Recharge' / 'Seconds Recharge' / 'Health Reduction Resistance').
   D1  no player-visible skill outside Occult/Hunting carries a stand-in the
       recharge_display rule says must go (so the only recharge number printed is
-      skillCooldownTime itself).
+      skillCooldownTime itself). FAIL CLOSED: a non-zero stand-in on a buff or
+      passive that is neither its cooldown nor filed in KEEP_LINEAGE /
+      KEEP_OVERRIDES / LINEAGE_STALE is UNDECIDED and reds the gate; so does a
+      non-zero skillManaCostReductionModifier, or an offensiveSlow*AbilityModifier
+      equal to the cooldown, on an active record (SV rewrote those tags too).
 
 usage:
   py tools/gate_recharge_display.py [<arz>] [<Text.arc>] [--game <TQAE dir>] [--table]
@@ -110,6 +114,10 @@ def table(db, base, mod_tags, base_tags):
 def run(arz, text_arc, game, show_table=False, db=None, base=None, mod_tags=None):
     db = db or ArzDatabase.from_arz(Path(arz))
     base = base if base is not None else rd.load_base(game / 'Database' / 'database.arz')
+    if base is None:
+        print(f"gate_recharge_display: base database.arz not found under {game}; "
+              f"a mod-only scope is not a pass")
+        return 2
     base_tags = _text_tags(game / 'Text' / 'Text_EN.arc')
     mod_tags = mod_tags if mod_tags is not None else _text_tags(text_arc)
     tp = text_problems(mod_tags, base_tags)
@@ -152,8 +160,18 @@ def negtest(arz, text_arc, game):
          r'records\skills\earth\drxheatshieldbuff.dbr', 'defensiveFear',
          list(rd._fields(db, r'records\skills\earth\drxheatshieldbuff.dbr')
               .get('skillCooldownTime') or [90.0])),
+        ('P8 item buff stale defensiveFear 45 (leadership_buff, cd 20)',
+         r'records\skills\item skills\leadership_buff.dbr', 'defensiveFear', [45.0]),
+        ('P9 Meteor stand-in through skillManaCostReductionModifier', meteor,
+         'skillManaCostReductionModifier', list(cd)),
+        ('P10 Meteor stand-in through offensiveSlowDefensiveAbilityModifier == cd', meteor,
+         'offensiveSlowDefensiveAbilityModifier', list(cd)),
     ]
     for label, rec, fld, val in plants:
+        if not db.has_record(rec):
+            results.append((label + ' (record missing)', False))
+            print(f"  NEGTEST {label}: record missing -> WRONG")
+            continue
         had = rd._fields(db, rec).get(fld)
         db.set_field(rec, fld, [float(x) for x in val])
         check(label, True, mod_tags=clean_tags)

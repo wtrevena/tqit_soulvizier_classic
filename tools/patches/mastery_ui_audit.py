@@ -30,12 +30,15 @@ in docs/reports/b38_mastery_ui_audit.md):
      bible-canonical Rupture is drxflamesurge (staff; RangedOneHand=1; matches its
      tooltip); it is SV-original and UNTOUCHED. We de-duplicate on the GRAFT side only
      (build36 records, editable): drxrupture -> "Flame Surge" (tagSkillName113) and
-     drxrupture_flare -> "Flame Arch" (tagSkillName103). Those two base-game name/desc
+     drxrupture_flare -> "Flame Arch" (tagSkillName103). Those two base-game NAME
      tags were FREED by SV's own rename and are UNUSED in the mod, so the graft line
      reads "Flame Surge / Burning Bolts / Flame Arch / Fire Nova" with zero collisions.
-     Base-game tags resolve at runtime and are NOT mod-owned, so validate_tags does not
-     require them in Text.arc (identical to how the graft already uses
-     x3tagSkillEarthFireNova + tagSkillName185).
+     The base-game name tags resolve at runtime and are NOT mod-owned, so validate_tags
+     does not require them in Text.arc (identical to how the graft already uses
+     x3tagSkillEarthFireNova + tagSkillName185). b107 TEXT-LANE-4: the DESCRIPTIONS
+     are no longer the base 113 / 103 texts (a hand spell with three flame jets); they
+     are the mod-owned tagSVCFlameSurgeDESC / tagSVCFlameArchDESC (strings in
+     build_text_arc.TEXT_FIX_TAGS, so validate_tags does require those two).
 
   3. INTERLEAVED / INVERTED Earth Rupture chain - the graft crammed firenova / rupture
      / burning / flare into the free cells of Earth UI column x=428, INTERLEAVING them
