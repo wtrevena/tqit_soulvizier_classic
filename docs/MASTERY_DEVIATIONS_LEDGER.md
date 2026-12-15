@@ -303,6 +303,7 @@ Frozen tree = **27 slots** (25 SV + the 2 Darklings below).
   so they are outside the golden snapshot (verified: `skill_shadowzap` absent from the golden json).
 
 **(c-d) ANIM / UI:** none beyond the above (the Darklings buttons predate and are inside the golden baseline).
+**(f) BUILD107 (R-266, candidate):** the freeze is lifted ONLY for the build105 audit's Occult findings and Will's two orders (Dark Invigoration staff + thrown; Darklings stat spike + damage scaling); every changed golden field is waived citing R-266. List: section 6 below.
 **(e) NON-CHANGES (the point of the freeze):** every other Occult skill, value, tier, icon, position,
 and Text tag is byte-frozen; `validate_mastery_golden` stays green and *proves* the 9-tree waves + grafts
 never touched slot 5. No SVAERA graft, no Wave-1/Wave-2 tuning here.
@@ -318,6 +319,7 @@ never touched slot 5. No SVAERA graft, no Wave-1/Wave-2 tuning here.
   every tree, so ~90 Hunting records get `.dbr`-reference case/separator normalization and a few stubs
   get display-field injection - neither changes a value, tier, or behavior.) Hunting is on the frozen
   list purely to *prevent* future drift (L2); the cleanest "core = ours" tree in the mod.
+- **BUILD107 (R-266, candidate):** the freeze is lifted ONLY for the build105 audit's Hunting findings: Tempest's own icon, Flayer's down icon, the 4 stray Off tiles, the recharge stand-ins (each changed golden field waived citing R-266). List: section 6 below.
 
 ---
 
@@ -513,3 +515,20 @@ fixed. Wholesale SVAERA adoption rejected on all 12 trees; only additive hybrid 
   skills (11.C), Warfare Hamstring (11.D).
 - `validate_mastery_golden.py` + `tools/occult_hunting_golden.json` - the L2 golden-freeze gate.
 - `docs/SVAERA_MASTERY_COMPARISON.md` (`11777ee`) + `docs/PERMISSIONS.md` (`de1562a`) - the L4 hybrid-graft proposal + soa's reuse grant.
+
+## 6) BUILD107 (R-265 + R-266; integrated candidate on `fix/mastery-audit-b107`, NOT vetted, NOT on `main`, NOT shipped)
+
+Will's go-aheads of 2026-12-14 (`docs/WILL_RULINGS.md` R-265, R-266) fix the build105 audit's findings (`docs/MASTERY_AUDIT_BUILD105.md`). Per tree below: what changed, the lane, and whether it is a fix with one answer or a NAMED DEFAULT (an orchestrator choice Will may overrule; list and ways back in R-265 / R-266). No skill removed, no record path renamed; the only slot moves are the three R-265 modifiers inside Warfare and Nature. Full record: `docs/BACKLOG.md` BUILD107 INTEGRATION block.
+
+- **Warfare (slot 1):** Hamstring slot 26 -> 15 (modifies Onslaught), Lasting Legacy 29 -> 27 (modifies Ancestral Horn), Slam 27 -> 28, Fissure 28 -> 29, old 15..25 -> 16..26 (wiring; see the (a) entries above); Onslaught bar [3] Connect (wiring); Lasting Legacy drawn at (328,31) (NAMED DEFAULT); Fissure's own SVAERA icon (layout); Lineal Chains / Doom Bond descriptions, Lacerate / Finesse say War Dance (text); Lineal Chains effect shader TrailAdditive (behaviour, NAMED DEFAULT); War Horn on two thrown weapons gets the base CallOfTheHunt row (behaviour).
+- **Defense (slot 2):** Defense Mastery `defensiveElementalResistance` ML41-50 floored at 8.0 (behaviour, NAMED DEFAULT); Rend Armor target text (text); Taunt / Unyielding Phalanx animation rows (behaviour); stray Off tiles on Rally and Battle Awareness removed (layout); recharge stand-ins removed, including the `defensiveFear` on Rally's buff, Colossus Form and Adrenaline (text, NAMED DEFAULT route).
+- **Earth (slot 3):** Meteor `skillCooldownTime` 60 -> 40 (behaviour; WILL'S ORDER); Flame Surge bar [1] Connect at Burning Bolts (layout); Burning Bolts and Flame Arch own SVAERA icons (layout); Flame Surge / Flame Arch own description tags, Rupture "(Staff or Thrown)" (text, NAMED DEFAULT); Earth Mastery FAILBOAT gone (text); stray Off tiles on Fire Enchantment and Heat Shield removed (layout); stand-ins removed (text).
+- **Storm (slot 4):** Frost Nova's effect ships (SVAERA .pfx in the new `_DRX_Effects.arc`, behaviour) and its own icon (layout); stray Off tiles on Energy Shield and Freezing Blast removed (layout); stand-ins removed (text).
+- **Occult (slot 5, GOLDEN; the freeze lifted by R-266 ONLY for the audit's findings and Will's two orders; 29 golden fields changed, each waived citing R-266):** Dark Invigoration `Staff` and `RangedOneHand` 0 -> 1 (WILL'S ORDER); Darklings tier 13 Intelligence 161 -> 61 (WILL'S ORDER), tier 5 attack speed 1.35 -> 1.39 and the hand-damage curve (NAMED DEFAULTS); the Darklings death-sound record restored at the path the pets name; the Occult recharge stand-ins removed (route `svaera`, Flash Powder now prints 6 s); Nether Strike animation rows (behaviour, shared PC tables). NOT changed: the Darklings link attack (80000 mana), the Shadow Stalker plague aura and the lildude clip (no lineage asset), Darklings / Dark Aperture icons (lineage art).
+- **Hunting (slot 6, GOLDEN, same scope):** Tempest's own icon (NAMED DEFAULT: the SV 0.4.1 / 0.9 / SVAERA pair), Flayer's down icon added, the 4 stray Off tiles removed (Art of the Hunt, Call of the Hunt, Ensnare, Study Prey), the Hunting recharge stand-ins removed (including the fear resistance on Call of the Hunt's buff and Cornered Rage and on the Ensnare / Study Prey enemy debuffs); Volley bow animation row (behaviour). Flayer still modifies Eviscerate (refuted as a defect: the golden design).
+- **Nature (slot 7):** Sylvan Protection slot 27 -> 21, Earthbind 26 -> 27, old 21..25 -> 22..26 (wiring); the 20 nymph tiers carry the root wave; button (528,93); own XPack3 icon; nymph bar [2] Connect (wiring); Maul text (text); Dissemination hit sound and Thorn Sprite voices (behaviour); stray Off tiles on Plague, Heart of Oak and Nature's Blessing removed (layout); stand-ins removed (text).
+- **Spirit (slot 8):** Ravages of Time and Necrosis buttons back on SV 0.98i's cells (328,279) / (328,155) under Insidious Miasma; the Spirit-pane copies of Chaotic Resonance -> (428,279) and Psionic Immolation -> (228,155) (layout, NAMED DEFAULT; reverses b77 A3/A4); their tooltips say "(Enhances Insidious Miasma)" (text); Bone Fiend bite sound (behaviour); selection screen says Necromancer (text); stray Off tiles on Insidious Miasma, Dark Covenant, Death Chill Aura and Relentless Evil removed (layout); stand-ins removed (text). The five Spirit / Dream shared records are unchanged (an in-game test is owed first).
+- **Dream (slot 10):** Dream Image's 5 SVAERA run clips in `_DRX_Meshes.arc` (behaviour); Nightmare 05..20 dangling special attack 3 cleared (behaviour, NAMED DEFAULT shape); Dream Surge's stray Off tile removed (layout); stand-ins removed (text). The Dream pane's buttons and the Dream tree are unchanged.
+- **Runemaster (slot 11):** every cooldown skill now prints its recharge number (text). The golem is not touched (R-264 / R-266, build106).
+- **Neidan (slot 12):** Spreading Influence no longer locked behind Shen Pao (wiring; the mod no longer overrides `splash.dbr`); recharge numbers print (text).
+- **Class titles:** Occult + Nature = Illusionist, Spirit + Nature = Hierophant (text, NAMED DEFAULT).

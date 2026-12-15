@@ -759,6 +759,43 @@ dead Psionic Beam circle at (428,31), a dead Dream Image frame on Lucid Dream's 
   casts it. `tools/gate_mastery_binding.py` (post-write battery) pins every
   modifier's parent (`tools/mastery_modifier_parents.json`) and checks column, pet carry, in-chain
   dependency and shared records (`--negtest`, `--control`, `--diff <before> <after> <game dir>`).
+- **Lessons of the build107 mastery fixes (R-265 / R-266, 2026-12-15):**
+  - **Lines live where the game draws them from.** A buff skill's line is on its BUFF record and a pet
+    modifier's on its PET SKILL (vanilla 14 of 14 buff lines); a `_right` tile is the same-column
+    gutter. A drawn record with `skillConnectionOn` empty and one lone `skillConnectionOff` tile is
+    junk the stub copy produced (vanilla 0). `tools/gate_mastery_layout.py` (hooked into the live-pane
+    gate) checks modifier column, bar parity / shape / hooks / plain tiles behind a child, shared
+    pictures, recursive tier rows, cell pins and tile paths; it reads the line from the right record.
+  - **Shared records draw in every pane that lists them.** Spirit and Dream share five skill records:
+    moving a Spirit BUTTON never moves the Dream one, but the record's own line draws in both panes,
+    so a Spirit layout can only move buttons around a shared line.
+  - **PC animation tables:** Game.dll's loader reads `SpecialAnimRef` 1..24 on every row, and a
+    missing `SpecialAnimSpeed` reads as 1.0 (Taunt would play 3x too fast: vanilla is 0.33). Copy a
+    base row's pair WITH its speed. The soul pcsafe logic counts indices <= 15 only, so a token that
+    is not universal yet must not land on index 15 of the one row that lacks it (it would re-shape
+    every soul grant); whether `StartSkill` finds bindings above 15 is still unproven in game.
+  - **SVAERA art the mod lacks** ships in a minimal committed arc under the archive name the record
+    hardcodes (`assets/runegolem/_DRX_Effects.arc`, `_DRX_Meshes.arc`, `_DRX_Textures.arc`; member
+    names lowercase with forward slashes, as in every base and SVAERA arc), staged by bootstrap step
+    2e. The arz and those arcs ship together. `tools/gate_mastery_behaviour.py` B3 checks every
+    `_DRX_*` reference (and every asset inside a shipped .pfx) resolves, in the build and as
+    push-gate 4/4 on the dist pair.
+  - **Recharge display:** AE prints a skill's `skillCooldownTime` through the `CooldownTime` tag. SV
+    rewrote the stat tags and parked each recharge in a stand-in field (`skillCooldownReductionModifier`,
+    `defensiveFear`, `defensiveConvert`, `defensiveConfusion`), and on buffs and passives that field is
+    also a live stat (fear resistance). Never add a stand-in again: the mod Text.arc OMITS the restored
+    tags (`build_text_arc.TEXT_BASE_RESTORE_TAGS`) so the base wording resolves, and
+    `tools/gate_recharge_display.py` + `tools/patches/occult_hunting_recharge.py --coupling` refuse a
+    stand-in or a mismatched text route. An undefined mod tag resolves from the base Text_EN.
+  - **Registry order matters for clones and late writers:** a module that strips a field must run
+    after any module that clones the record (GOLDEN-6 runs after `toxeus_hunt_encounter`, which clones
+    Flash Powder), and Will's F5 Flash Powder rework runs inside `run_registry_gates`, after every
+    module: a module's `apply()` sees the pre-F5 value (15), the shipped arz has 6.
+  - **Parallel lanes and their gates:** lanes cut from one base pin the OTHER lanes' defects as
+    named exceptions (DELETE-ON-MERGE); a STALE exception fails the build by design, so the merge must
+    delete them and move the findings into the gates' build105 control signatures. Prove the combined
+    database is exactly the lanes' union with `py tools/debug/b107_union_proof.py` (field level,
+    float32, dtype, order, header, name case).
 
 ---
 

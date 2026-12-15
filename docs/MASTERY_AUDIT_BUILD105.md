@@ -2,13 +2,24 @@
 
 > **Will asked (verbatim, 2026-12-13, ruling R-264 origin):** *"also are there any other issues across the other masteries that we need to fix?"*
 >
-> **NOTHING IN THIS DOCUMENT HAS BEEN FIXED.** Will has approved no fix. Ruling R-264 (`docs/WILL_RULINGS.md`): findings are registered as debts and are not fixed without his word; Occult and Hunting are golden (his hand tuning) and are report only.
+> **NOTHING IN THIS DOCUMENT HAS BEEN FIXED.** [2026-12-15: true of build105 and build106; Will has since approved fixing it (R-265, R-266) and the build107 candidate fixes most of it: see the BUILD107 STATUS block below.] Will has approved no fix. Ruling R-264 (`docs/WILL_RULINGS.md`): findings are registered as debts and are not fixed without his word; Occult and Hunting are golden (his hand tuning) and are report only.
 >
 > **EVERY IN-GAME EFFECT BELOW IS INFERRED FROM FILES** (a static reading of the shipped database, text and archives). Nothing was launched. An effect would be marked "seen in game" if anyone had seen it; no row carries that mark.
 >
 > **Build:** build105 = `main` `d3b0834`, shipped to Steam, `SoulvizierClassic.arz` md5 `8317da993e1cce43d27bd75b2cc81074` (51,357 records). **Input:** `local/audit106/mastery_audit.json` (gitignored, not durable; md5 `19a4157e4ffe48bd46c341927fd37c74`, 249,087 B): four read-only audits of all 11 masteries (structure, behaviour, text, lineage), each finding re-derived by an independent verifier. Where an auditor and the verifier disagree, **the verifier's verdict and severity win** (section 6 lists every case). **Debts:** `docs/BACKLOG.md`, tail block "2026-12-14 - THE BUILD105 ALL-MASTERY AUDIT REGISTERED".
 >
 > Severity: P1 = a skill a player can invest in that most likely does nothing; P2 = a clearly wrong player-visible result; P3 = cosmetic, minor or rare. Paths use the database's backslashes.
+>
+> **BUILD107 STATUS (2026-12-15, appended; the register below is kept as the record of the build105 audit):** Will gave the go-ahead on 2026-12-14 (`docs/WILL_RULINGS.md` R-265, R-266: fix everything the audit found, safe and risky batches; the Occult / Hunting freeze lifted only for these findings and his two Occult orders). Five lanes fixed them and were combined into the **build107 candidate** on branch `fix/mastery-audit-b107` (integrated, NOT yet vetted, NOT on `main`, NOT on DEV or Steam). Status per id (details and lanes: `docs/BACKLOG.md` BUILD107 INTEGRATION block; everything is still inferred from files, nothing seen in game):
+>
+> | Status | Ids |
+> |---|---|
+> | **FIXED IN BUILD107 (candidate)** | `BL-AUDIT105-1`, `-2`, `-3`, `-4`, `-5`, `-6`, `-7`, `-8`, `-9`, `-10`, `-11`, `-12`, `-13`, `-14`, `-15`, `-17`, `-18`, `-19`, `-20`, `-21`, `-22`, `-23`, `-24`, `-25`, `-26`, `-27`, `-29`, `-32`, `-35`, `-38`, `-39`, `-46` (data; whether the tiles were ever drawn stays unproven), `BL-R262-DEBT-3`, and the ACCEPT row `AUDIT105-D7` (Taunt and CallOfTheHunt weapon rows, fixed anyway); `BL-b100-DEBT-1` answered by a NAMED DEFAULT ("(Staff or Thrown)"), pending Will |
+> | **PARTLY FIXED** | `-33` (Volley's bow row yes; Gouge's `Puncture` has no vanilla clip), `-34` (the death-sound record restored; the stalker aura and the minion clip have no lineage asset), `-40` (Tempest's own icon yes; Darklings / Dark Aperture keep their lineage icons) |
+> | **CLOSED, NO CHANGE NEEDED** | `-16` (the engine holds an array's last value past its end; vanilla Rune Circle has the same shape), `-47` (no mod quest or item grants an HCDungeon passive; the mod's `x4_other_002_hcdungeon_control.qst` carries none) |
+> | **LEFT OPEN** | `-28`, `-37`, `-41` (Will design calls), `-30` (vanilla shape), `-31`, `-42`, `-43`, `-44`, `-45`, `-48` (one in-game look each), `-36` (the Darklings link attack costs 80000 mana in every lineage: Will's call, `BL-R266-GOLDEN-1`), `-49` (summary) |
+>
+> The NAMED DEFAULTS taken (Spirit layout, Lasting Legacy cell, recharge route, Darklings curve, class titles and others) are listed with their ways back under R-265 and R-266 in `docs/WILL_RULINGS.md`.
 
 ---
 
