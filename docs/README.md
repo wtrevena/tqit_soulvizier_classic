@@ -63,6 +63,7 @@
 | Doc | Role | Last commit | Trust |
 |---|---|---|---|
 | `MASTERY_AUDIT.md` | All 10 masteries + 2 DLC audit (0 port defects; protected Occult/Hunting trees). | 2026-07-07 | RECIPE |
+| `MASTERY_AUDIT_BUILD105.md` | The answer to Will's 2026-12-13 "any other issues across the other masteries?": a verified 4-dimension audit of all 11 masteries on build105 (arz `8317da99`), merged into 64 issues and bucketed (19 safe, 10 Will decisions incl. the 3 P1 wrong-parent skills, 14 golden report-only, 7 in-game looks, 14 accepted/refuted); debts `BL-AUDIT105-1..49`. Nothing in it is fixed; every in-game effect is inferred from files. Keep current as the debts close. | 2026-12-14 | LIVE |
 | `UBER_WEAPONS_AUDIT.md` | DRX "supra" ultra-craftable set audit (Blood Whisper + Paragon verified). | 2026-07-07 | RECIPE |
 | `CHEST_DROP_MATRIX.md` | Will's drop-breadth reference: what every mod chest can and cannot pay, per weapon class / armour slot / craft component, parsed from the shipped arz `16994072`. | 2026-08-10 | RECIPE |
 | `SUPRA_CRAFTING_GUIDE.md` | Player-facing farming guide: all 42 supra craftables, their Mythic Formulas and all 82 reagents labelled CHEST-FARM / MONSTER-GREEN, parsed from build83 `44499f56`. | 2026-08-11 | RECIPE |
