@@ -61,7 +61,9 @@ in docs/reports/b38_mastery_ui_audit.md):
 
   5. Nature "Sylvan Protection" (drx_nymph_petmodifier_rootwave, a graft pet-modifier,
      absent from 098i) shipped with NO skillUpBitmapName at all -> iconless button. FIX:
-     give it the resolving base Sylvan Nymph icon (the pet it modifies). Its
+     give it its own resolving base XPack3 Sylvan Protection icon, the one its pet skill
+     drx_nymph_petskill_rootwave carries (build107 R-265/R-266 WIRING-2; b38 gave it the
+     Sylvan Nymph picture, a duplicate of the pet it modifies). Its
      skillDisplayName is also empty (a residual graft defect documented in the report;
      the display-tag repair is left for a targeted follow-up since it needs the exact
      x3 Sylvan Protection tag and touches design identity).
@@ -123,10 +125,12 @@ _ICON_FIXES = [
     (r"records\xpack\skills\dream\drx_summoncopy.dbr",
      r"XPack3\UI\icons\skills\dreamimage_up.tex",
      r"XPack3\UI\icons\skills\dreamimage_down.tex"),
-    # Nature - Sylvan Protection (nymph pet-modifier) had NO icon at all -> nymph icon.
+    # Nature - Sylvan Protection (nymph pet-modifier) had NO icon at all -> its own base
+    # XPack3 Sylvan Protection icon, the one its pet skill drx_nymph_petskill_rootwave
+    # carries (R-265/R-266 WIRING-2; b38 gave it the Sylvan Nymph picture, a duplicate).
     (_SK % r"nature\drx_nymph_petmodifier_rootwave.dbr",
-     r"InGameUI\Icons\Skills\Nature\SilvanNymphUp01.tex",
-     r"InGameUI\Icons\Skills\Nature\SilvanNymphDown01.tex"),
+     r"XPack3\ui\icons\skills\sylvanprotection_up.tex",
+     r"XPack3\ui\icons\skills\sylvanprotection_down.tex"),
 ]
 
 # 2: Earth duplicate-name de-dup - relabel the GRAFT records to the free base tags SV
