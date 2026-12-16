@@ -10492,3 +10492,23 @@ Five lanes, each implement, independent vet, fix, re-vet to GO (0 blockers, 0 ma
   5. **`BL-R264-DEBT-2` stays open at P1:** the build106 save check is still owed in game; build107 leaves every golem record equal to build106.
 - **`BL-R266-INTEG-10`:** closed by the annotation on named default 3 above (the count; base sentence kept).
 - **Owed by Will, in game:** the BUILD107 block at the top of `docs/WILL_TEST_GUIDE.md`, the build106 golem checklist and save check, the Dream checklist.
+
+## R-267 [2026-12-16] IN PROGRESS (build108 triage. Will, after build107 went live on Steam: keep going and ship the next build to Steam when it is ready)
+
+**STATUS (2026-12-16): IN PROGRESS (build108 triage).** Work runs on branch `fix/mastery-b108` (manual worktree `.claude/worktrees/wt-b108`, cut from `main` `078c691` = build107 as shipped, tag `build107-ship`). Nothing of build108 is built, vetted, on DEV or on Steam yet. The heading above is to be kept byte-for-byte once on `origin/main` (`tools/gate_ruling_ids.py` A2); later status goes on this line.
+
+**ORIGIN (Will, verbatim):**
+
+> (2026-12-16) "keep going, ship it to steam when its ready"
+
+Context: written after the orchestrator reported that build107 was already live on Steam (Workshop item 3759792705, ManifestID `3022635418685330509`; R-265 and R-266 STATUS lines), with the 14 open QUESTIONS FOR WILL (`docs/BACKLOG.md` BUILD107 INTEGRATION block, the same list in `docs/WILL_TEST_GUIDE.md`) put to him. He answered none of the 14. The quote above is his whole reply. He is recovering from surgery and is not available for questions.
+
+- **DECIDED BY WILL:** keep going, and ship the next build to Steam when it is ready.
+- **THE ORCHESTRATOR'S READING (not Will's words and not his decision; he may correct any line):**
+  - Continue with the remaining open work that needs no decision from him and no look in the game (the registered debts and audit items of R-264, R-265 and R-266 that are plain defects, tooling or gates), as build108.
+  - Break and regress nothing: every change keeps the implement, independent vet, fix, re-vet loop to GO (0 blockers, 0 majors), the det-2x cold build and the full gate set, as for build107.
+  - Ship build108 to Steam when it is ready, under his standing order of 2026-07-27, verbatim "ship everything to steam as soon as you ship it to dev" (project memory; no ruling id; quoted under R-266 section THE BUILD107 SHIP).
+  - It does NOT answer any of the 14 questions: each stays open for his word.
+  - It does NOT approve any NAMED DEFAULT: every named default of R-264, R-265 and R-266 stays the orchestrator's, open for his word.
+  - It does NOT authorise balance changes: damage, recharge times, costs and attribute growth stay his design calls; a build108 change to one needs a ruling that orders it or a plain defect (a typo-class error, a field the engine cannot read, a reference to a record that does not exist).
+  - Standing law still binds: R-26 (nothing removed or renumbered, no record path renamed), the Occult and Hunting freeze (lifted by R-266 only for the audit's findings and his two orders), his build-script soul edits, the dtype law, the Pet.tpl hazard, no new player surface without a gate, and every deferred or unproven item a registered debt.
