@@ -21,6 +21,8 @@
 >
 > The NAMED DEFAULTS taken (Spirit layout, Lasting Legacy cell, recharge route, Darklings curve, class titles and others) are listed with their ways back under R-265 and R-266 in `docs/WILL_RULINGS.md`.
 >
+> **[2026-12-16 BUILD108-SHIP: SHIPPED as build108. Independent integration vet GO 2026-12-16 (at `799d3d2`, 0 blockers, 0 majors; polish re-vet GO at `26e91f6`), merged to `main` (`9f13628`), on DEV and ON STEAM (ManifestID `1651942742113199338`), after the pre-upload verifier's GO in rounds 0 to 2; the per-id statuses below are unchanged by the ship; nothing seen in game. Record: `docs/BACKLOG.md` BUILD108 SHIP RECORD.]**
+>
 > **[2026-12-16 ship-prep: the integration is vetted GO, merged to local `main` as `9f13628`, ON DEV and packaged, NOT on Steam, not pushed, not tagged; the status in the parenthesis just below was true when written. Record: BUILD108-DEV GATE RECORD in `docs/BACKLOG.md`.]**
 >
 > **BUILD108 STATUS (2026-12-16, appended; integrated on `fix/mastery-b108`, NOT vetted as an integration, NOT on `main`, NOT on DEV, NOT on Steam; nothing seen in game):** build108 (`docs/WILL_RULINGS.md` R-267) is Text.arc only; the arz stays build107's `6c2f73e1`. Per id (details: `docs/BACKLOG.md` BUILD108 INTEGRATION block and the in-place annotations):

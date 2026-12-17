@@ -1,12 +1,16 @@
 # WILL'S TEST GUIDE - build40-dev bosses + SV areas (Helos traveler hub; deployed to DEV + DEV2 2026-07-14)
 
-> # BUILD108 - TWO EARTH TOOLTIP FIXES (R-267; 2026-12-16: vetted, merged to main, ON DEV (Custom Quest SoulvizierClassicDEV), NOT yet on Steam)
+> # BUILD108 - TWO EARTH TOOLTIP FIXES (R-267; 2026-12-16: vetted, merged to main, ON DEV (Custom Quest SoulvizierClassicDEV) AND ON STEAM)
 >
-> **Where it stands:** build108 passed its independent checks and is **ON DEV now** (Custom Quest SoulvizierClassicDEV). **It is NOT on Steam yet**; this line will say so when it is. Nothing in build108 has been seen in game by anyone. **Before you test: fully quit the game and restart Steam.**
+> **Where it stands:** build108 is **ON DEV and ON STEAM** (uploaded 2026-12-16 in the evening, Pacific time; Steam ManifestID `1651942742113199338`). You said "is it ready? ship it to steam if so"; I judged it ready because it passed every check: an independent check of the combined build (GO), an independent check right before the upload (GO three times, rounds 0, 1 and 2), and the four automatic checks the upload script runs before it sends anything (all PASS). Nothing in build108 has been seen in game by anyone. If either text below reads badly, tell me and I put build107's text back with one upload. [At the ship-prep this line said: on DEV, not yet on Steam.]
+>
+> **First step every time: fully quit the game and restart Steam**, so Steam loads build108.
+>
+> **Still the first thing owed, from build106:** the old-save check for the Runic Golem (`BL-R264-DEBT-2`): load a character made on build105 that has points in the Rune Golem and see that it loads and keeps its points (step 1 of the golem checklist further down). build107 and build108 do not change the golem, so one test covers all three builds.
 >
 > **What changes for a player: two tooltip texts in the Earth mastery, nothing else.** The game database is byte for byte the build107 one, so no number, skill, item or monster changes. The rest of build108 is checking and shipping tools.
 >
-> **What to look at (on DEV now, or on Steam once it is there; fully quit the game and restart Steam first):**
+> **What to look at for build108 (on DEV or on Steam; fully quit the game and restart Steam first), in the Earth mastery:**
 >
 > 1. **Flare** (the upgrade of Rupture in the Earth tree): hover it. It should now read: *Increases fire damage on staff and thrown attacks, turning the caster's weapon into an instrument of destruction.* It used to say staff attacks only, while Rupture itself works with a staff or a thrown weapon.
 > 2. **Barrage** (the other upgrade of Rupture): hover it. It should now read: *Adds burn damage and a chance to pass through enemies to Rupture's staff and thrown attacks.* It no longer promises a lower cost: the skill never had a cost cut. (SVAERA's version does cut the cost; adding that would be a balance change, so it waits for your word.)
@@ -15,7 +19,7 @@
 
 > # 🛠️ BUILD107 - THE MASTERY FIXES (R-265 + R-266; 2026-12-15: vetted, merged to main, ON DEV (Custom Quest SoulvizierClassicDEV) AND ON STEAM)
 >
-> **build107 is on DEV and on Steam (uploaded 2026-12-15).** I sent it to Steam the same day it reached DEV, before anyone had played it, following your standing word to ship to Steam right after DEV; that was my call, not a new decision of yours. If anything below is badly broken, tell me and I put Steam back to build106 with one upload. **First step every time: fully quit the game and restart Steam**, so Steam loads build107.
+> **build107 is on DEV and on Steam (uploaded 2026-12-15).** I sent it to Steam the same day it reached DEV, before anyone had played it, following your standing word to ship to Steam right after DEV; that was my call, not a new decision of yours. If anything below is badly broken, tell me and I put Steam back to build106 with one upload. **First step every time: fully quit the game and restart Steam**, so Steam loads build107. [2026-12-16: Steam and DEV now run build108, which keeps build107's game database byte for byte and changes only the two Earth tooltips above, so this list still applies as written.]
 >
 > **Three things I chose that you could notice as a loss or a change (none is your decision; each goes back on your word):**
 > - **Hidden values removed with the tooltip clean-up.** Some buffs lose a hidden fear resistance Soulvizier had used to print their recharge: Rally's buff, Colossus Form and Death Ward among them. A few others lose a hidden recharge cut stored the same way, the Menkare soul's shield among them. If the game was really applying these, they are gone (details in question 2 below). To reverse: name the buffs you want back and I restore each one on its own, or say "undo the tooltip clean-up" and I put the old recharge text back as a whole.
@@ -91,7 +95,7 @@
 
 > # 🗿 R-264 THE RUNE GOLEM, NOW A NORMAL PET SUMMON (build106, 2026-12-15: vetted, merged, ON DEV (Custom Quest SoulvizierClassicDEV) AND ON STEAM)
 >
-> Your word (2026-12-13): *"use the standard pet sommon type."* Done: the golem is now cast the way the Core Dweller, the wolves and the Liche King are, instead of SVAERA's ground-placed summon. **build106 is on DEV and on Steam (uploaded 2026-12-15).** [2026-12-15, later: DEV now runs build107 (the block above), which leaves the golem as it is in build106 (all its records equal); Steam stays build106 until the build107 upload.] [2026-12-15, later still: Steam runs build107 too; the golem is unchanged in it, so this checklist still applies as written. If the old-save check in step 1 fails, putting Steam back to build105 also takes build107 off Steam.] Fully quit the game and restart Steam before you test, so Steam loads the current build (build107, which carries the build106 golem unchanged).
+> Your word (2026-12-13): *"use the standard pet sommon type."* Done: the golem is now cast the way the Core Dweller, the wolves and the Liche King are, instead of SVAERA's ground-placed summon. **build106 is on DEV and on Steam (uploaded 2026-12-15).** [2026-12-15, later: DEV now runs build107 (the block above), which leaves the golem as it is in build106 (all its records equal); Steam stays build106 until the build107 upload.] [2026-12-15, later still: Steam runs build107 too; the golem is unchanged in it, so this checklist still applies as written. If the old-save check in step 1 fails, putting Steam back to build105 also takes build107 off Steam.] Fully quit the game and restart Steam before you test, so Steam loads the current build (build107, which carries the build106 golem unchanged). [2026-12-16: the current build is now build108, which also carries the build106 golem unchanged.]
 >
 > **What the golem is:** not the Earth mastery's Core Dweller. It is the Ragnarok Granite Golem's stone body recoloured brown with pink eyes, moving with the Core Dweller's animations.
 >
