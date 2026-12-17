@@ -63,7 +63,12 @@ THE ARMS (each RED on its plant, see --negtest)
                      of its eight level-40 modifiers (Ancestral Horn, Storm Wisp, Life Drain,
                      Sylvan Nymph, Psionic Touch, Mines, Poison Gas Bomb, Call of the Hunt),
                      so that one shape is exempt; a row-7 node with a line that does not
-                     reach it is not.
+                     reach it is not. BL-R266-LAYOUT-5 (build108): the exemption holds only
+                     while the PARENT carries a line (its own, or one on its buff / pet
+                     record); a parent whose line was deleted leaves its row-7 child RED
+                     (negtest plant 'Dark Covenant line deleted'). Calibration: vanilla has
+                     ONE row-7 child whose parent carries no line (Lasting Legacy over
+                     Ancestral Horn), pinned as VANILLA-WARFARE-1 for --base-control only.
       BAR_TWICE      a drawn skill carries its own line AND the buff / pet record it draws
                      its line from carries one too: two lines for one button, and which one
                      the game draws is unproven (vanilla: never).
@@ -89,12 +94,15 @@ HOW IT RUNS
     these arms run on the written arz in the post-write battery with the live-pane gate.
   * Standalone (no Text needed; icons are compared, not resolved):
       py tools/gate_mastery_layout.py <mod.arz> <game dir> [--explain N]
-      py tools/gate_mastery_layout.py --base-control <game dir>      vanilla: GREEN (2 conventions)
+      py tools/gate_mastery_layout.py --base-control <game dir>      vanilla: GREEN (3 conventions)
       py tools/gate_mastery_layout.py --control <build105.arz> <game dir>
                                       RED with exactly the pinned build105 signature
       py tools/gate_mastery_layout.py --negtest <fixed.arz> <game dir>
-    any form takes `--resources <mod Resources dir>`: BAR_TILE then resolves mod archives too
-    (without it, a tile in a mod-only archive such as DRXtextures is not checked standalone).
+    any form takes `--resources <mod Resources dir>`: BAR_TILE then resolves mod archives too.
+    BL-R266-LAYOUT-5 (build108): without it, every form but --base-control defaults to
+    <repo>/work/SoulvizierClassic/Resources when that exists, else to the MAIN checkout's
+    (check_build_inputs.MAIN_CHECKOUT; a worktree's work/ is empty), and prints the path used;
+    only when neither exists is a tile in a mod-only archive such as DRXtextures not checked.
   exit 0 = PASS, 1 = FAIL, 2 = usage / load error.
 """
 import copy
@@ -142,6 +150,21 @@ VANILLA_CONVENTIONS = {
     (P11, 'BAR_BEHIND', _hook_subject(_NEI + 'huangdisfavor.dbr', _NEI + 'blessjinchan_new.dbr')):
         ('VANILLA-NEIDAN-2', 'vanilla AE draws Huangdi\'s Favor\'s line behind Jinchan\'s '
          'Blessing (unchanged base pane): the calibration convention'),
+}
+
+# BL-R266-LAYOUT-5 (build108) calibration: vanilla AE draws ONE level-40 modifier under a
+# parent that carries no line at all (Ancestral Horn, row 6, has no skillConnectionOn and no
+# buff / pet line; Lasting Legacy sits on row 7 above it). The tightened level-40 exemption
+# (parent must carry a line) turns it RED, so it is pinned here. It is applied ONLY in
+# --base-control: the mod's Warfare pane draws neither record (its Ancestral Horn and Lasting
+# Legacy are the drx_ records in different columns, BL-R265-WIRING-1), so in a mod run this
+# entry would never fire and would go STALE.
+VANILLA_ONLY_CONVENTIONS = {
+    (P1, 'BAR_UNLINKED', _hook_subject('records\\skills\\warfare\\ancestralhorn.dbr',
+                                       'records\\xpack3\\skills\\allmasteries\\warfare_ancestralmod.dbr')):
+        ('VANILLA-WARFARE-1', 'vanilla AE draws Lasting Legacy (row 7) above Ancestral Horn (row '
+         '6), which carries no line at all (unchanged base pane): the calibration convention of '
+         'the build108 level-40 rule'),
 }
 
 _CONV = 'VANILLA_CONVENTION (plan build107, accepted; same shape as vanilla Neidan): '
@@ -541,6 +564,15 @@ def layout_findings(ov, explain=None, resolver=None):
                                  ' -> '.join(_tail(c) for c in chain), t), wl)
             # BAR_UNLINKED: a child drawn above its direct parent in the same column that no
             # ancestor's line reaches (the line stops short, or only an unrelated line passes)
+            def parent_has_line(p):
+                """BL-R266-LAYOUT-5: the level-40 exemption needs a line on the parent, its
+                own or one on its buff / pet record (a deleted line is not the convention)."""
+                pf_ = ov.fields(p) or {}
+                if pf_.get('skillConnectionOn') or []:
+                    return True
+                src_, _lf = line_source(ov, pf_)
+                return bool(src_)
+
             for c, (cx, cy, _cb) in sorted(pos.items()):
                 crow = _ROW_FROM_Y.get(cy)
                 ps = {parent[c]} if parent.get(c) else set()
@@ -553,7 +585,7 @@ def layout_findings(ov, explain=None, resolver=None):
                     prow = _ROW_FROM_Y.get(pos[p][1])
                     if prow is None or prow >= crow:
                         continue
-                    if crow == 7 and not cover.get((cx, cy)):
+                    if crow == 7 and not cover.get((cx, cy)) and parent_has_line(p):
                         continue                  # the AE level-40 convention (see docstring)
                     if not any(c in kids.get(o, ()) for o in cover.get((cx, cy), ())):
                         F(pn, pane, 'BAR_UNLINKED', _hook_subject(p, c), '%s @(%s,%s) sits above '
@@ -607,6 +639,34 @@ def _base_resolver(game_dir, mod_resources=None):
     return _StandaloneTileResolver(game_dir)
 
 
+_RES_REL = Path('work') / 'SoulvizierClassic' / 'Resources'
+
+
+def default_resources():
+    """BL-R266-LAYOUT-5: the mod Resources dir for a standalone run given no --resources:
+    <repo>/work/SoulvizierClassic/Resources when it exists (a main checkout), else the MAIN
+    checkout's (a worktree, whose work/ is empty; check_build_inputs.MAIN_CHECKOUT). Prints
+    the path used. None (said loudly) when neither exists: mod-only tiles are then NOT
+    checked, as before."""
+    repo = Path(__file__).resolve().parent.parent
+    cands = [('this checkout', repo / _RES_REL)]
+    try:
+        from check_build_inputs import MAIN_CHECKOUT
+    except Exception as e:             # noqa: BLE001 - read-only import, report and go on
+        MAIN_CHECKOUT = None
+        print('  gate_mastery_layout: check_build_inputs.MAIN_CHECKOUT not importable (%s)' % e)
+    if MAIN_CHECKOUT is not None:
+        cands.append(('main checkout', Path(MAIN_CHECKOUT) / _RES_REL))
+    for label, p in cands:
+        if p.is_dir():
+            print('  gate_mastery_layout: no --resources given; using the %s default %s'
+                  % (label, p))
+            return str(p)
+    print('  gate_mastery_layout: no --resources given and no default exists (%s): mod-only '
+          'archives are NOT checked' % ', '.join(str(p) for _, p in cands))
+    return None
+
+
 # --------------------------------------------------------------------------- entry points
 def _report(findings, exceptions, label):
     return G.report(findings, exceptions, 'LAYOUT ARMS (LAYOUT-5) - ' + label)
@@ -621,8 +681,9 @@ def validate(arz_path, game_dir, explain=None, mod_resources=None):
 
 def base_control(game_dir):
     ov = G.load_context(None, game_dir)
-    rc, _ = _report(layout_findings(ov, resolver=_base_resolver(game_dir)), VANILLA_CONVENTIONS,
-                    'BASE CONTROL vanilla TQAE (only the 2 pinned vanilla conventions)')
+    rc, _ = _report(layout_findings(ov, resolver=_base_resolver(game_dir)),
+                    {**VANILLA_CONVENTIONS, **VANILLA_ONLY_CONVENTIONS},
+                    'BASE CONTROL vanilla TQAE (only the 3 pinned vanilla conventions)')
     print('BASE-CONTROL RESULT: %s' % ('PASS - vanilla AE is GREEN on every arm' if rc == 0
                                        else 'FAIL - the model is wrong (vanilla must be green)'))
     return rc
@@ -736,6 +797,10 @@ def negtest(arz_path, game_dir, mod_resources=None):
          m_fields(_WAR + 'drx_clubslam_fissure.dbr',
                   skillDownBitmapName='InGameUI\\Icons\\Skills\\Warfare\\OnslaughtDown01.tex'),
          {(1, 'DUP_ICON')}, {}),
+        # BL-R266-LAYOUT-5 (build108): the level-40 exemption needs the parent's line
+        ('BAR_UNLINKED: Dark Covenant line deleted (pane 7; row-7 Unearthly Power left unlinked)',
+         m_fields(_SPI + 'drxdarkcovenantbuff.dbr', skillConnectionOn=[], skillConnectionOff=[]),
+         {(7, 'BAR_UNLINKED')}, {}),
         ('STALE: a pinned layout exception that does not fire', lambda p: None, {(0, 'STALE')},
          {(P7, 'MOD_COLUMN', _SPI + 'drxdarkcovenant_unearthlypower.dbr'): ('BL-NEGTEST', 'planted')}),
         ('Convention guard: the 2 vanilla Neidan lines unpinned go RED',
@@ -785,6 +850,8 @@ def main(argv):
         i = args.index('--resources')
         res = args[i + 1]
         del args[i:i + 2]
+    if res is None and args[:1] != ['--base-control']:
+        res = default_resources()
     try:
         if args[:1] == ['--base-control'] and len(args) == 2:
             return base_control(args[1])
