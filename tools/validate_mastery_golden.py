@@ -599,10 +599,38 @@ def negtest(arz_path, text_path, tmp_dir=None, golden_path=GOLDEN_DEFAULT):
            and 'bare STRING waiver' in buf.getvalue() and repr(k0) in buf.getvalue(),
            'exit %d' % rc)
 
-    # --generate onto an existing golden refuses (the default path)
-    rc = main(['validate_mastery_golden.py', '--generate', arz_path, text_path])
-    record('GOLDEN-5: --generate onto the default golden path refuses', rc == 2,
-           'exit %d' % rc)
+    # --generate onto an existing golden refuses. The scratch-copy plant runs FIRST, so a
+    # regressed refusal is caught on a copy before the default path is ever touched; the
+    # default-path plant then guards the tracked golden's md5 (a regression there would
+    # overwrite Will's freeze record, so it must fail loudly, never pass silently).
+    import hashlib
+    import shutil
+    gcopy = tmp_dir / ('golden_negtest_copy_%d.json' % os.getpid())
+    try:
+        shutil.copyfile(GOLDEN_DEFAULT, gcopy)
+        md5_c0 = hashlib.md5(gcopy.read_bytes()).hexdigest()
+        rc = main(['validate_mastery_golden.py', '--generate', arz_path, text_path,
+                   '--out', str(gcopy)])
+        md5_c1 = hashlib.md5(gcopy.read_bytes()).hexdigest()
+    finally:
+        if gcopy.exists():
+            gcopy.unlink()
+    record('GOLDEN-5: --generate --out <scratch copy of the golden> refuses',
+           rc == 2 and md5_c0 == md5_c1, 'exit %d, copy md5 %s -> %s' % (rc, md5_c0, md5_c1))
+    if rc != 2 or md5_c0 != md5_c1:
+        print('  NEG SKIPPED the default-path --generate plant: the refusal regressed on '
+              'the scratch copy, so running it on %s would overwrite the golden' % GOLDEN_DEFAULT)
+        results.append(False)
+    else:
+        md5_0 = hashlib.md5(GOLDEN_DEFAULT.read_bytes()).hexdigest()
+        rc = main(['validate_mastery_golden.py', '--generate', arz_path, text_path])
+        md5_1 = hashlib.md5(GOLDEN_DEFAULT.read_bytes()).hexdigest()
+        if md5_0 != md5_1:
+            print('  NEG !!! %s CHANGED during the --generate plant (md5 %s -> %s): restore it '
+                  'with git checkout -- tools/occult_hunting_golden.json' % (
+                      GOLDEN_DEFAULT, md5_0, md5_1))
+        record('GOLDEN-5: --generate onto the default golden path refuses (md5 unchanged)',
+               rc == 2 and md5_0 == md5_1, 'exit %d, golden md5 %s -> %s' % (rc, md5_0, md5_1))
 
     n = sum(results)
     print('GOLDEN NEGTEST RESULT: %s - %d/%d' % ('PASS' if n == len(results) else 'FAIL',
