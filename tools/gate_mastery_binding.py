@@ -43,7 +43,7 @@ THE ARMS
   B5 SHARED     no skill record sits in two player trees (vanilla, SV, SVAERA: 0). The trees
                 are every skillTree1..12 that malepc01 and femalepc01 name (the 11 mastery
                 trees and the quest reward tree), not only the drawn panes. NO exception:
-                build109 took the five Dream records out of the Spirit tree (Will 2026-12-17:
+                build110 takes the five Dream records out of the Spirit tree (Will 2026-12-17:
                 yes take the five dream skills out of spirit), so a record listed in two trees
                 FAILS by name, naming every tree and slot that holds it. The gate encodes no
                 theory of which tree owns a shared record.
