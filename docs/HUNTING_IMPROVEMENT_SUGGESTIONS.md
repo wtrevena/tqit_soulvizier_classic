@@ -186,7 +186,7 @@ BOTH, because Hunting is famously a two-weapon tree and most skills commit to on
 | 4 | - Scatter Shot Arrows | Projectile mod / BOW | fires 3->9 arrows, +flat pierce, +bleed 9->54/3s | - | solid (bow AoE) |
 | 5 | **Take Down** | Spear charge / SPEAR | +phys mod 26->75%, **+6->45% current-life execute**, +200% dash, fear; cd 8 | yes (TakeDown) | auto-pick (spear) |
 | 6 | **Eviscerate** (`drxtakedown_eviscerate`) | Weapon attack / SPEAR | 3 targets/200deg, +phys 7->70%, +pierce 7->80, bleed 8->128/4s; cd 6 | yes (Tempest) | solid |
-| 7 | **Tempest** (`drxspear_tempest`, *shown as "Eviscerate"*) | Weapon AoE / SPEAR | 12 targets/300deg, fear+confusion+slow, **-66% dmg** (CC, not a nuke); cd 10 | yes (BladeBlaze) | situational (Flayer, `drxtempest_expose`, slot 19, modifies Eviscerate, slot 18, not Tempest: the `AUDIT105-E1` correction on the next row) |
+| 7 | **Tempest** (`drxspear_tempest`, *shown as "Eviscerate"*) | Weapon AoE / SPEAR | 12 targets/300deg, fear+confusion+slow, **-66% dmg** (CC, not a nuke); cd 10 | yes (BladeBlaze) | situational [Flayer (`drxtempest_expose`, slot 19) modifies Eviscerate (slot 18), not Tempest, per the `AUDIT105-E1` correction on the next row] |
 | 8 | - Flayer (`drxtempest_expose`) | Modifier / SPEAR | +pierce mod 38->126%, +bleed mod 59->158%, +targets 1->3 | - | solid (strengthens **Eviscerate**, its tree-order parent: slot 19 right after Eviscerate's 18, as in SV 0.98i; it does NOT modify Tempest. Corrected 2026-12-15, build105 audit `AUDIT105-E1`) |
 | 9 | **Volley** | WP attack / BOTH | rapid triple-strike (weapon dmg x3), chance-weight 7->36 | yes (TripleHit) | solid |
 | 10 | **Gouge** | WP attack / BOTH | +pierce ratio 14->50%, bleed 16->125/3s, chance-weight 6->20 | yes (Puncture) | solid |
