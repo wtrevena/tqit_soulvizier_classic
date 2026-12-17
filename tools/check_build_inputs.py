@@ -237,7 +237,7 @@ INPUTS = [
           candidates=(('Steam Workshop item 2076433374',
                        SVAERA_WORKSHOP / 'Database' / 'SVAERA_customquest.arz'),),
           groups=('db',), optional=True,
-          note='build36 lane-B graft; skip the graft with SVC_GRAFT_SVAERA=0'),
+          note='build36 lane-B graft; required (SVC_GRAFT_SVAERA=0 builds are refused, BL-R262-DEBT-9)'),
     Input('sv098i_creatures_arc', 'SV 0.98i Creatures.arc (costume-dye PC skins)',
           'SVC_SV098I_CREATURES_ARC',
           'upstream/soulvizier_098i/Resources/Creatures.arc',

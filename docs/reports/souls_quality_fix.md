@@ -252,7 +252,10 @@ on-attack controller + is NOT waived + is NOT one amgoz1 shipped with an on-atta
 removes the controller from that set; `verify()` fail-louds if the SAME set is non-empty over the FINAL db
 (so a future mod-added controller on ANY soul - svc_uber or not - trips the gate). The SV098 arz is a
 required build input; the module resolves it (env `SVC_SV098_ARZ` or an upward search from the repo tree)
-and fail-louds if absent - never a silent skip.
+and fail-louds if absent - never a silent skip. [**2026-12-16 build108 (`BL-R262-DEBT-10`):** the upward search is
+gone. The legacy alias `SVC_SV098_ARZ` still wins when set (a non-file value now fails loud); otherwise the module
+resolves `check_build_inputs.resolve('sv098i_arz')` (`$SVC_SV098I_ARZ`, the in-repo cache, the main-checkout cache,
+md5-pinned) and a miss is a named stop.]
 
 **Pet.tpl safety:** touches only the item ring controller field - no pet record, no Monster.tpl->Pet.tpl
 copy, no `spawnObjectsTimeToLive` change. **Known minor residual** (NOT the reported bug): `carrioncrow_summon`
