@@ -121,6 +121,7 @@ REGISTRY = [
     'hunting_occult_improvements',  # build37: Will-approved H/O skill edits; runs late (was the
                                     # finalization-phase interim call) so it wins any collision
     'occult_hunting_r266',  # R-266 (build107) golden lane: Dark Invigoration, Darklings, Hunting icons
+    'darklings_link_r268',  # R-268 B (build109): Darklings link attack switched on (Will 2026-12-16 "yes turn it on and make it so each demon can cast it a bunch of times like 3-5 times max"; Will 2026-12-17 "Every 12 s (Recommended)" and "Any range (Recommended)"); repoints skillName9 (T07..T20) and specialAttackSkillName (T07..T19) to drx_demon_link_attack.dbr, cost 80000 -> 21 (NAMED DEFAULT R-268 1), tier 20 specialAttackRange LongRange -> AnyRange; expected S4b WARNs: records\skills\stealth\drxpet\drx_shadowdemon_07..20.dbr <- occult_hunting_r266, darklings_link_r268 (14 records)
     'hunting_stray_offtiles',  # R-266 GOLDEN-6b (build107): 4 Hunting stray single Off connector tiles
     'damage_display',       # build38: restore AE floating combat-text FontStyles on xpack
                             # gameengine (SV's pre-AE record lacks them; touches only gameengine)
@@ -1585,6 +1586,16 @@ REGISTRY = [
                             # every earlier writer. Gate: py tools/gate_recharge_display.py
                             # (integration: placed after mastery_wiring_b107 and b107_behaviour
                             # so the sweep reads every build107 writer; neither writes a stand-in)
+    'recharge_r268',        # build109 (R-268 A, Will 2026-12-16 'Fix the 3 outliers (Recommended)'):
+                            # drxheatshieldbuff / drxenergyshieldbuff skillCooldownTime 90 -> 60,
+                            # drxdarkcovenantbuff 100 -> 80. AFTER recharge_display on purpose: that
+                            # sweep removes SV's defensiveFear stand-in only while it equals the
+                            # cooldown; apply() refuses while one remains. Expected benign S4b WARNs:
+                            # recharge_display on all three buff records, aura_radius on
+                            # drxdarkcovenantbuff. Gate: py tools/gate_recharge_r268.py <arz>
+                            # Self test: py tools/patches/recharge_r268.py --selftest <arz>
+                            # Negative test: py tools/patches/recharge_r268.py --negtest <arz>
+    'mastery_growth_r268',  # build109 R-268 C (Will 2026-12-16, "Extend at same rate"): the 35 non-zero Str/Dex/Int/Life/Mana ladders of the nine Soulvizier masteries extended 40 -> 72 by rule P (ND-C1), Nature Dex level 40 = 60 (ND-C2), Hunting mana to 288 at 72 (Will 2026-12-17 "Extend to 288 (Recommended)"; 160 at 40 unchanged). Expected S4b collision WARN on records\skills\hunting\drxhuntingmastery.dbr with hunting_occult_improvements (H4 writes its 40-value characterMana first; this module extends it). Self test: py tools/patches/mastery_growth_r268.py --selftest <arz>; gate: py tools/gate_mastery_growth.py
     'visuals',              # build37: DB precondition invariant (writes nothing) - keep LAST
 ]
 
