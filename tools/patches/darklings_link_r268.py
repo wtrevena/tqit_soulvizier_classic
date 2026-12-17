@@ -2,8 +2,17 @@ r"""darklings_link_r268 - R-268 B: the Darklings link attack switched on (build1
 
 ORIGIN. Will, 2026-12-16, answer to question 2 (docs/WILL_RULINGS.md R-268, verbatim):
 "yes turn it on and make it so each demon can cast it a bunch of times like 3-5 times max".
-He named no mana cost and nothing else. Everything below that is not those words is a NAMED
+He named no mana cost and nothing else. Everything below that is not Will's words is a NAMED
 DEFAULT of the orchestrator (R-268 1), never Will's decision.
+
+Will, 2026-12-17, question dialog (local/b109/WILL_ANSWERS_1217.md, recorded under R-268):
+  - question 1 (cadence), his pick "Every 12 s (Recommended)": the 12 s recharge as built is
+    Will's pick. The mana cost 21 stays the orchestrator's NAMED DEFAULT: the question stated it
+    to him ("As built it costs 21 mana and fires about every 12 seconds") and he let it stand for
+    testing.
+  - question 2 (skill level 20 range), his pick "Any range (Recommended)", option text "At skill
+    level 20 the demon can fire it at any distance, like the lower levels.": tier 20's
+    specialAttackRange goes from ['LongRange'] to ['AnyRange'].
 
 VERIFIED STATE (build108 arz 6c2f73e1, asserted by apply() before any write):
   - the live demons are exactly records\skills\stealth\drxpet\drx_shadowdemon_01..20.dbr, the
@@ -17,12 +26,19 @@ VERIFIED STATE (build108 arz 6c2f73e1, asserted by apply() before any write):
   - the real record (LINK) is Skill_AttackSpellChaos with skillManaCost [80000.0] (one FLOAT
     value: SV's second off switch), skillCooldownTime [12.0], skillMaxLevel [20].
 
-WHAT THIS MODULE CHANGES (28 fields on 15 records):
+WHAT THIS MODULE CHANGES (29 fields on 15 records):
   1. skillName9 = LINK on tiers 07..20 (14 fields) and specialAttackSkillName = LINK on tiers
      07..19 (13 fields): SVAERA's route (NAMED DEFAULT ND-B3). No record is created at the
      'xxx' path and none is renamed (R-26). Existing STRING fields, no dtype passed.
   2. LINK skillManaCost [80000.0] -> [21.0] (NAMED DEFAULT ND-B1, R-268 1, cost): one value on
      the existing FLOAT field, no dtype passed, length stays 1.
+  3. tier 20 specialAttackRange ['LongRange'] -> ['AnyRange'] (Will, 2026-12-17, question 2):
+     the existing STRING field, no dtype passed. 'AnyRange' is the first entry of the engine
+     template's picklist (Toolset Templates.arc, templatebase/monsterskillmanager.tpl:
+     "AnyRange;ShortRange;MediumRange;LongRange", value ""), and base-game pets carry it (for
+     example records\skills\hunting\pet\monsterlure_02.dbr specialAttackRange). Tiers 07..19
+     keep NO specialAttackRange and are not given one; what the engine does with an absent
+     field is the template default, not checked in game.
 
 COST RATIONALE. For t = 7..20 the pools P_t run 63..102 (45 + 3(t-1)).
   - floor(63 / c) >= 3 needs c <= 21;
@@ -31,21 +47,25 @@ COST RATIONALE. For t = 7..20 the pools P_t run 63..102 (45 + 3(t-1)).
   at 15 percent cost reduction. It is one value, so it holds whether the engine uses
   skillLevel9 or level 1 for a pet's special attack (not proven from Game.dll). Casts: 3 at
   T07..T13 and 4 at T14..T20; at the 15 percent cut, 3 at T07 and 5 at T20.
-  CADENCE (NAMED DEFAULT ND-B2): "3-5 times max" is read as casts from the demon's own full
-  pool. The demons regenerate mana through their own Overflow aura (drx_petskill_cloak_01 ->
-  drx_demon_regen_buff, about 3.7 to 9.8 mana per second), which refills 44 to 118 mana per 12 s
-  recharge, so no mana cost can stop the casts at 5: in a long fight the attack recurs about
-  every 12 s. That is disclosed to Will (Q-LINK), not changed here.
+  CADENCE: "3-5 times max" is read as casts from the demon's own full pool (the orchestrator's
+  reading, ND-B2). The demons regenerate mana through their own Overflow aura
+  (drx_petskill_cloak_01 -> drx_demon_regen_buff, about 3.7 to 9.8 mana per second), which
+  refills 44 to 118 mana per 12 s recharge, so no mana cost can stop the casts at 5: in a long
+  fight the attack recurs about every 12 s. Will was told this on 2026-12-17 and picked
+  "Every 12 s (Recommended)": the 12 s cadence is his pick; the cost 21 stays the
+  orchestrator's named default, which he let stand for testing.
 
-TOUCHED BY NOTHING HERE: tiers 01..06; every specialAttackRange (tier 20 keeps ['LongRange'],
-asserted, never written; ND-B5 withdrawn); damage, decay, the 3 s sleep, the 12 s recharge,
+TOUCHED BY NOTHING HERE: tiers 01..06; specialAttackRange on tiers 07..19 (absent, asserted,
+never given one); damage, decay, the 3 s sleep, the 12 s recharge,
 delay 6, chance 100, skillLevel9; the Overflow aura; SV's 'xxx' sound switch-offs on
 drx_1stboom_chain_synergy, drx_petskill_boom and drx_petskill_boom_display (ND-B7); the dead
 duplicate tree records\skills\skills\stealth\drxpet\ (ND-B9; its own link record keeps 80000);
-the drxbackup copies. Pet.tpl hazard: only the skill fields skillName9 and
-specialAttackSkillName are written on pets.
+the drxbackup copies. Pet.tpl hazard: on pets only the skill fields skillName9 and
+specialAttackSkillName are written, plus the one specialAttackRange value on tier 20 that Will
+ordered on 2026-12-17.
 
-WAY BACK: set COST = 80000.0 and repoint the 27 fields to XXX (or drop the REGISTRY line).
+WAY BACK: set COST = 80000.0, repoint the 27 fields to XXX and set tier 20 back to RANGE20_OLD
+(or drop the REGISTRY line).
 
 Contract: patches-registry module (MODULE_NAME + apply(db, tags) + verify(db, tags)); runs
 directly after occult_hunting_r266. Standalone:
@@ -70,9 +90,10 @@ DEMON = r'records\skills\stealth\drxpet\drx_shadowdemon_%02d.dbr'
 DEMONS = tuple(DEMON % t for t in range(1, 21))
 LINK_TIERS = tuple(range(7, 21))           # tiers that carry the attack (ND-B4: not 01..06)
 SPECIAL_TIERS = tuple(range(7, 20))        # tiers whose specialAttackSkillName is repointed
-COST = 21.0                                # NAMED DEFAULT ND-B1 (R-268 1, cost)
+COST = 21.0                                # NAMED DEFAULT ND-B1 (R-268 1, cost); Will let it stand
 COST_WAS = 80000.0                         # SV's off switch, every lineage
-RANGE20 = 'LongRange'                      # asserted, never written (ND-B5 withdrawn)
+RANGE20_OLD = 'LongRange'                  # SV's tier 20 setting (build108)
+RANGE20_NEW = 'AnyRange'                   # Will 2026-12-17: "Any range (Recommended)"
 CAST_MIN, CAST_MAX = 3, 5                  # Will: "3-5 times max"
 COST_FACTORS = (1.0, 0.85)                 # 0 and Dark Covenant's maximum 15 percent cut
 POOL_BASE, POOL_STEP = 45.0, 3.0           # characterMana = 45 + 3(t-1), verified
@@ -195,8 +216,13 @@ def _prestate(db, R, demons, link):
             errs.append('tier %d skillLevel9 %r, expected INT [%d]'
                         % (t, None if lv is None else (lv.dtype, lv.values), t))
         rng = _vals(db, d, 'specialAttackRange')
-        if t == 20 and rng != [RANGE20]:
-            errs.append('tier 20 specialAttackRange %r, expected [%r]' % (rng, RANGE20))
+        if t == 20:
+            rtf = _tf(db, d, 'specialAttackRange')
+            if rtf is None or rtf.dtype != DATA_TYPE_STRING or \
+                    rng not in ([RANGE20_OLD], [RANGE20_NEW]):
+                errs.append('tier 20 specialAttackRange %r, expected one-value STRING [%r] '
+                            '(build108) or [%r] (applied)'
+                            % (None if rtf is None else (rtf.dtype, rng), RANGE20_OLD, RANGE20_NEW))
         if t < 20 and rng is not None:
             errs.append('tier %d carries specialAttackRange %r (expected absent)' % (t, rng))
         for f in ('skillName9', 'specialAttackSkillName'):
@@ -222,6 +248,10 @@ def _prestate(db, R, demons, link):
             v = _norm(_str1(db, demons[t], f))
             states['T%02d %s' % (t, f)] = ('before' if v == _norm(XXX) else
                                           ('after' if v == _norm(LINK) else 'other %r' % v))
+    rng20 = _vals(db, demons[20], 'specialAttackRange')
+    states['T20 specialAttackRange'] = ('before' if rng20 == [RANGE20_OLD] else
+                                        ('after' if rng20 == [RANGE20_NEW] else
+                                         'other %r' % (rng20,)))
     kinds = set(states.values())
     if kinds == {'before'}:
         return 'before'
@@ -245,7 +275,8 @@ def apply(db, tags=None):
         raise SystemExit('darklings_link_r268: COST %g does not give %d..%d casts:\n  %s'
                          % (COST, CAST_MIN, CAST_MAX, '\n  '.join(bad)))
     if state == 'after':
-        print('  already applied (idempotent no-op): 27 link fields name LINK, cost [%g]' % COST)
+        print('  already applied (idempotent no-op): 27 link fields name LINK, cost [%g], '
+              'tier 20 range [%r]' % (COST, RANGE20_NEW))
         return
     # (2) repoint the existing STRING fields, no dtype
     written = []
@@ -258,7 +289,10 @@ def apply(db, tags=None):
     # (3) the cost: a Python float onto the existing one-value FLOAT field, no dtype
     db.set_field(link, 'skillManaCost', float(COST))
     written.append((link, 'skillManaCost', [COST]))
-    # (4) tier 20's range is asserted in _prestate and never written
+    # (4) tier 20's range: the existing one-value STRING field, no dtype (Will 2026-12-17,
+    #     "Any range (Recommended)"); tiers 07..19 stay without the field
+    db.set_field(demons[20], 'specialAttackRange', RANGE20_NEW)
+    written.append((demons[20], 'specialAttackRange', [RANGE20_NEW]))
     # (5) re-read every written field
     for rec, f, want in written:
         tf = _tf(db, rec, f)
@@ -271,8 +305,11 @@ def apply(db, tags=None):
             raise SystemExit('darklings_link_r268: tier %d skillName9 dtype changed' % t)
     if _tf(db, link, 'skillManaCost').dtype != DATA_TYPE_FLOAT:
         raise SystemExit('darklings_link_r268: LINK skillManaCost dtype changed')
+    if _tf(db, demons[20], 'specialAttackRange').dtype != DATA_TYPE_STRING:
+        raise SystemExit('darklings_link_r268: tier 20 specialAttackRange dtype changed')
     print('  link attack ON: skillName9 -> LINK on tiers 07..20 (14), specialAttackSkillName -> '
-          'LINK on 07..19 (13); tier 20 range kept [%r]' % RANGE20)
+          'LINK on 07..19 (13); tier 20 range [%r] -> [%r] (Will 2026-12-17)'
+          % (RANGE20_OLD, RANGE20_NEW))
     print('  LINK skillManaCost [%g] -> [%g] (NAMED DEFAULT R-268 1); casts from a full pool: '
           'T07 %d, T13 %d, T14 %d, T20 %d; at -15%%: T07 %d, T20 %d' % (
               COST_WAS, COST, casts(pools[7], COST, 1.0), casts(pools[13], COST, 1.0),
@@ -334,8 +371,9 @@ def problems(db):
             out.append('tier %d skillLevel9 %r, expected INT [%d]'
                        % (t, None if lv is None else (lv.dtype, lv.values), t))
         rng = _vals(db, d, 'specialAttackRange')
-        if t == 20 and rng != [RANGE20]:
-            out.append('tier 20 specialAttackRange %r, expected [%r]' % (rng, RANGE20))
+        if t == 20 and rng != [RANGE20_NEW]:
+            out.append('tier 20 specialAttackRange %r, expected [%r] (Will 2026-12-17)'
+                       % (rng, RANGE20_NEW))
         if t < 20 and rng is not None:
             out.append('tier %d specialAttackRange %r, expected absent' % (t, rng))
     cost = _tf(db, link, 'skillManaCost')
@@ -358,8 +396,8 @@ def verify(db, tags=None):
     if p:
         raise SystemExit('darklings_link_r268 verify FAIL:\n  ' + '\n  '.join(p))
     print('  darklings_link_r268 verify OK (tiers 07..20 wired to LINK, 01..06 without, tier 20 '
-          'range LongRange, cost gives %d..%d casts at both readings and both factors)'
-          % (CAST_MIN, CAST_MAX))
+          'range %s, cost gives %d..%d casts at both readings and both factors)'
+          % (RANGE20_NEW, CAST_MIN, CAST_MAX))
 
 
 # --------------------------------------------------------------- __main__ ---
@@ -413,8 +451,8 @@ def _negtest(arz_path):
         ('tier 10 specialAttackSkillName = drx_petskill_boom.dbr', DEMON % 10,
          'specialAttackSkillName', r'records\skills\stealth\drxpet\drx_petskill_boom.dbr', None,
          True),
-        ('tier 20 specialAttackRange = AnyRange', DEMON % 20, 'specialAttackRange', 'AnyRange',
-         None, True),
+        ('tier 20 specialAttackRange back to LongRange', DEMON % 20, 'specialAttackRange',
+         RANGE20_OLD, None, True),
         ('GREEN: dead duplicate skills\\skills\\...\\drx_shadowdemon_13 skillName9 = XXX',
          r'records\skills\skills\stealth\drxpet\drx_shadowdemon_13.dbr', 'skillName9', XXX,
          DATA_TYPE_STRING, False),

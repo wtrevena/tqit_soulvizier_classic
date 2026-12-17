@@ -5,6 +5,12 @@ Will, 2026-12-16 (docs/WILL_RULINGS.md R-268, verbatim): "yes turn it on and mak
 demon can cast it a bunch of times like 3-5 times max". The mana cost 21 and the reading of
 "3-5 times max" as casts from a full pool are NAMED DEFAULTS of the orchestrator (R-268 1), not
 Will's; they are pinned here as single constants so one answer from Will changes one constant.
+Will, 2026-12-17 (question dialog, local/b109/WILL_ANSWERS_1217.md): question 1, his pick
+"Every 12 s (Recommended)": the 12 s recharge (COOLDOWN_PIN) is his pick; the cost 21 stays the
+orchestrator's named default, which the question stated to him and which he let stand for
+testing. Question 2, his pick "Any range (Recommended)" ("At skill level 20 the demon can fire it
+at any distance, like the lower levels."): tier 20 specialAttackRange is pinned to ['AnyRange'],
+basis WILL (RANGE20_PIN).
 
 Scope is exactly the 20 DEMONS (records\skills\stealth\drxpet\drx_shadowdemon_01..20.dbr, asserted
 equal to drxdarklings.dbr spawnObjects); never a substring scan over the record names. Records
@@ -28,15 +34,16 @@ records from constants, never through a tier's skillName9: K1 alone judges the w
               (1 + modifier / 100) at the tier's skillLevel3; past the end of an array the last
               value is held, an inference). This is the cadence disclosure: Overflow refills more
               than one cast per 12 s, so the attack recurs about every 12 s (ND-B2).
-  K4 CADENCE  LINK skillCooldownTime == [12.0]; specialAttackDelay [6.0] and specialAttackChance
-              [100.0] on 07..20; tier 20 specialAttackRange == ['LongRange'], absent on 07..19.
+  K4 CADENCE  LINK skillCooldownTime == [12.0] (Will's pick 2026-12-17); specialAttackDelay [6.0]
+              and specialAttackChance [100.0] on 07..20; tier 20 specialAttackRange ==
+              ['AnyRange'] (basis WILL, 2026-12-17), absent on 07..19.
   K5 ASSETS   walked from the LINK constant: Class Skill_AttackSpellChaos; chaosBeamName is a
               ChaosBeam record whose Shader and Texture resolve; skillHitSound and
               skillSwipeSound are SoundPak records with no 'xxx' prefix and every soundNameN file
               resolves; targetFxPakName is an FxPak whose every particleEffectNames record
               resolves to a .pfx effectFile that resolves; skillUp/DownBitmapName resolve; every
               tier's mesh, baseTexture and unarmedSpellAttackAnim resolve.
-  CONTROL     the shipped build108 arz (6c2f73e1) is RED on K1 and K2.
+  CONTROL     the shipped build108 arz (6c2f73e1) is RED on K1, K2 and K4 (tier 20 LongRange).
 
 API   validate(arz_path, mod_resources=None, game_dir=None, require_assets=True) -> int
       K1..K4 always run; K5 runs when mod_resources and game_dir are given. When they are
@@ -68,10 +75,10 @@ DEAD_DEMON_13 = r'records\skills\skills\stealth\drxpet\drx_shadowdemon_13.dbr'
 COST_PIN = [21.0]            # NAMED DEFAULT R-268 1 (darklings_link_r268.COST)
 CAST_MIN, CAST_MAX = 3, 5    # Will: "3-5 times max"
 COST_FACTORS = (1.0, 0.85)   # 0 and Dark Covenant's maximum 15 percent cost cut
-COOLDOWN_PIN = [12.0]        # ND-B6: the lineage recharge, unchanged
+COOLDOWN_PIN = [12.0]        # lineage recharge; Will 2026-12-17: "Every 12 s (Recommended)"
 DELAY_PIN = [6.0]
 CHANCE_PIN = [100.0]
-RANGE20_PIN = ['LongRange']  # ND-B5 withdrawn: tier 20 keeps SV's range (Q-LINK asks Will)
+RANGE20_PIN = ['AnyRange']   # basis WILL: 2026-12-17, his pick "Any range (Recommended)"
 LINK_CLASS = 'Skill_AttackSpellChaos'
 # build108 drx_demon_regen_buff arrays (float32 as decoded); K3 holds them
 OVERFLOW_REGEN = (1.0, 1.2000000476837158, 1.399999976158142, 1.600000023841858,
@@ -461,8 +468,8 @@ def negtest(arz_path, mod_resources, game_dir):
         (9, 'K3', 'T10 characterManaRegen [1.0]', DEMON % 10, setv('characterManaRegen', [1.0])),
         (10, 'K3', 'drx_demon_regen_buff characterManaRegen[0] = 1.5', OVERFLOW_BUFF, regen0),
         (11, 'K4', 'LINK skillCooldownTime [6.0]', LINK, setv('skillCooldownTime', [6.0])),
-        (12, 'K4', "T20 specialAttackRange ['AnyRange']", DEMON % 20,
-         setv('specialAttackRange', ['AnyRange'])),
+        (12, 'K4', "T20 specialAttackRange back to ['LongRange']", DEMON % 20,
+         setv('specialAttackRange', ['LongRange'])),
         (13, 'K4', "specialAttackRange ['LongRange'] added on T10 (new field)", DEMON % 10,
          setv('specialAttackRange', ['LongRange'], DATA_TYPE_STRING)),
         (14, 'K5', 'LINK chaosBeamName -> a missing record', LINK,
