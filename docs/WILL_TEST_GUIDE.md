@@ -1,12 +1,12 @@
 # WILL'S TEST GUIDE - build40-dev bosses + SV areas (Helos traveler hub; deployed to DEV + DEV2 2026-07-14)
 
-> # BUILD108 - TWO EARTH TOOLTIP FIXES (R-267; 2026-12-16: integrated on branch `fix/mastery-b108`, NOT yet on DEV, NOT yet on Steam)
+> # BUILD108 - TWO EARTH TOOLTIP FIXES (R-267; 2026-12-16: vetted, merged to main, ON DEV (Custom Quest SoulvizierClassicDEV), NOT yet on Steam)
 >
-> **Where it stands:** build108 is put together and waits for one more independent check. **It is NOT on DEV and NOT on Steam yet**; this line will say so when it is. Nothing in build108 has been seen in game by anyone.
+> **Where it stands:** build108 passed its independent checks and is **ON DEV now** (Custom Quest SoulvizierClassicDEV). **It is NOT on Steam yet**; this line will say so when it is. Nothing in build108 has been seen in game by anyone. **Before you test: fully quit the game and restart Steam.**
 >
 > **What changes for a player: two tooltip texts in the Earth mastery, nothing else.** The game database is byte for byte the build107 one, so no number, skill, item or monster changes. The rest of build108 is checking and shipping tools.
 >
-> **What to look at (once it is on DEV or Steam; fully quit the game and restart Steam first):**
+> **What to look at (on DEV now, or on Steam once it is there; fully quit the game and restart Steam first):**
 >
 > 1. **Flare** (the upgrade of Rupture in the Earth tree): hover it. It should now read: *Increases fire damage on staff and thrown attacks, turning the caster's weapon into an instrument of destruction.* It used to say staff attacks only, while Rupture itself works with a staff or a thrown weapon.
 > 2. **Barrage** (the other upgrade of Rupture): hover it. It should now read: *Adds burn damage and a chance to pass through enemies to Rupture's staff and thrown attacks.* It no longer promises a lower cost: the skill never had a cost cut. (SVAERA's version does cut the cost; adding that would be a balance change, so it waits for your word.)

@@ -537,6 +537,8 @@ Will's go-aheads of 2026-12-14 (`docs/WILL_RULINGS.md` R-265, R-266) fix the bui
 
 ## 7) BUILD108 (R-267; integrated on `fix/mastery-b108` 2026-12-16, NOT vetted as an integration, NOT on `main`, NOT on DEV, NOT shipped)
 
+[2026-12-16 ship-prep: the integration is vetted GO, merged to local `main` as `9f13628`, ON DEV and packaged, NOT on Steam, not pushed, not tagged; the heading above was true when written. Record: BUILD108-DEV GATE RECORD in `docs/BACKLOG.md`.]
+
 Text only; the arz is build107's `6c2f73e1` byte for byte, so no record, slot, value or path changes in any tree. Both texts are NAMED DEFAULT wordings of the orchestrator (R-267 AS IMPLEMENTED items 3 and 4 in `docs/WILL_RULINGS.md`, ways back there); nothing seen in game. Full record: `docs/BACKLOG.md` BUILD108 INTEGRATION block.
 
 - **Earth (slot 3):** Flare (`records\skills\earth\drxflamesurge_flamearch.dbr`, the modifier of SV's Rupture) tag `tagFlareDESC`: SV's "Increases fire damage on staff attacks, turning the caster's staff into an instrument of destruction." -> "Increases fire damage on staff and thrown attacks, turning the caster's weapon into an instrument of destruction." (text, NAMED DEFAULT; follows Rupture's Staff + RangedOneHand flags; `BL-R266-TEXT-6`).
