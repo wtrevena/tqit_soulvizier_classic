@@ -72,6 +72,22 @@ THE INVARIANTS (per live button, then per tree)
                       buffSkillName (the ALT arm). The Rune Golem was drawn on row 4 with
                       skillTier 5 (lit at 16, refusing points until 24); gate_unlock_alignment
                       reads panes 1-9 only, so nothing saw it. Vanilla AE: 0 findings.
+  BL-R262-DEBT-8 (build108), the four blind spots closed (0 hits on build107 6c2f73e1 and on
+  vanilla AE when added):
+  L14 POSITION_MISSING  a button without bitmapPositionX or bitmapPositionY (the engine has
+                      no cell to draw it on).
+  L15 OFF_LATTICE_OVERLAP  a button off the (x, y) cell lattice (x 128..628 step 100, y 403..31
+                      step 62) whose 40 x 40 box overlaps another button's box. 40 x 40 is the
+                      measured size of the skill button frame (InGameUI\SkillButtonBorder*01.tex,
+                      base InGameUI.arc), the box is anchored at (x, y). The mastery button at
+                      (29, 459) is off the lattice by design and overlaps nothing. Two buttons
+                      on the SAME cell stay L6 DUPCELL.
+  L16 NAME_TEXT_EMPTY  the display name tag resolves (L4) but its text is empty or only
+                      whitespace: a nameless node.
+  L17 MAXLEVEL        the skill's skillMaxLevel, read from the skill or (when it carries none)
+                      recursively through petSkillName / buffSkillName (5 vanilla pet
+                      modifiers keep it two levels down), is missing or below 1: a node that
+                      can never take a point.
   Structural: PANE_MISSING / NO_TREE (a live pane or its tree does not resolve) always fail.
   L10..L13, L9b (build107 LAYOUT-5): the DRAWING arms (modifier column, connector lines read
                       from the buff / pet record, duplicate pictures, recursive tier) live in
@@ -156,6 +172,8 @@ CONTROL_SIGNATURES = {'build103': CONTROL_SIGNATURE | _SYLVAN_SIG,
 _ROW_FROM_Y = {403: 1, 341: 2, 279: 3, 217: 4, 155: 5, 93: 6, 31: 7}
 _COL_FROM_X = {128: 1, 228: 2, 328: 3, 428: 4, 528: 5, 628: 6}
 _TIER_THRESHOLD = {1: 1, 2: 4, 3: 10, 4: 16, 5: 24, 6: 32, 7: 40}
+# L15: the measured skill button frame (InGameUI\SkillButtonBorder*01.tex is 40 x 40 px)
+_BUTTON_BOX = 40
 
 
 def norm(s):
@@ -359,6 +377,25 @@ def display_source(ov, sf, depth=0):
     return sf
 
 
+def deep_max_level(ov, sf, depth=0):
+    """(skillMaxLevel, chain): the skill's own value, else the first one found along
+    petSkillName / buffSkillName, recursively (depth <= 5). (None, []) when none is set."""
+    v = _first(sf.get('skillMaxLevel'))
+    if v is not None:
+        return v, []
+    if depth > 5:
+        return None, []
+    for via in ('petSkillName', 'buffSkillName'):
+        r = _first(sf.get(via))
+        rf = ov.fields(r) if r else None
+        if not rf:
+            continue
+        v, chain = deep_max_level(ov, rf, depth + 1)
+        if v is not None:
+            return v, [r] + chain
+    return None, []
+
+
 def _tree_slots(tf):
     out = {}
     for k, v in tf.items():
@@ -437,6 +474,13 @@ def run(ov, tags, resolver, intended=None):
                            slot=None, name='', name_tag='', up='', down='', tier=None,
                            req=None, maxl=None, dep='', status=[])
                 prow.append(row)
+                # L14 POSITION_MISSING (BL-R262-DEBT-8 d)
+                if x is None or y is None:
+                    F(pn, pane, 'POSITION_MISSING', b, '%s has no %s (the engine has no cell to '
+                      'draw it on)' % (tail, ' / '.join(k for k, v in (('bitmapPositionX', x),
+                                                                       ('bitmapPositionY', y))
+                                                         if v is None)), wl)
+                    row['status'].append('POSITION_MISSING')
                 if not sn:
                     F(pn, pane, 'SKILL_EMPTY', b, 'button has an empty skillName', wl)
                     row['status'].append('SKILL_EMPTY')
@@ -491,6 +535,24 @@ def run(ov, tags, resolver, intended=None):
                     F(pn, pane, 'NAME_UNRESOLVED', sn, '%s -> %s name tag %r is not in the Text'
                       % (tail, sn, dn), wl)
                     row['status'].append('NAME_UNRESOLVED')
+                elif not str(tags.get(dn) or '').strip():
+                    # L16 NAME_TEXT_EMPTY (BL-R262-DEBT-8 b): the tag resolves to no text
+                    F(pn, pane, 'NAME_TEXT_EMPTY', sn, '%s -> %s name tag %r resolves to empty '
+                      'text %r (a nameless node)' % (tail, sn, dn, tags.get(dn)), wl)
+                    row['status'].append('NAME_TEXT_EMPTY')
+                # L17 MAXLEVEL (BL-R262-DEBT-8 c): skillMaxLevel >= 1, read recursively
+                _ml, _mlc = deep_max_level(ov, sf)
+                try:
+                    _ml_ok = _ml is not None and int(_ml) >= 1
+                except (TypeError, ValueError):
+                    _ml_ok = False
+                if not _ml_ok:
+                    F(pn, pane, 'MAXLEVEL', sn, '%s -> %s skillMaxLevel is %s%s (the node can '
+                      'never take a point)' % (tail, sn, 'missing' if _ml is None else repr(_ml),
+                                               (' (read via %s)' % ' -> '.join(
+                                                   str(c).rsplit('\\', 1)[-1] for c in _mlc))
+                                               if _mlc else ''), wl)
+                    row['status'].append('MAXLEVEL')
                 desc = _first(src.get('skillBaseDescription')) or ''
                 if desc and desc not in tags:
                     F(pn, pane, 'DESC_UNRESOLVED', sn, '%s -> %s description tag %r is not in '
@@ -511,6 +573,24 @@ def run(ov, tags, resolver, intended=None):
                     for r in prow:
                         if (r['x'], r['y']) == (x, y):
                             r['status'].append('DUPCELL')
+            # L15 OFF_LATTICE_OVERLAP (BL-R262-DEBT-8 a): a button off the cell lattice must
+            # not overlap another button (same-cell stacking is L6 DUPCELL above)
+            placed = [r for r in prow
+                      if isinstance(r['x'], (int, float)) and isinstance(r['y'], (int, float))]
+            for r in placed:
+                if r['x'] in _COL_FROM_X and r['y'] in _ROW_FROM_Y:
+                    continue
+                hits = ['%s @(%s,%s)' % (o['button'].rsplit('\\', 1)[-1], o['x'], o['y'])
+                        for o in placed
+                        if o is not r and (o['x'], o['y']) != (r['x'], r['y'])
+                        and abs(o['x'] - r['x']) < _BUTTON_BOX and abs(o['y'] - r['y']) < _BUTTON_BOX]
+                if hits:
+                    F(pn, pane, 'OFF_LATTICE_OVERLAP', r['button'], '%s @(%s,%s) is off the cell '
+                      'lattice (x %s, y %s) and its %dx%d box overlaps %s'
+                      % (r['button'].rsplit('\\', 1)[-1], r['x'], r['y'],
+                         'on' if r['x'] in _COL_FROM_X else 'OFF', 'on' if r['y'] in _ROW_FROM_Y else 'OFF',
+                         _BUTTON_BOX, _BUTTON_BOX, ', '.join(hits)), wl)
+                    r['status'].append('OFF_LATTICE_OVERLAP')
             for s, bl in shown.items():
                 if len(bl) > 1:
                     F(pn, pane, 'DUPSKILL', s, '%d buttons draw %s: %s' % (len(bl), s, bl), wl)
@@ -719,6 +799,17 @@ def negtest(arz_path, text_arc, mod_resources, game_dir):
             p[norm(rec)] = None
         return m
 
+    def m_pop(rec, field):
+        def m(p):
+            f = p.setdefault(norm(rec), pf(rec))
+            f.pop(field, None)
+        return m
+
+    LD_TAG = ov.f1(LD, 'skillDisplayName')
+    if not LD_TAG or LD_TAG not in tags:
+        raise SystemExit('negtest: Lucid Dream\'s name tag %r does not resolve (the L16 plant '
+                         'needs it)' % LD_TAG)
+
     # want = {(pane, kind)}: the plant must turn exactly that pane RED with that kind
     # (pane 0 = the STALE-exception arm). Kinds are read over EVERY pane (R-263 widened
     # the filter beyond pane 9 for the Runemaster plants).
@@ -745,6 +836,15 @@ def negtest(arz_path, text_arc, mod_resources, game_dir):
         ('R-263: golem name tag unresolved', m_field(_GOLEM, 'skillDisplayName', 'x2tagNoSuchGolemR263'), {(10, 'NAME_UNRESOLVED')}, {}),
         ('R-263: golem down icon unresolved', m_field(_GOLEM, 'skillDownBitmapName', r'_DRX_Textures\Xpack2\UI\skills\runemaster\nosuch_r263.tex'), {(10, 'ICON')}, {}),
         ('L9 ALT: Sylvan Protection pet tier 6 -> 5 (drawn on row 6, R-265)', m_field(_rw_pet, 'skillTier', 5), {(8, 'TIER_ROW')}, {}),
+        # BL-R262-DEBT-8 (build108): the four blind-spot arms
+        ('L14: Lucid Dream button loses bitmapPositionY', m_pop(S15, 'bitmapPositionY'), {(9, 'POSITION_MISSING')}, {}),
+        ('L14: Lucid Dream button loses bitmapPositionX', m_pop(S15, 'bitmapPositionX'), {(9, 'POSITION_MISSING')}, {}),
+        ('L15: Lucid Dream button off-lattice x 300 (overlaps the 328,31 button)', m_field(S15, 'bitmapPositionX', 300), {(9, 'OFF_LATTICE_OVERLAP')}, {}),
+        ('L16: Lucid Dream name tag resolves to empty text', lambda p: None, {(9, 'NAME_TEXT_EMPTY')},
+         {'__tags__': {LD_TAG: '  '}}),
+        ('L17: Lucid Dream skillMaxLevel 0', m_field(LD, 'skillMaxLevel', 0), {(9, 'MAXLEVEL')}, {}),
+        ('L17: Lucid Dream skillMaxLevel removed (no pet / buff chain)', m_pop(LD, 'skillMaxLevel'), {(9, 'MAXLEVEL')}, {}),
+        ('L17 deep: Sylvan Protection pet skill skillMaxLevel 0', m_field(_rw_pet, 'skillMaxLevel', 0), {(8, 'MAXLEVEL')}, {}),
     ]
     findings0, _ = run(ov, tags, res, intended)
     rc0, _ = report(findings0, EXCEPTIONS, 'NEGTEST baseline (unplanted) ' + str(arz_path))
@@ -755,8 +855,11 @@ def negtest(arz_path, text_arc, mod_resources, game_dir):
         mutate(patch)
         ovp = ov.with_patch(patch)
         exc = dict(EXCEPTIONS)
+        extra_exc = dict(extra_exc)
+        tag_patch = extra_exc.pop('__tags__', None)
         exc.update(extra_exc)
-        fs, _ = run(ovp, tags, res, intended_visible(ovp) if patch else intended)
+        tg = {**tags, **tag_patch} if tag_patch else tags
+        fs, _ = run(ovp, tg, res, intended_visible(ovp) if patch else intended)
         failing, _, _, stale = classify(fs, exc)
         kinds = {(f.pane_no, f.kind) for f in failing} | ({(0, 'STALE')} if stale else set())
         red = bool(failing or stale)

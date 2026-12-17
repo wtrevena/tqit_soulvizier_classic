@@ -1,4 +1,25 @@
-"""audit_mastery_ui - exhaustive mastery/skill-tree UI audit of a built arz.
+"""audit_mastery_ui - RETIRED as a command (BL-R262-DEBT-5, BL-R266-LAYOUT-9 (a), build108).
+
+Run as a script it REFUSES (exit 2) and points at tools/gate_mastery_live_panes.py, the gate
+of record for the panes the game draws. Why: `collect()` scans the panes the MOD writes
+(`records\\ingameui\\player skills\\mastery N\\skillNN.dbr`, Dream
+`records\\xpack\\ui\\skills\\mastery 9\\`), not the live AE panes (the HUD chain
+`hud_x3 -> xpack4 skillswindow -> xpack3 mastery N panectrl`, R-262), so it reported
+buttons the game never draws (the Storm skill25 "record MISSING" hit: b77 delisted that
+button from every live Storm pane) and missed the ones it does. Its ICON arm flagged every
+`_DRX_Textures\\...` icon as unresolvable (a stale b38 heuristic); the live-pane gate resolves
+icons through the shipped arcs with the engine's archive rule (L5) instead. On build107
+6c2f73e1 the retired command printed 5 ICON hits, all false: four `_DRX_Textures` icons and
+the Storm skill25 record.
+
+The helpers below (DB, collect, canon, family_root, genuine, COLS, ROW_TIER, NAMES) stay
+importable, unchanged, because tools/build_connection_maps.py and tools/mastery_conn_model.py
+(standalone analysis scripts, not build gates) import them. They carry the same non-live-pane
+caveat.
+
+The original description follows (historical).
+
+audit_mastery_ui - exhaustive mastery/skill-tree UI audit of a built arz.
 
 Audits EVERY mastery (1-8 classic + 9 Dream) against the vanilla-derived laws in
 docs/reports/mastery_ui_invariants.md (as CORRECTED by this lane - the connector is
@@ -363,7 +384,23 @@ def dump_tables(gold, out):
                           conn_flag(n), root[:20], ' '.join(v)))
 
 
+RETIRED_MESSAGE = (
+    "audit_mastery_ui: RETIRED (BL-R262-DEBT-5, build108). This audit reads the panes the mod "
+    "writes, not the panes the game draws, and its icon check flags every _DRX_Textures icon "
+    "falsely. Use the gate of record for the live AE panes instead:\n"
+    "  py tools/gate_mastery_live_panes.py <mod.arz> <mod Text.arc> <mod Resources dir> "
+    "<game dir> [--table N]\n"
+    "and for line / column / picture drawing:\n"
+    "  py tools/gate_mastery_layout.py <mod.arz> <game dir> [--explain N]")
+
+
 def main():
+    print(RETIRED_MESSAGE, file=sys.stderr)
+    return 2
+
+
+def _retired_main():
+    """The pre-build108 command body, kept for reference only; main() no longer calls it."""
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     table_mode = '--table' in sys.argv
     gp = Path(args[0]) if len(args) > 0 else DEF_GOLD
@@ -397,4 +434,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
