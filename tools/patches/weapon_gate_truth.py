@@ -148,6 +148,12 @@ MODULE_NAME = "B100: weapon/hand gate honesty (Blade Mastery + Parry tooltips)"
 # ── the records this wave contracts ────────────────────────────────────────
 BLADE_MASTERY = r'records\skills\stealth\drx_dual_blade.dbr'
 PARRY = r'records\skills\warfare\drxdodge attack.dbr'
+# build108: the Earth Rupture family (SV's Rupture pair and the b38 graft pair).
+RUPTURE_SV = r'records\skills\earth\drxflamesurge.dbr'
+RUPTURE_SV_FLARE = r'records\skills\earth\drxflamesurge_flamearch.dbr'
+RUPTURE_SV_BARRAGE = r'records\skills\earth\drxflamesurge_barrage.dbr'
+FLAME_SURGE = r'records\skills\earth\drxrupture.dbr'
+FLAME_SURGE_ARCH = r'records\skills\earth\drxrupture_flare.dbr'
 
 PARRY_SHARED_TAG = 'tagSkillDescription192'   # shared with a Nature pet dodge skill
 PARRY_OWN_TAG = 'tagParryDESC'                # mod-owned, authored in build_text_arc
@@ -176,6 +182,59 @@ CONTRACT = {
         'meleeOnly': 0,
         'tag': PARRY_OWN_TAG,
         'clauses': (CLAUSE_DUAL_WIELD,),
+    },
+    # ── build108 BL-R266-TEXT-6 / TEXT-13: the Earth Rupture family ────────────
+    # Adopts the two Rupture pairs into the contract (closes the CONTRACT half of
+    # BL-b100-DEBT-1). Record facts on build107 (arz 6c2f73e1): drxflamesurge and
+    # drxflamesurge_barrage take Staff=1 + RangedOneHand=1 (thrown), Bow=0;
+    # drxrupture and drxrupture_flare take Staff=1 + Bow=1, RangedOneHand=0; no
+    # record of the five is dual-wield or melee gated. A weapon-set change on any
+    # of them reds the DB build here and the Text build in
+    # tools/validate_weapon_gate_text.py until the record, this CONTRACT and the
+    # tooltip move together (tied to Will's open Rupture question, Q5).
+    # Optional key 'gate_record': read the gate from that record instead of the
+    # contracted record itself (the Flare modifier carries no weapon flags; it
+    # rides its parent Rupture's gate). The tag is always read from the record.
+    RUPTURE_SV: {
+        'label': 'Earth - Rupture (SV)',
+        'weapons': frozenset({'Staff', 'RangedOneHand'}),
+        'dualWieldOnly': 0,
+        'meleeOnly': 0,
+        'tag': 'tagRuptureDESC',
+        'clauses': ('(Staff or Thrown)',),
+    },
+    RUPTURE_SV_FLARE: {
+        'label': 'Earth - Flare (Rupture modifier)',
+        'weapons': frozenset({'Staff', 'RangedOneHand'}),
+        'dualWieldOnly': 0,
+        'meleeOnly': 0,
+        'tag': 'tagFlareDESC',
+        'gate_record': RUPTURE_SV,
+        'clauses': ('staff and thrown attacks',),
+    },
+    RUPTURE_SV_BARRAGE: {
+        'label': 'Earth - Barrage (Rupture modifier)',
+        'weapons': frozenset({'Staff', 'RangedOneHand'}),
+        'dualWieldOnly': 0,
+        'meleeOnly': 0,
+        'tag': 'tagBarrageDESC',
+        'clauses': ('staff and thrown attacks',),
+    },
+    FLAME_SURGE: {
+        'label': 'Earth - Flame Surge (graft)',
+        'weapons': frozenset({'Staff', 'Bow'}),
+        'dualWieldOnly': 0,
+        'meleeOnly': 0,
+        'tag': 'tagSVCFlameSurgeDESC',
+        'clauses': ('(Staff or Bow)',),
+    },
+    FLAME_SURGE_ARCH: {
+        'label': 'Earth - Flame Arch (Flame Surge modifier)',
+        'weapons': frozenset({'Staff', 'Bow'}),
+        'dualWieldOnly': 0,
+        'meleeOnly': 0,
+        'tag': 'tagSVCFlameArchDESC',
+        'clauses': ('staff and bow attacks',),
     },
 }
 
@@ -240,6 +299,18 @@ def gate_of(db, rec):
     return (frozenset(w for w in WEAPON_FLAGS if _flag(db, rec, w)),
             _flag(db, rec, 'dualWieldOnly'),
             _flag(db, rec, 'meleeOnly'))
+
+
+def gate_source(rec, spec):
+    """The record whose weapon flags govern a contracted record: its CONTRACT
+    'gate_record' when present (a modifier riding its parent's gate), else itself."""
+    return spec.get('gate_record') or rec
+
+
+def contract_gate_of(db, rec, spec):
+    """gate_of() read from gate_source(rec, spec). The one gate lookup both
+    halves use (find_gate_drift here, validate() in validate_weapon_gate_text)."""
+    return gate_of(db, gate_source(rec, spec))
 
 
 def player_surface_skills(db):
@@ -326,11 +397,16 @@ def find_gate_drift(db):
         if not db.has_record(rec):
             out.append((rec, f"{spec['label']}: contracted record MISSING"))
             continue
-        got = gate_of(db, rec)
+        src = gate_source(rec, spec)
+        if src != rec and not db.has_record(src):
+            out.append((rec, f"{spec['label']}: gate record {src} MISSING"))
+            continue
+        got = contract_gate_of(db, rec, spec)
         want = (spec['weapons'], spec['dualWieldOnly'], spec['meleeOnly'])
         if got != want:
+            via = f" (gate read from {src})" if src != rec else ""
             out.append((rec, (
-                f"{spec['label']}: gate changed - weapons "
+                f"{spec['label']}: gate changed{via} - weapons "
                 f"{sorted(want[0])} -> {sorted(got[0])}, dualWieldOnly "
                 f"{want[1]} -> {got[1]}, meleeOnly {want[2]} -> {got[2]}. The "
                 f"shipped tooltip ({spec['tag']}) says: "
