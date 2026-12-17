@@ -2859,14 +2859,26 @@ def apply_mastery_wave1_boosts(db: ArzDatabase):
            f"earthmastery mana anchors {mn and (mn[0], mn[39])} != (8, 320)")
     db.set_field(EM, 'characterMana',
                  [float(12 * (i + 1)) for i in range(40)] + mn[40:])
-    expect(arr(EM, 'characterSpellCastSpeed') in (None, [0.0]),
-           "earthmastery already grants cast speed")
-    db.set_field(EM, 'characterSpellCastSpeed',
+    # build109 (Will's report of 2026-12-17: Earth "gives one base movement speed
+    # and it is doubling the movement speed"): the approved design is PERCENT
+    # (+20% cast speed, +12% run speed at ML40), but this block wrote the FLAT
+    # creature fields characterSpellCastSpeed / characterRunSpeed. The same
+    # numbers now go to the percent ...Modifier fields; the flat fields are no
+    # longer written and keep the Soulvizier 0.98i state ([0.0]). The percent
+    # fields exist on the SV 0.98i record ([0.0], FLOAT), so set_field gets no
+    # dtype. 40 values each; after ML40 the last value holds.
+    # Way back (the build108 defect): write the flat fields again.
+    for fld in ('characterSpellCastSpeed', 'characterRunSpeed',
+                'characterSpellCastSpeedModifier', 'characterRunSpeedModifier'):
+        expect(arr(EM, fld) in (None, [0.0]),
+               f"earthmastery {fld} already set ({arr(EM, fld)}), expected empty")
+    db.set_field(EM, 'characterSpellCastSpeedModifier',
                  [round(0.5 * (i + 1), 1) for i in range(40)])
-    db.set_field(EM, 'characterRunSpeed',
+    db.set_field(EM, 'characterRunSpeedModifier',
                  [round(0.3 * (i + 1), 1) for i in range(40)])
-    print("  EARTH drxearthmastery: mana 8..320 -> 12..480; +castSpeed 0..20%; "
-          "+runSpeed 0..12% (ML1-40)")
+    print("  EARTH drxearthmastery: mana 8..320 -> 12..480; +castSpeed 0.5..20% "
+          "(characterSpellCastSpeedModifier); +runSpeed 0.3..12% "
+          "(characterRunSpeedModifier) (ML1-40; flat fields left at SV state)")
 
     ML = r'records\skills\earth\drxeruption_moltenlava.dbr'
     expect(arr(ML, 'offensiveTotalResistanceReductionPercentMin') in (None, [0.0]),
