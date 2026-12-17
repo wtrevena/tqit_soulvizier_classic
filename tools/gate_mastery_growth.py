@@ -7,8 +7,10 @@ base arz, so it runs in every build layout.
 
 THE 35 IN-SCOPE LADDERS are the SPEC_PIN table below (one line per ladder, the
 build108 6c2f73e1 values as little-endian float32 bytes in hex; Nature
-characterDexterity has 39 values). Taking one ladder out again (for example Hunting
-characterMana, ND-C4) is one line here and one entry in the module's SPEC.
+characterDexterity has 39 values). Taking one ladder out again is one line here and
+one entry in the module's SPEC. Hunting characterMana (ND-C4) is extended to 288 at
+mastery level 72 by Will, 2026-12-17, his pick "Extend to 288 (Recommended)"; 160 at
+mastery level 40 is unchanged.
 
 RULE P (ND-C1, a named default of the orchestrator, not Will's decision):
 value(40 + k) = value(40) + value(k), k = 1..32, stored as float32. Nature

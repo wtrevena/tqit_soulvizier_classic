@@ -8,6 +8,11 @@ option "Extend at same rate" (the option's description as the orchestrator offer
 it: "Keep growing at the level 1 to 40 rate. Example: Warfare would reach 144
 Strength and 2880 Life at level 72.").
 
+HUNTING MANA (ND-C4, decided by Will): Hunting characterMana is extended to 288 at
+mastery level 72 by Will, 2026-12-17, his pick "Extend to 288 (Recommended)"; 160 at
+mastery level 40 is unchanged (his earlier H4 wave capped it at 160 at level 40).
+[way back: delete its one SPEC line here and its one line in the gate]
+
 THE STATE BEFORE (build108 arz 6c2f73e1): the nine mastery records (Skill_Mastery,
 skillMaxLevel [72], no skillUltimateLevel) carry 35 non-zero FLOAT ladders of 40
 values (Nature characterDexterity 39), so the growth stops at level 40.
@@ -26,9 +31,6 @@ NAMED DEFAULTS of the orchestrator (NOT Will's decisions; way back in brackets):
         missing 50 at level 33 instead, which changes levels 33..39]
   ND-C3 scope: only the 35 non-zero flat Str, Dex, Int, Life and Mana ladders, to
         72 (not 80); no new attributes, no percentage modifiers. [a SPEC entry]
-  ND-C4 Hunting characterMana grows past 160, to 288 at level 72 (Will's earlier
-        H4 wave capped it at 160 at level 40; the open question Q-HUNTMANA asks
-        him). [delete its one SPEC line here and its one line in the gate]
   ND-C5 Runemaster and Neidan (max-40 masteries, not among the nine) are not
         extended.
 
