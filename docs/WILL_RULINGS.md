@@ -10697,3 +10697,71 @@ Will's answer (he picked the option):
 2. Recharges: the base game's 60 s belongs to a different kind of shield (100 s duration, percentage absorption); ours are Soulvizier's flat damage pools with no duration, so 60 s matches the base game's recharge time, not how the shield plays. Dark Covenant's 80 s is a like-for-like match. 16 item and soul grants share the records and recharge faster too. SVAERA ramps both shields per level from 90 at level 1 to 60 at level 16.
 3. Mastery levels 41 to 72: Nature Dexterity has 39 values, not 40 (Soulvizier skipped the 50 at level 33). 11 of the 35 ladders rise in alternating steps; "same rate" repeats the exact steps. At level 72 every affected stat is 1.8 times its level 40 value (for example Defense Life 2000 -> 3600). Not known: whether +mastery items can push a mastery past 72.
 4. Not changed: the mod's game-engine records do not set the player recharge-reduction cap (80 in the base game), so the effective cap in the mod is unknown (registered as a debt).
+
+## R-269 [2026-12-17] PENDING (build109; Will's defect reports of 2026-12-17 while playing build108): THE EARTH MASTERY GIVES ITS RUN AND CAST SPEED AS FLAT AMOUNTS; FIX THE MOVEMENT SPEED BUG NOW AND SHIP TO STEAM; THE SHARED SPIRIT AND DREAM SKILLS, TWO LAYOUT REGRESSIONS AND TWO-PLAYER DIFFICULTY NOT DECIDED
+
+**STATUS (2026-12-17): PENDING; THE EARTH FIX IS IN LANE FOR BUILD109, BEING BUILT AND VETTED; NOTHING ELSE OF THIS RULING IS BUILT.** The Earth fix lives on branch `feat/b109-earthspeed` (commits `17b74fd`, `99f9287`, cut from `feat/b109-will-1216` at `af69b4c`); it is merged into `feat/b109-will-1216` only after its independent vet says GO. The commit that adds this ruling is docs only. Nothing of it is on `main`, on DEV or on Steam; nothing seen in game. Record: `docs/BACKLOG.md` BUILD109 INTEGRATION block (`BL-R269-EARTH-1`, `BL-R269-DREAM-1`, `BL-R269-LAYOUT-1`, `BL-R269-LAYOUT-2`, `BL-R269-MP-1`, `BL-R269-AUDIT-1`). The heading above is to be kept byte-for-byte once on `origin/main` (`tools/gate_ruling_ids.py` A2); later status goes on this line.
+
+**ORIGIN (Will, verbatim):** his chat messages of 2026-12-17, typed while he played build108 with a second player, every one, in order, typos and spacing kept. Two came with a screenshot (described in brackets; the descriptions are the orchestrator's, not Will's). Source: `local/b109/WILL_MESSAGES_1217.md` (gitignored).
+
+1. [with a screenshot of the Dream pane, `local/dream1217/will_screenshot_1217.webp`]
+
+> (2026-12-17) "there is an issue with the dream mastery, there is a skill that shows up under level 1 but doesnt unlock until later. it is called "sands of sleep"  also "Distortion wave" is in the wrong location. what happened?"
+
+2.
+
+> (2026-12-17) "i think there was a regression in the masteries, the tree layout in dream is terrible in the build i a playing"
+
+3.
+
+> (2026-12-17) "chaotic resonance is unlocked at level 10 but it is an add on to distortion wave which shows up as a level 4 unlock but is not unlocked by level 10. there is something wrong with the earth mastery it gives one base movement speed and it is doubling the movement speed"
+
+4.
+
+> (2026-12-17) "there were problems introduced when the ai overhauled the masteries"
+
+5.
+
+> (2026-12-17) "let me know when you have the new build with the fix ready to ship to steam then ship it to steam and i will restart and test"
+
+6.
+
+> (2026-12-17) "the game seems easy when we are playing with two people"
+
+7.
+
+> (2026-12-17) "we just killed the centaur easily"
+
+8. [with a screenshot of the Spirit pane, `local/dream1217/will_screenshot_spirit_1217.webp`: Spirit Mastery at 0 of 72, 3 unused skill points, two round buttons on the 10 row lit and boxed in red showing 0 / 8]
+
+> (2026-12-17) "there are also problems with the spirity mastery, the skill Trouble Dreams on the 10 pt line in the mastery is surrounde dby a grey box and not greyed out even with 0 points in the tree bar . fix the movement speed bug now and ship to steam"
+
+Earlier the same day (recorded under R-268, ORIGIN ADDITION): "im about to play get the game built and shipped to steam"
+
+**THE ORCHESTRATOR'S READING (not Will's words and not his decision; he may correct any line):**
+- Messages 1 to 4 are defect reports. They order no balance number. Fixing a defect means making the game do what Will approved or what the original Soulvizier did; anything that needs a new design choice goes back to him as a question.
+- Message 5 is a ship order: the build with the fix goes to Steam and he is told; he restarts Steam and tests.
+- Messages 6 and 7 are observations about difficulty in a two-player game, not an order for a number. Difficulty and balance are his design calls: investigate, show him what the game does today and the options, change nothing in balance without his word. The Earth defect may be part of it if either character has Earth (the same mistake gives a flat cast speed of 0.5 per mastery level next to the flat run speed); how much that speeds casting in game is not verified.
+- Message 8 ("fix the movement speed bug now and ship to steam" in his words) is his order for build109: the Earth fix ships as soon as it is built and independently checked, together with the three R-268 changes already integrated on the same branch. The build does NOT wait for the Dream and Spirit fix.
+- What he plays is build108: at 13:40 on 2026-12-17 the Steam Workshop folder and the DEV folder both held arz `6c2f73e13582644d92e2a84ce3156c85` and Text.arc `c280c57db1c47ff21744eb0b16912a5c`.
+
+- **ORDERED BY WILL:** the movement speed fix, now, shipped to Steam (message 8: "fix the movement speed bug now and ship to steam"; message 5: "let me know when you have the new build with the fix ready to ship to steam then ship it to steam and i will restart and test"). The upload itself is the orchestrator's, after the independent checks.
+
+- **WHAT IS CONFIRMED FROM THE RECORDS (the orchestrator, read-only, build108 arz `6c2f73e1`; re-derived by the Earth lane):**
+  - `records\skills\earth\drxearthmastery.dbr` carries `characterRunSpeed` [0.3, 0.6, 0.9, ... 12.0] and `characterSpellCastSpeed` [0.5, 1.0, ... 20.0] (40 FLOAT values each). These are the FLAT fields. Its percent fields `characterRunSpeedModifier` and `characterSpellCastSpeedModifier` are [0.0]. The working masteries use the percent fields (Hunting `characterRunSpeedModifier`, Storm `characterSpellCastSpeedModifier`).
+  - The values were written by our own build script: `tools/build_svc_database.py`, function `apply_mastery_wave1_boosts`, the Earth block (lines 2862 to 2869 at `6b6f5b0` = build108), commit `abb3a69` ("Group 2: Mastery Wave 1 Defense/Earth/Storm boosts (audit doc section 3, all approved numbers)"). Its own log line states the intent, "+castSpeed 0..20%; +runSpeed 0..12% (ML1-40)", and the design it implements (`docs/MASTERY_AUDIT_2026-07-09.md` section 3, Wave 1, Earth item 5) names 20 percent cast speed and 12 percent run speed at mastery level 40. So the approved numbers are percent, and the proposal and the code named the flat fields by mistake. Soulvizier 0.98i had neither bonus.
+  - In game the flat field applies as a flat amount: Will's report ("it gives one base movement speed and it is doubling the movement speed") settles what the build105 audit left open ("Whether flat run and cast speed work on AE stays unproven", `docs/MASTERY_AUDIT_BUILD105.md`).
+  - No other player skill record in build108 carries a non-zero flat speed field (the orchestrator's scan: the only other Skill records with one are a monster blink skill and two unreferenced copies). The Earth lane's new gate (`tools/gate_mastery_speed_fields.py` F1) checks it on every build once merged.
+
+- **AS PLANNED FOR BUILD109 (the Earth fix; in lane, being built and vetted, not merged, not shipped):** on the Earth mastery record the same approved numbers move from the flat fields to the percent fields: `characterRunSpeedModifier` 0.3 to 12.0 and `characterSpellCastSpeedModifier` 0.5 to 20.0 (40 values each); `characterRunSpeed` and `characterSpellCastSpeed` are no longer written and keep the Soulvizier state. The two arrays are not extended past level 40 (Will's order to extend levels 41 to 72 names attributes, life and mana only; that the last value holds past 40 is an inference). This restores what Will approved; it is not a new balance decision. Code: the Earth block of `apply_mastery_wave1_boosts` (commit `17b74fd`); gate `tools/gate_mastery_speed_fields.py` (F1 no flat speed on any player skill, F2 the Earth pin), run inside `tools/gate_r268.py`, plus the Earth re-pin in `tools/gate_mastery_growth.py` (commit `99f9287`). Expected arz diff against build108: 27 records, 71 fields (the 67 of R-268 plus four on `drxearthmastery`). Way back: one block of the build script (write the flat fields again). `BL-R269-EARTH-1`.
+
+- **NOT DECIDED AND NOT IN BUILD109 (open debts; investigations still running are not finished):**
+  - **The five skill records shared by the Spirit and the Dream tree** (Sands of Sleep, Troubled Dreams, Distortion Wave, Chaotic Resonance, Psionic Immolation; our Patch 11.C since March 2026). Will's words: "there is an issue with the dream mastery, there is a skill that shows up under level 1 but doesnt unlock until later. it is called "sands of sleep"  also "Distortion wave" is in the wrong location. what happened?"; "chaotic resonance is unlocked at level 10 but it is an add on to distortion wave which shows up as a level 4 unlock but is not unlocked by level 10. there is something wrong with the earth mastery it gives one base movement speed and it is doubling the movement speed"; "there are also problems with the spirity mastery, the skill Trouble Dreams on the 10 pt line in the mastery is surrounde dby a grey box and not greyed out even with 0 points in the tree bar . fix the movement speed bug now and ship to steam". His two screenshots show the symptoms: in the Spirit pane at Spirit 0 the two shared upgrades on the 10 row are lit, apparently following his Dream mastery level, while in the Dream pane the two shared base skills stay locked. The mechanism (one record bound in two trees) is inferred, not proven. Fix planned for build110. `BL-R269-DREAM-1`.
+  - **Two build107 layout regressions:** Warfare: Lasting Legacy is drawn three columns from its new parent Ancestral Horn (found by the orchestrator's investigation; Will gave no words on Warfare); Spirit pane: the copies of Chaotic Resonance and Psionic Immolation sit off Distortion Wave's column and its line hooks Ravages of Time and Necrosis. Will's words that touch the layouts: "i think there was a regression in the masteries, the tree layout in dream is terrible in the build i a playing"; "there were problems introduced when the ai overhauled the masteries". `BL-R269-LAYOUT-1`, `BL-R269-LAYOUT-2`.
+  - **The two-player difficulty report:** "the game seems easy when we are playing with two people"; "we just killed the centaur easily". Investigation running; balance is Will's call. `BL-R269-MP-1`.
+  - **The audit of every mastery field our builds changed** (prompted by "there were problems introduced when the ai overhauled the masteries"): running, not finished. `BL-R269-AUDIT-1`.
+  - Evidence so far: `local/dream1217/SWEEP_RESULT_FULL.json` (gitignored).
+
+- **THE ORCHESTRATOR'S STATED INTENTION FOR THE FIVE SHARED RECORDS (the orchestrator's intention only: NOT built, NOT approved by Will, not part of build109):** both masteries keep these skills, and the Dream tree gets its own separate copies of the five records, so that no saved skill points are lost.
+
+- **WHAT THIS RULING DOES NOT DECIDE:** any balance number (two-player difficulty included); the layout fixes; the shared-records fix; approval of any named default of R-264 to R-268.
