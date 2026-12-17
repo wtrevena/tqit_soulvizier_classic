@@ -232,8 +232,8 @@ def run(vs=None, branches=False, verbose=True):
             base_ids = heading_ids(base)
             added = ids - base_ids
             # an id "added" here that ALSO exists there is impossible by set algebra;
-            # the real clash is a heading whose IDENTITY (number + date + title before
-            # the first status word) differs for the same number.
+            # the real clash is a heading whose IDENTITY (number + date + title,
+            # see ruling_identity()) differs for the same number.
             for rid, ha, hb in identity_clashes(mine, base):
                 problems.append(
                     f'A2: R-{rid} exists in {vs} with a DIFFERENT date or title - this '
