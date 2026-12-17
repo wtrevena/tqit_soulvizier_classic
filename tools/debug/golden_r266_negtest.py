@@ -9,9 +9,13 @@ nothing else:
   3. PLANT   : a real arz plant of two UNWAIVED changes on golden records (Dark Invigoration
                Sword 1 -> 0 and Darklings skillManaCost tier 1 + 1) is written to a temp arz and
                the gate goes RED with exactly those two keys.
+  4. VALUE   : (build108, BL-R266-GOLDEN-5) for each R-266 waiver, a snapshot copy whose value
+               at that key is NUDGED off the approved_value turns the gate RED with exactly
+               that one key (a waiver opens its key only AT the approved value).
 usage: py tools/debug/golden_r266_negtest.py <built.arz> <Text.arc> [<tmp dir>]
 exit 0 = PASS.
 """
+import copy
 import json
 import os
 import sys
@@ -30,7 +34,17 @@ PLANTS = (
 
 
 def _hard(golden, current, overrides):
-    return sorted(k for k, _m in vmg._diff(golden, current, check_tags=True) if k not in overrides)
+    return sorted(k for k, _m in vmg._diff(golden, current, check_tags=True)
+                  if not vmg.is_waived(k, vmg.value_at(current, k), overrides))
+
+
+def _nudge(value):
+    """A value that differs from value (None = absent -> present)."""
+    if value is None:
+        return [1, ['0.123']]
+    if value and isinstance(value[0], list):          # tag: [[file, text], ...]
+        return value + [['negtest.txt', 'nudged']]
+    return [value[0], list(value[1]) + ['0']]          # field: [dtype, values]
 
 
 def main(argv):
@@ -41,7 +55,7 @@ def main(argv):
     tmpdir = Path(argv[3]) if len(argv) > 3 else Path(tempfile.gettempdir())
     golden = json.loads(vmg.GOLDEN_DEFAULT.read_text(encoding='utf-8'))
     overrides = golden.get('owner_approved_overrides', {})
-    mine = [k for k, v in overrides.items() if str(v).startswith('R-266')]
+    mine = [k for k, v in overrides.items() if v['approval'].startswith('R-266')]
     print('R-266 waivers in the golden: %d' % len(mine))
     current = vmg.capture(arz, text)
     ok = True
@@ -81,6 +95,19 @@ def main(argv):
     print('3. PLANT (unwaived changes on golden records): gate exit %d, keys %s -> %s'
           % (rc, h, 'RED (as required)' if good else 'MISSED'))
     ok &= good
+
+    n4 = 0
+    for k in mine:
+        snap = copy.deepcopy(current)
+        vmg.set_value_at(snap, k, _nudge(overrides[k]['approved_value']))
+        h = _hard(golden, snap, overrides)
+        good = h == [k]
+        n4 += good
+        if not good:
+            print('   VALUE MISSED %s -> %s' % (k, h))
+    print('4. VALUE: %d/%d waivers each turn RED with exactly their own key when the value is '
+          'nudged off approved_value' % (n4, len(mine)))
+    ok &= n4 == len(mine) and len(mine) > 0
     print('NEGTEST RESULT: %s' % ('PASS' if ok else 'FAIL'))
     return 0 if ok else 1
 
