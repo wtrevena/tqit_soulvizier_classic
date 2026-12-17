@@ -6467,17 +6467,18 @@ _PC_ANM_TABLE_PATHS = (
     r'records\creature\pc\anm\anm_femalepc.dbr',
 )
 _PCSAFE_DIR = r'records\skills\soulskills\pcsafe'
-# The engine's SkillManager::StartSkill reads <row>SpecialAnimRef1..15 (disasm,
-# va 0x1025622a; see the B-SOUL-PROC-2 block comment). GRAFT #0
-# (build_svc_database `_complete_pc_anim_melee_rows`) deliberately restores the
-# dropped melee tokens (Hew/Ensnare/Crosscut/Barrage/ThunderClap) at indices
-# >15 - a SVAERA-proven space that HELPS the mastery melee skills if the engine
-# reads past 15, and is harmless (no regression) if it does not. Those >15
-# additions must NOT inflate this soul-castability set: if they did, souls whose
-# grant carries Ensnare/ThunderClap would stop being pcsafe-cloned yet remain
-# uncastable with a melee weapon should the 15-cap be real - a regression. So
-# the soul pcsafe universal set is computed with the SAME <=15 bound the engine
-# documents, keeping soul-grant behavior byte-identical to the pre-graft build.
+# Which anim indices count (BL-R266-BEHAVIOUR-5, corrected build108): Game.dll's PC
+# anim-table loader 0x100f3630 reads <row>SpecialAnim/Speed/Ref 1..24 (inc edi, call,
+# cmp edi,0x18, jl). The SkillManager::StartSkill lookup itself (va 0x1025622a; see
+# the B-SOUL-PROC-2 block comment) is UNTRACED: an older comment here said it reads
+# 1..15, which was never proven. GRAFT #0 (build_svc_database
+# `_complete_pc_anim_melee_rows`) restores the dropped melee tokens
+# (Hew/Ensnare/Crosscut/Barrage/ThunderClap) at indices >15 - a SVAERA-proven space
+# the loader does read. Those >15 additions must NOT inflate this
+# soul-castability set: if they did, souls whose grant carries Ensnare/ThunderClap
+# would stop being pcsafe-cloned and would be uncastable with a melee weapon should
+# StartSkill turn out to stop earlier. So the cap stays DELIBERATELY CONSERVATIVE at
+# 15, keeping soul-grant behavior byte-identical to the pre-graft build.
 _PCSAFE_ANIM_IDX_CAP = 15
 
 
@@ -6485,8 +6486,8 @@ def _pc_universal_special_anims(db):
     """Return the set of special-anim names (lowercase) present in EVERY
     weapon row of BOTH shipped PC animation tables - the only names a player
     character can be guaranteed to play regardless of equipped weapon. Only
-    indices <=15 count (the engine's documented SpecialAnimRef read bound; see
-    _PCSAFE_ANIM_IDX_CAP)."""
+    indices <=15 count: a deliberately conservative cap (the loader 0x100f3630
+    reads 1..24, the StartSkill lookup is untraced; see _PCSAFE_ANIM_IDX_CAP)."""
     import re as _re
     universal = None
     for tbl in _PC_ANM_TABLE_PATHS:
@@ -15664,6 +15665,19 @@ _RG_LEASH_FOLLOWER = (
     ('MinRoamDistance', 1.0),              # 16.0
     ('MinWanderDistance', 2.0),            # 16.0
 )
+# BL-R264-DEBT-14: the dtype each leash field carries (as build105 / build107 measured:
+# PursuitTime INT, the other six FLOAT); the gate pins it, the builder never passes one.
+_RG_LEASH_INT_FIELDS = frozenset({'PursuitTime'})
+# BL-R264-DEBT-15: the controller fields that can name an AI controller; the golem
+# controller must be named ONLY by the 20 golem pets (so the follower leash reaches no
+# other creature). Build107: exactly 20 references, all 'controller'.
+_RG_CONTROLLER_FIELDS = ('controller', 'controllerAggressive', 'controllerDefensive')
+_RG_PET_PATHS = tuple(rf'records\xpack2\skills\runemaster\_drx_pet\runegolem_{i:02d}.dbr'
+                      for i in range(1, 21))
+# BL-R264-DEBT-17: the summon's cooldown, pinned at the snapshot's 15 s (FLOAT). A NAMED
+# DEFAULT of the orchestrator tied to BL-R264-DEBT-9 (Will's open question: 15 s kept, or
+# 60 s like the base companions); if Will rules, this constant moves in the same commit.
+_RG_COOLDOWN = (15.0,)
 
 
 def _rg_runs(vals):
@@ -15740,6 +15754,35 @@ def _rg_follower_leash(db):
 
 def _rg_norm(p):
     return str(p).replace('/', '\\').lower().strip()
+
+
+def _rg_controller_referrers(db):
+    """BL-R264-DEBT-15: [(record, field)] for every record in the db whose controller /
+    controllerAggressive / controllerDefensive names _RG_CONTROLLER (case-insensitive).
+    Full-db scan; unmodified records are filtered on their raw bytes first (the string id
+    of a controller spelling must appear) and decoded WITHOUT filling the decode cache,
+    so the scan changes nothing the writer reads."""
+    want = _rg_norm(_RG_CONTROLLER)
+    ids = [i for i, s in enumerate(db.strings) if _rg_norm(s) == want]
+    if not ids:
+        return []
+    import struct as _struct
+    needles = [_struct.pack('<i', i) for i in ids]
+    fld = {f.lower() for f in _RG_CONTROLLER_FIELDS}
+    out = []
+    for name in db.record_names():
+        fields = db._decoded_cache.get(name)
+        if fields is None:
+            raw = db._decompress(db._raw_records[name][1])
+            if not any(n in raw for n in needles):
+                continue
+            fields = db._decode_fields(db._raw_records[name][1])
+        for key, tf in fields.items():
+            fn = key.split('###')[0]
+            if fn.lower() in fld and any(_rg_norm(v) == want for v in tf.values
+                                         if isinstance(v, str)):
+                out.append((name, fn))
+    return out
 
 
 def _rg_first(v):
@@ -15855,8 +15898,14 @@ def _verify_runemaster_golem_button(db, tags=None):
           skillUltimateLevel; petLimit and petBurstSpawn INT, every value >= 1, equal to
           the arrays pinned for the active RUNE_GOLEM_PERMANENT setting, petBurstSpawn <=
           petLimit at every level; PERMANENT = no positive spawnObjectsTimeToLive and the
-          golem controller carries the 7 pinned follower-leash values; TEMPORARY = 20
-          positive time-to-live entries. Every pet resolves as Class Pet with a mesh, a
+          golem controller carries the 7 pinned follower-leash values with their dtypes
+          (PursuitTime INT, the other six FLOAT; BL-R264-DEBT-14); TEMPORARY = 20
+          positive time-to-live entries. The summon's arz header is Skill_SpawnPet
+          (BL-R264-DEBT-16) and skillCooldownTime == _RG_COOLDOWN [15.0] FLOAT
+          (BL-R264-DEBT-17, tied to BL-R264-DEBT-9); the golem controller is named in
+          controller / controllerAggressive / controllerDefensive by exactly the 20
+          golem pets runegolem_01..20 and nothing else (BL-R264-DEBT-15, a full-db
+          scan). Every pet resolves as Class Pet with a mesh, a
           controller record of Class ControllerMonster, a non-empty resolving
           attackSkillName (BL-R263-DEBT-9) and a description tag;
       (8) the name + description tags (and each pet's description) are authored in
@@ -15972,8 +16021,27 @@ def _verify_runemaster_golem_button(db, tags=None):
     s_tpl = str(_rg_first(val(_RG_SUMMON, 'templateName')) or '')
     if not _rg_norm(s_tpl).endswith('skill_spawnpet.tpl'):
         problems.append(f"golem summon templateName={s_tpl!r}, want ...skill_spawnpet.tpl")
+    # BL-R264-DEBT-16: the arz record header names the class too (as the base game's
+    # Skill_SpawnPet records do); a stale Skill_DefensiveGround header passes the field
+    # checks above
+    s_hdr = db._record_types.get(_RG_SUMMON)
+    if s_hdr != _RG_SPAWNPET_CLASS:
+        problems.append(f"golem summon record header={s_hdr!r}, want {_RG_SPAWNPET_CLASS!r} "
+                        f"(R-264: the arz header names the standard pet summon type)")
     s_fields = db.get_fields(_RG_SUMMON) or {}
     s_names = [k.split('###')[0] for k in s_fields]
+    # BL-R264-DEBT-17: the cooldown stays the snapshot's 15 s FLOAT (_RG_COOLDOWN, the
+    # named default tied to BL-R264-DEBT-9), as the docs and the change note promise
+    cds = [tf for k, tf in s_fields.items() if k.split('###')[0] == 'skillCooldownTime']
+    if not cds:
+        problems.append(f"golem skillCooldownTime missing, want {list(_RG_COOLDOWN)} FLOAT "
+                        f"(BL-R264-DEBT-9 pin)")
+    else:
+        cd_vals = [float(v) for v in cds[0].values]
+        if cds[0].dtype != DATA_TYPE_FLOAT or len(cd_vals) != len(_RG_COOLDOWN) or any(
+                abs(a - b) > 1e-4 for a, b in zip(cd_vals, _RG_COOLDOWN)):
+            problems.append(f"golem skillCooldownTime={cd_vals} dtype {cds[0].dtype}, want "
+                            f"{list(_RG_COOLDOWN)} FLOAT (BL-R264-DEBT-9 pin)")
     rings = [f for f in _RG_RING_FIELDS if f in s_names]
     if rings:
         problems.append(f"golem summon still carries DefensiveWall-only placement field(s) "
@@ -16017,17 +16085,41 @@ def _verify_runemaster_golem_button(db, tags=None):
         if not ctl_rec:
             problems.append(f"the golem controller {_RG_CONTROLLER} is missing")
         else:
+            ctl_fields = db.get_fields(ctl_rec) or {}
             for fld, want in _RG_LEASH_FOLLOWER:
                 got = _rg_first(val(ctl_rec, fld))
                 if got is None or abs(float(got) - float(want)) > 1e-3:
                     problems.append(f"golem controller {fld}={got!r}, want the Core Dweller "
                                     f"follower value {want} (PERMANENT leash)")
+                # BL-R264-DEBT-14: the dtype too (a FLOAT PursuitTime or an INT distance
+                # holds the same number and passes the value check above)
+                want_dt = DATA_TYPE_INT if fld in _RG_LEASH_INT_FIELDS else DATA_TYPE_FLOAT
+                tfs = [tf for k, tf in ctl_fields.items() if k.split('###')[0] == fld]
+                if tfs and tfs[0].dtype != want_dt:
+                    problems.append(f"golem controller {fld} dtype {tfs[0].dtype}, want "
+                                    f"{'INT' if want_dt == DATA_TYPE_INT else 'FLOAT'} "
+                                    f"({want_dt}) (PERMANENT leash dtype)")
     else:
         pos = [v for v in ttl if v > 0]
         if len(ttl) < int(ult or 0) or len(pos) < int(ult or 0):
             problems.append(f"golem is TEMPORARY (RUNE_GOLEM_PERMANENT=False) but "
                             f"spawnObjectsTimeToLive has {len(pos)} positive of {len(ttl)} "
                             f"entries, want >= {ult}")
+    # BL-R264-DEBT-15: the golem controller is named ONLY by the 20 golem pets (both
+    # switch settings: the controller is the golem's own either way)
+    if rec(_RG_CONTROLLER):
+        refs = _rg_controller_referrers(db)
+        got_set = {_rg_norm(r) for r, _f in refs}
+        want_set = {_rg_norm(p) for p in _RG_PET_PATHS}
+        extra = sorted(f"{r} ({f})" for r, f in refs if _rg_norm(r) not in want_set)
+        missing = sorted(want_set - got_set)
+        if extra:
+            problems.append(f"golem controller {_RG_CONTROLLER} is named by non-golem "
+                            f"record(s) {extra} (golem-only: the follower leash would reach "
+                            f"another creature)")
+        if missing:
+            problems.append(f"golem controller {_RG_CONTROLLER} is not named by golem "
+                            f"pet(s) {missing} (the golem-only set must be runegolem_01..20)")
     pet_tags = set()
     for i, p in enumerate(lst(_RG_SUMMON, 'spawnObjects'), start=1):
         r = rec(p)

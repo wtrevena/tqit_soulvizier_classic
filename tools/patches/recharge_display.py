@@ -171,6 +171,17 @@ def load_base(base_arz=None):
             _BASE.update(state='missing', db=None, path=None)
         else:
             from arz_patcher import ArzDatabase
+            # TEXT-11-ARGV5: name the file and where it came from (the build exports its
+            # argument 5 as SVC_BASE_ARZ before any patch runs)
+            env = os.environ.get('SVC_BASE_ARZ', '').strip()
+            if base_arz:
+                src = 'the caller'
+            elif env and _norm(Path(env)) == _norm(path):
+                src = 'SVC_BASE_ARZ'
+            else:
+                src = 'check_build_inputs / the Steam default (SVC_BASE_ARZ %s)' % (
+                    'unset' if not env else 'set to another path')
+            print('  recharge_display: base arz %s (from %s)' % (path, src))
             _BASE.update(state='ok', db=ArzDatabase.from_arz(path), path=path)
     return _BASE['db']
 
