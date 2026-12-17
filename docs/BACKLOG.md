@@ -119,6 +119,10 @@
 > ✅ **`BL-b98-DEBT-3` CLOSED 2026-08-15 by the step-0 RECEIPT** (`--verify-receipt` wired as the first action of `scripts/package_workshop.ps1`; R1-R6 + `--repackage` escape; negtest 21/21 + 3 live replays; the packaging refusal proven live with `dist/` untouched at 56 files). Original text kept verbatim below. 🆕 **`BL-b98-DEBT-3` (P2, PROCESS - the residue the gate does NOT cover):** `gate_already_shipped` is advisory tooling that an operator must remember to invoke; nothing yet FORCES step 0, exactly as `gate_ruling_ids` catches a number collision at merge without preventing it (`BL-R251-DEBT-6`, thrice-bitten). The durable fix is to make the ship entrypoint itself refuse to proceed when step 0 has not run green - i.e. wire it into `scripts/` ahead of packaging, next to the `BL-b97-DEBT-1` change-note guard, so the check is a precondition rather than a habit. Cheap, and it retires an entire class of wasted dispatch.
 
 > 🆕 **`BL-b98-DEBT-5` (P2, public-facing, filed 2026-08-15 at the build98 upload):** `upload_workshop.ps1` warned *"WARNING: no preview image - the Workshop item will show a BLANK tile. Put one at assets/workshop_preview.jpg or pass -PreviewFile."* The `previewfile` key was added to the VDF back at build38 for exactly this, but no image has ever been committed, so item 3759792705 has shown a blank tile in browse and subscribed lists since launch. Not caused by this ship and not fixed by it; recorded because a blank tile is the first thing a prospective subscriber sees. FIX: commit a square 600x600+ JPG under 1 MB at `assets/workshop_preview.jpg` and re-upload (payload unchanged, so it is a note-and-preview-only update through `--repackage`).
+> `BL-b98-DEBT-5`: [**2026-12-16 (R-267) ID SPLIT:** two different debts share this id.
+> - The OPEN one is the Workshop preview image (line 121; Will sets the cover on the Steam website, because the preview upload always fails on this legacy UGC item). It keeps BL-b98-DEBT-5.
+> - The CLOSED one (the roam-rate question closed by R-96 round 3, at the lines reading 'BL-b98-DEBT-5 and BL-b90-DEBT-4 stay CLOSED', 'CLOSES `BL-b98-DEBT-5`', the round-3 NOT DONE note, and the entry '- `BL-b98-DEBT-5` **CLOSED** by R-96') is renamed BL-b98-DEBT-5a at those four places.
+> The suffix name is an orchestrator NAMED DEFAULT.]
 > ✅ **`BL-b98-DEBT-4` PROVEN ON A REAL SHIP (2026-08-15, build98):** the single-use receipt arm ran its first live ship end to end - step 0 wrote the receipt at HEAD `d3f7780` for lane `fix/death-penalty-halve-again` + tag `build98-ship`, and `package_workshop.ps1` verified **and CONSUMED** it at 12:00:30Z (*"it authorised exactly this one package. Re-run step 0 before any further packaging."*). **And the six-dispatch stale streak broke here**: this dispatch was genuinely fresh, S1 named 5 commits to integrate, S2 found `build98-ship` free, and the ship ran. The gate cost seconds and cost nothing on a fresh lane, which is the whole design claim.
 
 **BL-W0814-3 ENDLESS HUNT NO EQUIPMENT/WEAPON - ✅ FIXED BY R-252, LIVE ON DEV *AND* STEAM AS `build96` (arz `0bd0121f36e5ce7bd205c73e588016ae`, 2026-08-15); in-game confirm = `BL-R252-DEBT-2`:** ⚠️ the integration build ALSO caught the same bug on his three SOUL PETS (`toxeus_hunt_1/2/3` snapshot his gear before this module writes it, so the SUMMONED Hunt was naked while the fought one was dressed) - fixed in the same build, see BUILD96 GATE RECORD. Measured root cause = both Hunt records carry NO `lootTorso*`/`lootLowerBody*`/`lootForearm*`/`lootHead*`/`lootLeftHand*` fields AT ALL, plus `Finger1/Misc1/Misc2/Misc3` at 0.0 (literally naked). His SPEAR was correct all along (RightHand 100% -> `runbreaker_guaranteed` -> `Weapon_Spear`; spears ride RightHand 493-to-0 in the base game), so R-247's animation work had a real weapon under it. Fix = Torso/LowerBody/Forearm at 100% on his own tier-02 loot family + the family Finger1/Misc chances; Head + LeftHand stay off by design. Original report kept verbatim below. "toxeus the murderer the endless hunt is not wearing any equipment and i dont think he has a weapon." DESPITE the R-247 spear-RIG work (anim rows bound), he is not actually EQUIPPED - no armor, likely no weapon in hand. Distinct from the rig fix: this is equip chance/slot on um_toxeus_hunt_99 (+ his equipment loadout). Give him the spear + armor the family wears.
@@ -337,6 +341,20 @@
 > **The one question a stale board cannot answer - is R-253 actually live, and did anything regress it? - was answered by measurement, not assumption.** DEV re-hashed byte-exact **build97** on all four artifacts (arz `98741a4e` / Text `82d5b810` / TESTHUB Quests `d9f8c316` / TESTHUB Levels `666789ab`), and the packaged Steam payload under `dist/workshop/content/` re-hashed byte-exact to the **canonical** set (arz `98741a4e` / Text `82d5b810` / Quests `6271ceb2` / Levels `1bf86461`), with `workshop.vdf` still `publishedfileid 3759792705` and `visibility 0` (stays PUBLIC) and the change note on disk correctly the **R-253** one, so `BL-b97-DEBT-1`'s wrong-note correction is still in place. **`py tools/gate_arena_spawn_guarantee.py` run against the LIVE DEV BYTES** (the DEV arz + the DEV TESTHUB Quests + the DEV TESTHUB map, not the build tree) **exits 0**: *"1 destination encounter; every destination encounter spawns unconditionally, from a static placement, with no one-shot quest source."* **ANTI-INERT:** that gate's `--negtest` is **16/16 CAUGHT plus 5 positive controls PASS** on this run, so its silence on DEV is evidence, not blindness. `main == origin/main` 0 ahead / 0 behind, tree clean, tags `build93..build97` all on the remote, **TQ.exe not running before, during or after** (nothing killed, Steam not restarted). **R-253 is live on DEV and Steam and has NOT regressed.** Still owed, unchanged: **`BL-R253-DEBT-1`** (Will's own eye - travel to the arena, confirm Aithon and his two Ember Satyr Wardens, kill him, confirm the chest opens, then **LEAVE, COME BACK and confirm he is there AGAIN**, which is the actual bug), **`BL-R253-DEBT-3`** (do the six flames read as a ring of fire or as floating particles?) and the open Will decision **`BL-R253-DEBT-7`**.
 > ✅ **`BL-b98-DEBT-4` CLOSED (commit `e4a5ea7`): the step-0 receipt is now SINGLE-USE, so one step 0 authorises exactly ONE package.** The debt named the last hole the receipt left: a receipt naming **no lane** (the branchless shape of `dev-parity-r249-testhub-quests`) was invalidated only by its tag being consumed, so between a legitimate package and the tagging step it could authorise a **second** package, of different bytes, inside one build-number window. The debt proposed closing it at the tagging step; there is **no tagging script** to hang that on, so that close would have been another habit, which is the exact failure mode the receipt was invented to replace. Instead a green `--verify-receipt` now **marks the receipt CONSUMED**, and new invariant **R7** refuses an already-spent one. That closes the hole for **every** receipt shape rather than only the branchless one, and it costs an honest re-package nothing but a re-run of step 0 (seconds). The `--repackage` escape is single-use as well. **`--negtest` 24/24 CAUGHT** (3 new: consumed SHIP, consumed BRANCHLESS with its tag still free, consumed REPACKAGE) **plus the 3 live stale-dispatch replays and the P0 clean-tree control, exit 0.** **THE LIFECYCLE WAS WALKED LIVE, not just unit-tested:** (A) step 0 in the branchless shape (`--tag build98-ship`, no lane) PASSES and writes the receipt at HEAD `e4a5ea7`; (B) the first `--verify-receipt` PASSES **and prints `receipt CONSUMED`**; (C) the second `--verify-receipt` **REFUSES on R7**. **ANTI-INERT ON THE WIRING:** `scripts/package_workshop.ps1` was then run for real against that spent receipt and **aborted at the guard with `PKG_EXIT=1`**, with `dist/` at **112 files before and 112 after**, proving it refused ahead of staging rather than after it. **No receipt is live now** (deleted at the end of the walk). Residual: none registered - the branchless-receipt window this debt named is closed; if a future shape appears, it gets its own debt.
   - 🆕 **`BL-b97-DEBT-1` (P2, process):** the FIRST build97 Workshop upload posted build96's change note, because `docs/WORKSHOP_CHANGENOTE.bbcode` is a standing file that the ship procedure does not force you to rewrite. Corrected by re-uploading with the real note (payload byte-identical, `No content change detected`). FIX: write the change note BEFORE `package_workshop.ps1`, and make `upload_workshop.ps1` fail loud when the note is byte-identical to the previously-uploaded one (it already has the length + VDF-safety guards; this is one more).
+    `BL-b97-DEBT-1`: [**2026-12-16 (R-267, build108 lane fix/b108-shipinfra): TOOLING HALF FIXED IN BUILD108.**
+
+    upload_workshop.ps1 now runs in three phases:
+    - PHASE A, before push gate 1/4: change note, then a same-note guard on the md5 of the UTF-8 no-BOM bytes of $ChangeNote against local\workshop_last_note.md5 (refused unless -AllowSameNote), then publishedId, description and preview;
+    - PHASE B: the gates;
+    - PHASE C: the VDF.
+
+    New switches:
+    - -GatesOnly needs -Update. It writes the VDF only to local\workshop_gatesonly.vdf and exits 0 with 'GATES-ONLY: all checks PASS, nothing uploaded' before SteamCMD.
+    - -SeedLastNote records the note md5 and exits before publishedId. It needs no -Update and no -SteamUser.
+
+    The note md5 is written after SteamCMD exits 0. A rollback upload uses -ChangeNote 'Rollback to build107' or -AllowSameNote.
+
+    Proven statically and on a scratch copy with a stub SteamCMD. The live -SeedLastNote and the two -GatesOnly runs from the main checkout are the integrator's (BUILD108 gate record). The operator half (write the note before packaging) stands.]
 
 **BL-W0814-13 TANTALUS-GUARDED CHEST OVER-NERFED - ✅ FIXED BY R-261 (independent vet GO, MERGED to `main` `7801ded` 2026-09-11; NO build104 - the vet's work-layout cold-build arz is byte-identical to build103 `eca50cdf`, so the count below is taken on build103, already live on DEV and Steam): `svc_tantalushoard_0N` (one world chest, R-130) re-proven on build103 at its own table `*2.4/*2.8` (S 12.48, `loot3Chance` 100); the SV-parity gate's negtest plants R-240's `*0.2188` on this exact table and REDS; closes on Will's count `BL-R261-DEBT-2`. Was: ✅ ADDRESSED BY R-251** (branch `fix/chest-generosity-shared-cause`; in-game confirm = `BL-R251-DEBT-3`). RECORD = `svc_tantalushoard_01/02/03`. **The "FIVE chests nerfed identically = ONE shared upstream cause" call below was CORRECT, and the lane's first task is done: the cause is named, measured and fixed once** - a b42 finalization pass repointed 21 of 30 uber chests at base-game `boss_default_*` and orphaned 18 of the 27 bespoke hoard tables. The full enumeration Will asked for ("there are likely more Will hasn't visited yet") found **five more** un-reported families in the same state (Charon/Golden Bough, the Mnemophage, the Helepolis/Diadochi, and the three general-guard hoards), all fixed by the same edit. Original report kept verbatim below.
 > the chest guarded by Tantalus (in the Den of Tantalus; Tantalus was relocated into the Den in b45) drops far too little - SAME over-nerf as BL-W0814-11 (Propontis). This is now the FIFTH gutted uber/boss chest: obsidian hoards (-2), Aphoryteus Dread Hoard (-5), Propontis uber chest (-11), Tantalus chest (-13), plus the Devourer's stash (already reverted in R-247.7a). FIVE chests nerfed identically = STRONG evidence of ONE shared upstream cause (a common loot table, a global drop-count/quality multiplier, or a batch chest edit). The chest-generosity lane's FIRST task = find that shared cause and fix it once; enumerate ALL boss/uber chests and check each, rather than patching named chests one at a time (there are likely more Will hasn't visited yet). Also folds in BL-W0814-7 (Secret Place gift box +3x).
@@ -1827,7 +1845,7 @@ UNCHANGED 'SVC: Helos Portal-Master - SV Area Travel' (portal_master_helos) = 3x
 
 **WILL, VERBATIM (2026-08-12):** "Lets lower the drop rate further, so for non-fixed location bosses the drop rate should be 20%, and for fixed location bosses the drop rate should be 10%."
 
-**WHAT IT IS:** R-243 - lowers ONLY the two soul-drop RATE numbers of R-105. `tools/build_svc_database.py`: `SOUL_RATE_FIXED_BOSS` **25.0 -> 10.0**, `SOUL_RATE_NONFIXED` **33.0 -> 20.0**. Everything else of R-105/106/107 stands: 0% Common, 100% the four R-48 Toxeus champions, 0% chain heads (`um_polisgaoler_99`/`um_charon_ferryman_99`/`um_tantalus_99`), and the HELD Charon 39/41/43 + Hades 54 (`BL-b102-DEBT-2`, byte-identical, `double_soul_rulings.verify`). The unbound terminals follow the new fixed-boss 10% (`um_polisgaoler_unbound_99` 25->10) or non-fixed 20% (`um_charonform2_ferryman_99` / `um_tantalus_unbound_99` 33->20). Ruling: `docs/WILL_RULINGS.md` -> R-243.
+**WHAT IT IS:** R-243 - lowers ONLY the two soul-drop RATE numbers of R-105. `tools/build_svc_database.py`: `SOUL_RATE_FIXED_BOSS` **25.0 -> 10.0**, `SOUL_RATE_NONFIXED` **33.0 -> 20.0**. Everything else of R-105/106/107 stands: 0% Common, 100% the four R-48 Toxeus champions, 0% chain heads (`um_polisgaoler_99`/`um_charon_ferryman_99`/`um_tantalus_99`), and the HELD Charon 39/41/43 + Hades 54 (`BL-b102se-DEBT-2`, byte-identical, `double_soul_rulings.verify`). The unbound terminals follow the new fixed-boss 10% (`um_polisgaoler_unbound_99` 25->10) or non-fixed 20% (`um_charonform2_ferryman_99` / `um_tantalus_unbound_99` 33->20). Ruling: `docs/WILL_RULINGS.md` -> R-243.
 
 **NUANCE RESOLVED (do NOT extend `SOUL_RATE_RATIFIED_COHORTS`):** the release build regenerates every rate from UPSTREAM each run, so the sweep sees pre-policy wire/module values (25/50/66/10/5/2), not the 25/33 R-105 shipped; `ruled_soul_equip_rate` rule 8 re-rates by CLASSIFICATION regardless of the incoming value, so 25 and 33 ARE recognized as source values by class - "the equivalent source predicate" the ruling asks for. Adding 25/33 to the cohort would explode `_apply_soul_rate_policy`'s count-over-class drift guard (wire sets every farmable act boss to 25 pre-policy) and abort the build. Proven both ways: `dryrun_soul_rate_policy` over the build86 arz shows 33->20 x770 / 25->10 x118 (gate-view idempotent re-derivation), and record_diff vs build86 shows the same footprint.
 
@@ -6674,6 +6692,11 @@ every weapon family, not just `unarmed`.
 
 **DEBT REGISTER (nothing silently deferred):**
 - `BL-b102-DEBT-1` **`docs/amgoz1_design_voice.md` DOES NOT EXIST** and never did:
+  `BL-b102-DEBT-n` (family note): [**2026-12-16 (R-267) FAMILY SPLIT:** BL-b102-DEBT-n names three different families.
+  - (1) The B102 GATE RECORD 'THE DEVOURER + ENDLESS HUNT WAVE' (feat/devourer-kit) register, BL-b102-DEBT-1..11 around lines 6676..6841, keeps the plain id.
+  - (2) The B102 GATE RECORD 'R-105/R-106/R-107 SOUL RATE SWEEP' (feat/soul-economy) register, BL-b102-DEBT-1..12 around lines 7302..7385, is renamed BL-b102se-DEBT-1..12.
+  - (3) The BUILD102 INTEGRATION 7-Zip extraction debt (line 17165, DISCHARGED at line 17294 and in its carry lists) is renamed BL-b102in-DEBT-1.
+  The suffixes are orchestrator NAMED DEFAULTS. The orphan ledger keeps BL-b102-DEBT-1 (family 1, the missing docs/amgoz1_design_voice.md) OPEN, because the DISCHARGED line belongs to family 3.]
   `git log --all --diff-filter=A -- '*amgoz1_design_voice*'` returns nothing. It is nonetheless cited
   as the creative bar in `docs/BACKLOG.md` (3x), `docs/HUNTING_IMPROVEMENT_SUGGESTIONS.md`, four wave
   reports, `tools/patches/bossarena.py` and a wip workflow. b65 already noticed and the citations kept
@@ -7299,7 +7322,7 @@ pass it did not earn.
 
 ### DEBT REGISTER (every open item, none silently dropped)
 
-- **BL-b102-DEBT-1 (P2, WILL DECISION) - SIX summon-side carriers held, not four.** R-106 said "those
+- **BL-b102se-DEBT-1 (P2, WILL DECISION) - SIX summon-side carriers held, not four.** R-106 said "those
   15 [Common carriers] go to 0%". **Four** of them are `records\skills\soulskills\pets\carrioncrow_05/1/2/3`
   - **Class=Pet, Pet.tpl**, the crows a soul summons FOR Will. On a pet `chanceToEquipFinger2` is a
   pure power switch (a pet drops nothing), so zeroing them would nerf his summons and fix no drop.
@@ -7310,7 +7333,7 @@ pass it did not earn.
   `Monster.tpl` (so the Pet-template exclusion misses them) but both are **summons**, so the same
   reasoning applies. All six are HELD and visible in the shipped distribution as `0.5%x7 / 0.35%x2`
   (the other 7 are the Champion tier, DEBT below). Recommendation: leave all six. One word closes it.
-- **BL-b102-DEBT-2 (P1, WILL DECISION) - ⚠️ CORRECTED: EIGHT records on the R-105 tension, not one, and
+- **BL-b102se-DEBT-2 (P1, WILL DECISION) - ⚠️ CORRECTED: EIGHT records on the R-105 tension, not one, and
   the classifier was broken by it.** R-105 says both "move all 66% and 50% to 33% - that is 734
   creatures" (a COUNT that includes them) and "25% for fixed location bosses". The earlier draft of
   this entry said the carve-out left **ONE** record open. **Measured on the baseline: TWELVE carriers
@@ -7331,7 +7354,7 @@ pass it did not earn.
   `build_svc_database.SOUL_RATE_COUNT_OVER_CLASS`, invariant **G8** and a build-time re-derivation
   that **halts the build** if a new fixed-location boss ever lands in the 66/50 cohort - so this
   decision can never be made silently by a future lane. One line flips all eight.
-- **BL-b102-DEBT-10 (P1, LEDGER CORRECTION, no action needed) - the R-106 amendment's other two "plain
+- **BL-b102se-DEBT-10 (P1, LEDGER CORRECTION, no action needed) - the R-106 amendment's other two "plain
   defects" are not defects.** It listed `um_charon_ferryman_99` and `um_tantalus_99` (with the Gaoler)
   as "fixed-location bosses at 0% carrying a soul that can never drop ... they need no policy decision
   at all". R-107 already retracted that claim for the Gaoler. Measured
@@ -7341,12 +7364,12 @@ pass it did not earn.
   ... expected exactly Charon 39/41/43 + Hades 54") - i.e. it would have made one encounter pay two
   different souls, the Legion defect class. All three heads stay at 0. Nothing for Will to decide; this
   is recorded so the amendment's wrong sentence is not re-implemented by a later lane.
-- **BL-b102-DEBT-3 (P2, WILL DECISION + MAP) - a truly per-difficulty vault.** Measured: container loot
+- **BL-b102se-DEBT-3 (P2, WILL DECISION + MAP) - a truly per-difficulty vault.** Measured: container loot
   tables cannot difficulty-index (0 of 74,013 base-game records carry a multi-value `lootNNameM`; the
   3-array convention is Monster.tpl-only, 2,703 instances). The base game ships one chest record per
   tier and the map places the right one. Giving the Gaoler's vault normal/epic/legendary chests needs 3
   records per spot + map placement.
-- **BL-b102-DEBT-4 (P1, CODE) - the same tier mis-wire in 2 sibling carriers, and there it is worse.**
+- **BL-b102se-DEBT-4 (P1, CODE) - the same tier mis-wire in 2 sibling carriers, and there it is worse.**
   `_OBS_GUAR_UNIQUE` (`unique_1h_n01`) and `_OBS_GUAR_RELIC` (`01_act4_relics`) are also injected as
   guaranteed slots by `apply_svc_patches` at lines 15535-15536 (the Obsidian hoard) and 16841-16842
   (`_svc_build_dedicated_hoard`, every other uber's hoard). Both builders create **three tiered tables
@@ -7354,26 +7377,26 @@ pass it did not earn.
   hoards of every uber that uses them pay normal-tier "Essence of ..." in their guaranteed slot, the
   identical bug Will reported on the Gaoler. NOT retuned under a Gaoler ticket (shared-symbol law); the
   fix there is per-tier (`01/02/03_act4_relics` + `unique_1h_n01/e01/l01`) and needs its own pass.
-- **BL-b102-DEBT-5 (P1, CONTENT) - 289 souls still have no forge act** (corrected from "292/99": the
+- **BL-b102se-DEBT-5 (P1, CONTENT) - 289 souls still have no forge act** (corrected from "292/99": the
   final gated build's own line is `UNRESOLVED (reported, never guessed): 289 - {'no monster drops it
   (unobtainable)': 193, 'no dominant act signal': 96}`). **193 have no dropping monster at all** -
   unobtainable, a separate defect worth its own lane - and **96** have no dominant act signal, most of
   them our placed ubers whose act is a MAP placement fact, not DB data. Closing them needs a small
   level -> act table from the map lane, or Will naming the act per uber.
-- **BL-b102-DEBT-6 (P2, CONTENT) - no act-5/act-6 XP formula exists.** SV 0.98i is Immortal-Throne era;
+- **BL-b102se-DEBT-6 (P2, CONTENT) - no act-5/act-6 XP formula exists.** SV 0.98i is Immortal-Throne era;
   neither it nor the base game ships a Ragnarok/Atlantis experience-potion formula, so souls dropped by
   `xpack2`/`xpack3` monsters have no list to join. Minting a 5th/6th set is new content = Will's call.
-- **BL-b102-DEBT-7 (P1, LAUNCH-GATED) - the Gaoler chest count is source-only.** The halving lives in
+- **BL-b102se-DEBT-7 (P1, LAUNCH-GATED) - the Gaoler chest count is source-only.** The halving lives in
   `build_section_surgery.B41_SPECS`; no `Levels.arc` was rebuilt by this lane, so **Will cannot see it
   until the map is rebuilt and deployed with `Quests.arc`**. `polis_vault.verify()` T5 asserts the
   source table, which is a source proof, NOT an artifact proof.
-- **BL-b102-DEBT-8 (P2, DESIGN) - which two chests.** Keeping `chest_01` + the apex `chest_03` is this
+- **BL-b102se-DEBT-8 (P2, DESIGN) - which two chests.** Keeping `chest_01` + the apex `chest_03` is this
   lane's design call (the apex is the only chest with both a guaranteed unique and a guaranteed relic,
   and it sits dead centre). Trivially changed if Will wants a different pair or a different spread.
-- **BL-b102-DEBT-9 (P2, TOOLING) - `tools/patches/_probe_legion_soul_stages.py` asserts 66.** It is a
+- **BL-b102se-DEBT-9 (P2, TOOLING) - `tools/patches/_probe_legion_soul_stages.py` asserts 66.** It is a
   standalone probe, not a build gate, and its `assert before[...] == 66.0` pre-state is now stale under
   R-105. It will fail if re-run; it is not in any gate battery.
-- **BL-b102-DEBT-11 (P2, BEHAVIOUR CHANGE, TESTING BUILDS ONLY) - the 100% test build now boosts 52
+- **BL-b102se-DEBT-11 (P2, BEHAVIOUR CHANGE, TESTING BUILDS ONLY) - the 100% test build now boosts 52
   more carriers.** `_force_100_pct_soul_drops` was fixed to use the shared `_soul_carrier_roster`
   instead of its `'creature' in path` filter (R-150 AMENDMENT 9), so a `SVC_TESTING_DROPS=1` build
   goes from **857 -> 909** boosted records. That is the intended repair - the 52 were silently left at
@@ -7382,7 +7405,7 @@ pass it did not earn.
   carriers at 0.5/0.35 are among the newly boosted (they have `chance > 0`, so the forcer's unchanged
   `> 0` gate takes them). No release build is affected: the arz md5 is identical before and after.
   Flagged so a future "the test build shows drops that release will not" report resolves in one step.
-- **BL-b102-DEBT-12 (P1, PROCESS) - the b101/b102 record template ships with `<<PLACEHOLDER>>`
+- **BL-b102se-DEBT-12 (P1, PROCESS) - the b101/b102 record template ships with `<<PLACEHOLDER>>`
   fields.** This record was first committed with `<<MD5>>`, `<<EXIT>>`, `<<VSDR>>` etc. still
   unresolved - i.e. presented as a gate record while the gates had never been run. When they were run
   they found 3 real defects + 1 vacuous negative test. A gate record with an unfilled placeholder
@@ -8136,7 +8159,7 @@ any b98 document.
 
 **OPEN DEBT:** BL-b98-DEBT-1, -2, -3, -4, -6, -7, -8, -9, -10 (unchanged) plus the two new items
 **BL-b98-DEBT-11** (Enslaver ~50x rarer than the Hunt) and **BL-b98-DEBT-12** (staged vs deployed
-Levels.arc; the census is hand-measured). BL-b98-DEBT-5 and BL-b90-DEBT-4 stay CLOSED.
+Levels.arc; the census is hand-measured). BL-b98-DEBT-5a and BL-b90-DEBT-4 stay CLOSED.
 
 ## BUILD62-DEV GATE RECORD - b99 CONTENT INTEGRATION WAVE round 1: four vetted lanes merged, ONE build, ONE coupled deploy (2026-07-29, branch `integration/content-wave`, tag `build62-dev`)
 
@@ -8777,7 +8800,7 @@ Artifacts for the orchestrator's merged deploy:
   SUPERSEDED; do not deploy them. The round-2 Text.arc is the same file and remains correct.
 
 Ruling implemented: **R-96** (the roam rate, "roughly one sighting per act"). CLOSES
-`BL-b98-DEBT-5`. R-90..R-95 are unchanged from round 2.
+`BL-b98-DEBT-5a`. R-90..R-95 are unchanged from round 2.
 
 **DETERMINISM PROOF:** rebuilding HEAD (round 2) in this same environment reproduced
 `6be6fb0a5507ca4f6988405e7a64add8` EXACTLY - the md5 the round-2 gate record published. So the
@@ -8823,7 +8846,7 @@ resolves at p_slot 1.000 (guaranteed).
   1 P1 + a crashed module on ANY build, baseline included. Both runs used identical inputs.
 - Text.arc rebuilt and byte-identical to round 2, confirming the arz+Text coupling still holds.
 
-**NOT DONE / STILL OPEN:** the round-2 NOT-DONE list is unchanged except that `BL-b98-DEBT-5` is now
+**NOT DONE / STILL OPEN:** the round-2 NOT-DONE list is unchanged except that `BL-b98-DEBT-5a` is now
 CLOSED. Still open and needing Will or another lane: `BL-b98-DEBT-1` (the borrowed spear + AoE360
 poses have not been seen in game), `-2` (Enslaver/Devourer mesh split + the green aura, green-diff
 lane), `-3`, `-4`, `-6`, `-7`, `-8`, `-9` (the roaming Hunt is still kiteable on Legendary - a
@@ -9009,7 +9032,7 @@ are folded in above and in R-93/R-94.
 - `BL-b98-DEBT-4` NEEDS WILL: should `toxeus_hunt_soul_l` become a reagent of the End of All Things
   formula (a 4th, or replacing the base Greece Toxeus's)? Do not promise a 4th slot before checking
   whether `ItemArtifactFormula.tpl` declares `reagent4`; the shipped record uses only 1/2/3.
-- `BL-b98-DEBT-5` **CLOSED** by R-96 (round 3, 2026-07-29). Will answered the blocking rate question:
+- `BL-b98-DEBT-5a` **CLOSED** by R-96 (round 3, 2026-07-29). Will answered the blocking rate question:
   **"roughly one sighting per act"**, chosen over "a few per act" and "frequent stalker". Implemented
   as a per-pool NORMALISED slot weight targeting a constant `p_slot = 1/1250`
   (`toxeus_suite._LS_TARGET_P_SLOT`, the single retune point). Measured before: 0.0368 sightings per
@@ -17162,7 +17185,7 @@ Will (2026-09-10, verbatim): *"why do we have a 300gb backups tree? no wonder i 
 - **`BL-R258-DEBT-6` DISCHARGED, `BL-R257-DEBT-3` WITH IT, ON THE COLD BYTES:** arz **`7dad9a8ad377ff9a65d17c144a57dde3`, 55,631,843 B, 51,355 records** (det-2x by the builder under `SVC_NO_CACHE=1 PYTHONHASHSEED=0 SVC_RELEASE_DROPS=1 SVC_REQUIRE_GATES=1`, plus a THIRD byte-identical run by the vet); `Text.arc` **`1be898a0`** and `Creatures.arc` **`d65d92a3`** unchanged; record-diff vs the shipped `9712f58f` (55,631,864 B, 51,352 records) **ADDED 3 / CHANGED 1 (4 fields on `um_bloodtoxeus_99`) / REMOVED 0, ZERO unattributed**. The lane's apply-over-shipped `e819a9a3` (55,632,541 B) is retained as evidence only; **`7dad9a8a` is the artifact of record**, staged at `work\SoulvizierClassic\Database\SoulvizierClassic.arz` as the build102 candidate (build101 `9712f58f` preserved in `dist\`). Not yet deployed, not yet packaged; the build102 change note is written and committed BEFORE packaging (`BL-b97-DEBT-1`).
 - **THE INPUTS ARE BACK, AND "NO COPY EXISTS ON ANY DRIVE" WAS WRONG** (`docs/MISTAKES.md` 2026-09-10, the orchestrator's own): the 2026-09-09 negative rested on filename-only searches that cannot see inside `.7z`/`.rar` containers; a content-based hunt found five of the six inputs inside `Z:\Computer Backup\Files\static\Games\TQ.7z` + `Games.7z` (Will's 2020 laptop backup); only SV 0.4.1 needed a re-download. **Off-repo copy of all four archives now at `Z:\Computer Backup\tqit_soulvizier_classic\third_party_archives\`** (`soulvizier098i.zip`, `Soulvizier_v0.98i.7z`, `Soulvizier_0.9.rar`, `soulvizier-beta04.1.rar`, README there) - the 2026-09-09 guard (3) satisfied.
 - 🆕 **NEXT P1 LANE, REGISTERED: THE `Misc4` AUDIT (`BL-R258-DEBT-2` [FIXED BY R-260 on `fix/misc4-audit`; vet PASSED + merged to main `b2294ac` 2026-09-11 - the R-260 block at the tail of this file], WIDENED from three champions to ALL 32 CARRIERS).** `Misc4` is not a `CharacterLoot.tpl` variable; 32 shipped records deliver through `lootMisc4Item1` and none of them can pay. **7 guaranteed @100:** `um_bloodtoxeus_99` -> `svc_devourer_misc4_master` (3 tiers), `um_toxeus_enslaver_99` / `um_toxeus_hunt_99` / `um_toxeus_hunt_l_99` -> `svc_rite_guaranteed` (the EoAT rite), `um_charonform2_ferryman_99` -> `svc_goldenbough_{n,e,l}` (R-231's Golden Bough), Mnemophage -> the `lethesdraught` amulet, Ephialtes -> `svc_maskofdread_{n,e,l}`. **25 animal-relic sources at 7-10%:** `svc_sepulchralscale` on 8 wyrms, `svc_erebanheartstone` on `em_brute_43/45`, `svc_revelersruse` on `ar_archer_01..06`, `svc_sanguinetithe` on the 9 Sileni. **ROOT for the guaranteed seven:** `tools/apply_svc_patches.py` `_svc_guarantee_unique` (line 17616) chooses its slot with `for n in (4, 5, 6, 3)` (line 17625), so it writes the non-existent `Misc4`/`Misc5`/`Misc6` before it ever reaches the real `Misc3`. The lane must cover all 32, move each onto a declared slot (or the container chain, as R-258 did), settle `BL-R258-DEBT-5` from the bytes, and gate the result. Disclosed to players in the build102 change note as found and logged, fixed in the next update, not this one.
-- 🆕 `BL-b102-DEBT-1` (**P2, tooling - a fresh machine cannot bootstrap the inputs unattended**): teach `tools/check_build_inputs.py --extract` to shell out to 7-Zip for `.7z` and `.rar` (today it opens `.zip` only through `zipfile` and tells the operator to extract `.rar` by hand: lines 245-246 and 305-344) and to tolerate ONE nested top-level folder inside the archive (ModDB's `Soulvizier_v0.98i.7z` is a nested `.7z`; today it needs a manual repack). Until then the off-repo copy above is the manual path. [**DISCHARGED 2026-09-11** (vet GO, merged to main `c02466c`) on `fix/build-inputs-7z-and-gate-pin`: `--extract` now shells out to 7-Zip for `.7z`/`.rar`, suffix-matches ONE nested top folder, refuses ambiguity, extracts only the needed members and md5-pins them; proven against the pristine ModDB `.7z` + both `.rar` into a scratch cache, 6/6 inner pins - the BUILD-INPUT ARCHIVES block at the tail of this file.]
+- 🆕 `BL-b102in-DEBT-1` (**P2, tooling - a fresh machine cannot bootstrap the inputs unattended**): teach `tools/check_build_inputs.py --extract` to shell out to 7-Zip for `.7z` and `.rar` (today it opens `.zip` only through `zipfile` and tells the operator to extract `.rar` by hand: lines 245-246 and 305-344) and to tolerate ONE nested top-level folder inside the archive (ModDB's `Soulvizier_v0.98i.7z` is a nested `.7z`; today it needs a manual repack). Until then the off-repo copy above is the manual path. [**DISCHARGED 2026-09-11** (vet GO, merged to main `c02466c`) on `fix/build-inputs-7z-and-gate-pin`: `--extract` now shells out to 7-Zip for `.7z`/`.rar`, suffix-matches ONE nested top folder, refuses ambiguity, extracts only the needed members and md5-pins them; proven against the pristine ModDB `.7z` + both `.rar` into a scratch cache, 6/6 inner pins - the BUILD-INPUT ARCHIVES block at the tail of this file.]
 - `BL-R259-DEBT-2` (**P2, first real NAS run**): discharged by THIS build's DEV deploy - the ship commit records the result. [build102 ship: NOT discharged, STAYS OPEN - see the BUILD102 GATE RECORD below] `BL-R259-DEBT-1` (the legacy ~300 GB tree) stays Will's call; a background copy of `backups\` to `Z:\Computer Backup\tqit_soulvizier_classic\archive_pre_R259\` was in progress at integration time - neither tree is to be touched until it completes. [DISCHARGED: the move completed and was verified under Will's 2026-09-10 rule - the MOVE OUTCOME line in the R-259 block above.]
 
 # BUILD102 GATE RECORD (2026-09-10) - R-258: THE DEVOURER'S SOUL RIDES A SECOND GUARANTEED CHANNEL + R-259: DEPLOY BACKUPS TO THE NAS (code shipped; the first real run was NOT exercised, see the debt)
@@ -17197,7 +17220,7 @@ Records **51,352 -> 51,355 (+3)** (record-diff vs `9712f58f` ADDED 3 / CHANGED 1
 - `BL-R258-DEBT-1` (**P1, WILL / in-game, the closing proof for `BL-W0814-10`**): kill the Devourer on build102 (full quit TQ + restart Steam first). ONE soul = the `Finger2` channel was dead and R-258 carried it; TWO souls = `Finger2` was never the problem; either way the next lane tightens it (the collapse rule in the R-258 block).
 - `BL-R258-DEBT-2` (**P1, the next lane**): the `Misc4` audit, all 32 carriers, registered in the BUILD102 INTEGRATION block above; disclosed to players in this build's change note. [FIXED BY R-260 on `fix/misc4-audit` 2026-09-10; vet PASSED + merged to main `b2294ac` 2026-09-11 - the block below.]
 - `BL-R259-DEBT-1` (**P1, WILL**): the legacy ~300 GB `backups\deployed\` tree; the background copy to `Z:\Computer Backup\tqit_soulvizier_classic\archive_pre_R259\` was still running at ship time and neither tree was touched by this ship. [DISCHARGED 2026-09-11: the move completed and was verified (92,504 files / 303,439,495,345 B to `archive_pre_R259\`; C: +282.85 GiB; `backups\` now holds only `game_dll`) - the MOVE OUTCOME line in the R-259 block.]
-- Carried forward unchanged: `BL-R250-DEBT-1` (the shroud render, sixth carry), `BL-R257-DEBT-2`, `BL-R255-DEBT-1`, `BL-b97-DEBT-1` (tooling half), `BL-b98-DEBT-5` (no preview image), `BL-b102-DEBT-1`.
+- Carried forward unchanged: `BL-R250-DEBT-1` (the shroud render, sixth carry), `BL-R257-DEBT-2`, `BL-R255-DEBT-1`, `BL-b97-DEBT-1` (tooling half), `BL-b98-DEBT-5` (no preview image), `BL-b102in-DEBT-1`.
 
 ## 2026-09-10 - R-260 THE `Misc4` AUDIT (branch `fix/misc4-audit` from `0551443`/build102-ship; arz-ONLY by construction - no Text tag minted, no map, no quest, no `Levels`/`Quests`/`Text`/`Creatures` input touched; BUILT to a SCRATCH layout + gated [INTEGRATED 2026-09-11: the independent vet PASSED, its det-2x work-layout cold build is the artifact of record (below), MERGED to main `b2294ac` `--no-ff`]; SHIPPED 2026-09-11 as build103 to DEV + Steam, tag `build103-ship`, ManifestID `6416846304768403107` - the BUILD103 GATE RECORD below)
 
@@ -17246,7 +17269,7 @@ Records **51,355 -> 51,355 (+0)** (record-diff vs `7dad9a8a` ADDED 0 / REMOVED 0
 - `BL-R260-DEBT-2` (**P2, WILL / balance**): the displaced potions - the Enslaver, the Hunt, the Endless Hunt, the Mnemophage and Ephialtes each lose one potion per kill to the takeovers; the muted weights stay named on the records for a reverse.
 - `BL-R260-DEBT-3` (**P1, WILL / in-game**): nobody has seen one of these drops fall; kill the Enslaver for the Rite, Ephialtes for the Mask. `BL-R260-DEBT-4` (**P2, WILL / policy**): ratify the DORMANT + SHARE tiers.
 - `BL-R259-DEBT-2` (**P2, first real NAS run**) STAYS OPEN, unchanged from build102: no canonical `CustomMaps\SoulvizierClassic` target exists on this machine, so the R-259 snapshot + keep-5 path was again not exercised (DEV is the targeted copy, by the runbook).
-- Carried forward unchanged: `BL-b98-DEBT-5` (no preview image, warned again), `BL-R250-DEBT-1` (the shroud render, seventh carry), `BL-R257-DEBT-2`, `BL-R255-DEBT-1`, `BL-b97-DEBT-1` (tooling half), `BL-b102-DEBT-1`.
+- Carried forward unchanged: `BL-b98-DEBT-5` (no preview image, warned again), `BL-R250-DEBT-1` (the shroud render, seventh carry), `BL-R257-DEBT-2`, `BL-R255-DEBT-1`, `BL-b97-DEBT-1` (tooling half), `BL-b102in-DEBT-1`.
 
 ## 2026-09-11 - R-261 CHEST GENEROSITY SV-PARITY (branch `fix/chest-generosity` from `24d3383`/build103-ship; ZERO record writes - a GATE + docs lane; **INTEGRATED: independent vet GO, MERGED to `main` as `7801ded` `--no-ff`; NO build104 - the vet's work-layout cold build arz is BYTE-IDENTICAL to build103 `eca50cdf`, so there is nothing to deploy, package or push**)
 
@@ -17274,15 +17297,15 @@ Records **51,355 -> 51,355 (+0)** (record-diff vs `7dad9a8a` ADDED 0 / REMOVED 0
 - **DEBTS:** `BL-R261-DEBT-1` (P1, WILL / ruling: Leinth's chest - chest or orb?); `BL-R261-DEBT-2` (P1, WILL / in-game, carries `BL-R251-DEBT-3`: open the five chests + one Secret Present on build103+ after a full quit + Steam restart and COUNT; expected solo: stash ~19 iterations, hoards ~12.5 + one guaranteed unique + relic, gift ~16); `BL-R261-DEBT-3` (P2, vet / ship - **DISCHARGED 2026-09-11**: the vet's work-layout cold build under `SVC_REQUIRE_GATES=1`, A9 PASS, F2 0 P0 / 0 P1 / 111 P2, arz byte-identical to build103 `eca50cdf`, record-diff 0/0/0); `BL-R261-DEBT-4` (P2, WILL / naming, carries `BL-R251-DEBT-2`: the Propontis chest is still labelled "Obsidian Hoard"; `tagSVCDorusHoard` = arz+Text ship); `BL-R261-DEBT-5` (P3, tooling - **DISCHARGED 2026-09-11**: two real pre-fix artifacts on disk, `leinth_vet.arz` `0d861748` RED 27 and `SoulvizierClassic_b37fg.arz` `4f69e9ab` RED 15, measured under `--control`; the in-memory negtest 12/12 stands beside them); `BL-R261-DEBT-6` (P3, tooling, **NEW at integration**: `load_sv()` should md5-check an explicitly supplied upstream path against `check_build_inputs.EXPECTED_MD5['sv098i_arz']` and/or `SV_PINS` should pin the SV chance vector `14/33/0/21.2/31/14` - `resolve()` hashes the fallback ladder only, an explicit `--sv`/argv path is used unhashed by design) [**DISCHARGED 2026-09-11** (vet GO, merged to main `c02466c`) on `fix/build-inputs-7z-and-gate-pin`: `resolve_sv()` md5s the resolved path, explicit or ladder, and REFUSES a mismatch (rc 2); `SV_PINS` carries the chance vector and P6 asserts it; `--negtest` adds the flipped-byte upstream copy (refused on md5 `f2796754`) + 3 in-memory P6 pin plants, 12 + 4 all caught - the BUILD-INPUT ARCHIVES block at the tail of this file]; `BL-R261-DEBT-7` (P2, WILL / decision, **NEW at integration**, carries `BL-R261-DEBT-1`: Leinth's chest at 1/9.4 of its SV volume, surfaced by the gate on every build, restoration is Will's call). Carried, not re-minted: `BL-R251-DEBT-1` (region banding), `BL-R251-DEBT-5` (diadochi shared-pool fallback should fail loud), the per-boss hoard flavour question, the cage-trim confirmation.
 - **GATES RUN THIS LANE:** `py -m py_compile` OK (gate + builder); `py tools/gate_chest_generosity_sv_parity.py <build103 arz>` PASS; `--negtest` 12/12; `--table` + `--control` code paths exercised; `gate_uber_hoard_generosity` PASS (36 chests / 36 tables / 0 orphans), `gate_loot_volume` PASS (39 + 18 surfaces), `gate_chest_loot_breadth` PASS, `gate_chest_artifacts` PASS - all on build103; `gate_ruling_ids --vs main --branches` PASS (adds [261]). **SCRATCH COLD BUILD with the gate wired (2026-09-11): exit 0, arz `eca50cdf9d2afbf4c1c08c66a24386ba` / 55,631,702 B / 51,355 records = BYTE-IDENTICAL to build103** (record-diff 0/0/0 by identity), the R-261 gate PASS in the post-write battery after both R-260 gates; A9 / F2 DID NOT RUN in THAT build (scratch layout, no Resources beside the output). **THE ARTIFACT OF RECORD is the independent vet's WORK-LAYOUT cold build under `SVC_REQUIRE_GATES=1`: A9 PASS, F2 0 P0 / 0 P1 / 111 P2, arz byte-identical to build103 `eca50cdf`, record-diff 0/0/0** - `BL-R261-DEBT-3` DISCHARGED, and that identity is why no build104 exists.
 
-## 2026-09-11 - BUILD-INPUT ARCHIVES: 7-ZIP + NESTED ARCHIVES IN `--extract` (`BL-b102-DEBT-1`) + THE SV-PARITY FLOOR HASH-VERIFIED (`BL-R261-DEBT-6`) - branch `fix/build-inputs-7z-and-gate-pin` off main `a5e54e7` (TOOLING ONLY: the work arz `eca50cdf9d2afbf4c1c08c66a24386ba` byte-unchanged, no build, no deploy)
+## 2026-09-11 - BUILD-INPUT ARCHIVES: 7-ZIP + NESTED ARCHIVES IN `--extract` (`BL-b102in-DEBT-1`) + THE SV-PARITY FLOOR HASH-VERIFIED (`BL-R261-DEBT-6`) - branch `fix/build-inputs-7z-and-gate-pin` off main `a5e54e7` (TOOLING ONLY: the work arz `eca50cdf9d2afbf4c1c08c66a24386ba` byte-unchanged, no build, no deploy)
 
 - **WHY:** a fresh machine could not restore the six upstream build inputs unattended: `tools/check_build_inputs.py --extract` opened `.zip` only (`zipfile`), looked members up by EXACT normalized name, and told the operator to 7z-extract the two `.rar` by hand; ModDB's pristine `Soulvizier_v0.98i.7z` (members nested under `Soulvizier v0.98i\`) needed a manual repack (the flat `soulvizier098i.zip` on the NAS). And `gate_chest_generosity_sv_parity.load_sv()` trusted an explicitly supplied upstream path (the builder's `sv_arz=` / `--sv`) UNHASHED, with `SV_PINS` pinning only the two numSpawn equations.
-- **`tools/check_build_inputs.py` (`BL-b102-DEBT-1` DISCHARGED, vet GO):** (1) `.7z` / `.rar` through 7-Zip, located `$SVC_7Z` (authoritative when set) -> `C:\Program Files\7-Zip\7z.exe` -> `7z` on PATH; 7-Zip absent + a non-zip archive needed = a LOUD `FAIL` naming the archive and `winget install 7zip.7zip` / `$SVC_7Z`, never a silent skip; `.zip` keeps the `zipfile` path (no 7-Zip needed). (2) members listed (`7z l -slt -ba -sccUTF-8`, files only / zip `infolist`) and the expected inner path matched as a normalized SUFFIX, so ONE nested top folder resolves; two members ending in the same suffix = `AMBIGUOUS ... refusing to guess`, both listed. (3) only the needed members extracted (`7z x <archive> <members>`, grouped per archive so a solid `.7z` is decoded once, through a staging dir pruned with `rmdir` only) to the cache path the ladder expects, then md5-pinned: a mismatch deletes nothing, reports `*** HASH MISMATCH ***`, and the ladder REJECTS the file. (4) archive alternates: `Soulvizier_v0.98i.7z` beside `soulvizier098i.zip` for the four 0.98i inputs (the two `.rar` names already matched); first present wins, the report names which (`[... (alternate)]`). (5) the flat `.zip` path is behaviour-identical (ARC-4). NEW overrides: `--third-party <dir>` / `$SVC_THIRD_PARTY_DIR` (the ONE archive dir searched) and `--cache-root <dir>` / `$SVC_CACHE_ROOT` (the rung-2 root the ladder reads and `--extract` writes), so a scratch restore never touches the repo's `upstream\` / `third_party\`; `--extract` failures now fail the run (`RESULT: FAIL`). `--selftest [--selftest-root <dir>]` gains ARC-1..7: nested-folder zip resolves by suffix + lands under `$SVC_CACHE_ROOT` + the ladder then resolves it hashed; ambiguous suffix refused listing both; wrong pin refused, file left in place, ladder rejects it; flat zip unchanged; alternates (alternate used when the primary is absent and NAMED; primary wins when both present); 7-Zip absent (`$SVC_7Z` -> nonexistent) fails loud with the hint and the zip path still works; a REAL nested `.7z` built with 7-Zip round-trips with only the needed member landed and the staging pruned. **30/30 PASS** (`RESULT: PASS (selftest clean)`; NEG-1 x5, NEG-2, NEG-3, POS-1, ARC-1 x4, ARC-2 x3, ARC-3 x3, ARC-4, ARC-5 x2, ARC-6 x5, ARC-7 x4; an earlier draft of this line said 34/34, corrected at merge on the vet's count), planted under `scratchpad\tooling7z\selftest\`, nothing in the repo.
+- **`tools/check_build_inputs.py` (`BL-b102in-DEBT-1` DISCHARGED, vet GO):** (1) `.7z` / `.rar` through 7-Zip, located `$SVC_7Z` (authoritative when set) -> `C:\Program Files\7-Zip\7z.exe` -> `7z` on PATH; 7-Zip absent + a non-zip archive needed = a LOUD `FAIL` naming the archive and `winget install 7zip.7zip` / `$SVC_7Z`, never a silent skip; `.zip` keeps the `zipfile` path (no 7-Zip needed). (2) members listed (`7z l -slt -ba -sccUTF-8`, files only / zip `infolist`) and the expected inner path matched as a normalized SUFFIX, so ONE nested top folder resolves; two members ending in the same suffix = `AMBIGUOUS ... refusing to guess`, both listed. (3) only the needed members extracted (`7z x <archive> <members>`, grouped per archive so a solid `.7z` is decoded once, through a staging dir pruned with `rmdir` only) to the cache path the ladder expects, then md5-pinned: a mismatch deletes nothing, reports `*** HASH MISMATCH ***`, and the ladder REJECTS the file. (4) archive alternates: `Soulvizier_v0.98i.7z` beside `soulvizier098i.zip` for the four 0.98i inputs (the two `.rar` names already matched); first present wins, the report names which (`[... (alternate)]`). (5) the flat `.zip` path is behaviour-identical (ARC-4). NEW overrides: `--third-party <dir>` / `$SVC_THIRD_PARTY_DIR` (the ONE archive dir searched) and `--cache-root <dir>` / `$SVC_CACHE_ROOT` (the rung-2 root the ladder reads and `--extract` writes), so a scratch restore never touches the repo's `upstream\` / `third_party\`; `--extract` failures now fail the run (`RESULT: FAIL`). `--selftest [--selftest-root <dir>]` gains ARC-1..7: nested-folder zip resolves by suffix + lands under `$SVC_CACHE_ROOT` + the ladder then resolves it hashed; ambiguous suffix refused listing both; wrong pin refused, file left in place, ladder rejects it; flat zip unchanged; alternates (alternate used when the primary is absent and NAMED; primary wins when both present); 7-Zip absent (`$SVC_7Z` -> nonexistent) fails loud with the hint and the zip path still works; a REAL nested `.7z` built with 7-Zip round-trips with only the needed member landed and the staging pruned. **30/30 PASS** (`RESULT: PASS (selftest clean)`; NEG-1 x5, NEG-2, NEG-3, POS-1, ARC-1 x4, ARC-2 x3, ARC-3 x3, ARC-4, ARC-5 x2, ARC-6 x5, ARC-7 x4; an earlier draft of this line said 34/34, corrected at merge on the vet's count), planted under `scratchpad\tooling7z\selftest\`, nothing in the repo.
 - **THE REAL-ARCHIVE PROOF (the point of the debt):** `Soulvizier_v0.98i.7z` (805,970,455 B, md5 `dba3a326b57f73b4b957a0539e4ddb66` = ModDB's published md5), `Soulvizier_0.9.rar` (778,708,497 B, `78607c4d7bce9a1845d4f63e5e05acb4`) and `soulvizier-beta04.1.rar` (712,297,844 B, `317eeb546ef80a0f768eb8fb1d349533`) copied to `scratchpad\tooling7z\third_party\` (NO `soulvizier098i.zip`, so the 0.98i inputs HAD to come through the nested `.7z` alternate); `py tools/check_build_inputs.py --all --extract --third-party <that dir> --cache-root scratchpad\tooling7z\cache --verify-hashes` -> **exit 0, `RESULT: PASS (10 input(s) resolvable)`, 9 s wall**, six members extracted and re-hashed at the landed paths: 0.98i `database.arz` `11773cdc9bffd9a1b9753beab718843c` (from `Soulvizier v0.98i\Database\database.arz` [alternate]), `Text_EN.arc` `29505ac24d1f9403d89f34c5e2e761a2`, `Levels.arc` `0b575c9dcd95461ec4ef2dea351f7d36`, `Creatures.arc` `5ef9d00a9dd5ecebb0e3ada5385a1b31`; 0.9 `database.arz` `b31951df8cf80fa6eb97eb14f593b192` (from `Soulvizier_0.9.rar`); 0.4.1 `database.arz` `056d6f4e321790d1c9723b5bcbb10f45` (from `soulvizier-beta04.1.rar`) - **6/6 == the pins**; the four install-resolved inputs (base arz/Creatures, SVAERA Levels/arz) found at Steam/Workshop as before. The repo's own `upstream\` and `third_party\` were not read or written by that run (`$SVC_THIRD_PARTY_DIR` replaces the repo dir; the cache root was scratch).
 - **`tools/gate_chest_generosity_sv_parity.py` (`BL-R261-DEBT-6` DISCHARGED, vet GO):** `load_sv()` split into `resolve_sv()` + `load_sv()`: the resolved path, explicit (`--sv`, the builder's `sv_arz=`) or ladder, is md5'd against `check_build_inputs.EXPECTED_MD5['sv098i_arz']` BEFORE a record is read; a mismatch prints `REFUSING the SV 0.98i arz ... md5 X != the pinned 11773cdc...` and the gate returns 2 (cannot run = a build failure under `SVC_REQUIRE_GATES=1`). `SV_PINS` entries are now `{'equations': ..., 'chances': SV_CHANCE_VECTOR}` with `SV_CHANCE_VECTOR = (14, 33, 0, 21.2, 31, 14)` (measured on both SV tables, all three tiers, on `11773cdc`; the 21.2 is a float32 on the wire, `CHANCE_EPS = 1e-3`) and P6 asserts equations AND chances per tier. Docstring P6 now reads "HASH-VERIFIED", accurately. `--negtest [--scratch <dir>]` adds the floor guards: a COPY of the upstream arz with ONE byte flipped at the midpoint (written under `--scratch`, here `scratchpad\tooling7z\negtest\`, never the repo's `upstream\`) -> **refused on md5 `f27967542416bd7056a0b0fb81b972a9`**; the pristine path still resolves (control); three in-memory plants on the SV db through the real `problems_for()` path - stash min equation `*3.8 -> *0.5` (P6 caught), stash `loot1Chance 14 -> 40` (P6 caught), gift `loot4Chance 21.2 -> 0` (P6 caught), each restoration GREEN. **`--negtest`: PASS - 12 planted re-nerf(s) + 4 floor guard(s)**, every plant RED, every restoration GREEN.
 - **GATE RUNS on the live work arz (read-only, md5 `eca50cdf`):** default ladder PASS (rc 0, 6 SV-original tiers + 36 hoards, leanest `svc_aithonhoard_loot_01.dbr` 12.48); explicit `--sv upstream/soulvizier_098i/Database/database.arz` (the builder's shape, now hashed) PASS rc 0; explicit `--sv` at the flipped scratch copy **REFUSED rc 2**; explicit `--sv` at the SCRATCH-RESTORED 0.98i arz (out of the `.7z`) PASS rc 0 = the restored input is byte-for-byte the pinned one. `py -m py_compile` OK on both tools; `tools/build_creatures_dye_skins_arc.py` (the one other `extract_from_third_party` caller) ignores the return value and re-resolves, so the new `(key, msg, ok)` triple is compatible.
 - **DOCS (same commit):** `CLAUDE.md` "Build inputs" (7-Zip location order, suffix matching, alternates, the NAS archive location + inner pins, the one-command restore, the two overrides); `README.md` `third_party/` bullet; this block + the two inline discharge markers.
-- **DEBTS:** `BL-CBI7Z-DEBT-1` (P3, tooling / process): `--selftest` now FAILS on a machine without 7-Zip (ARC-7 is a real round trip) - by design, since the resolver's contract includes 7-Zip for the `.rar` inputs; an operator without it gets the install hint in the FAIL line. `BL-CBI7Z-DEBT-2` (P3, NAS / off-repo): the restore recipe in `Z:\Computer Backup\tqit_soulvizier_classic\third_party_archives\README.txt` (step 3: "manually 7z-extract" the `.rar`, and the zip-only note) is now stale; it lives off-repo and was NOT edited by this lane (read-only sources rule) - rewrite it to the one-command restore above. `BL-CBI7Z-DEBT-3` (P3, vet - **DISCHARGED 2026-09-11**: independent vet GO, evidence in the MERGE block below). `BL-CBI7Z-DEBT-4` (P3, tooling, **REGISTERED at merge** from the vet's F2/F3/F4, none reproducible on the default path): (a) `--selftest --selftest-root <dir>` is NOT idempotent on a REUSED root: the previous run's planted cache files (the ARC-3 badpin `database.arz` left in place by design, the ARC-5 alt cache) and planted zips survive, `extract_from_third_party()` returns `already present` (ok=True) and the second run falsely FAILS ARC-3 + ARC-5 (the default tempdir path is unaffected); fix = unlink the specific planted files at the start of `_selftest_archives` with plain `unlink` (no recursive delete) or plant into a unique per-run subdir. (b) `_selftest_archives` pops `$SVC_7Z` for the whole archive block and restores it only in the final `finally`, so ARC-7 runs `find_7z()` without the operator's override; on a machine whose 7-Zip is reachable ONLY through `$SVC_7Z` (the documented authoritative rung) ARC-7 reports a false FAIL while the resolver itself works; fix = pop `$SVC_7Z` only around ARC-6. (c) cosmetic: `_extract_7z_members` prunes `<cache-root>\.svc_extract_tmp\<stem>` but leaves the empty parent `<cache-root>\.svc_extract_tmp\` behind (git ignores empty dirs, status stays clean; a failed run leaving files there surfaces as untracked = loud); optional: rmdir the parent too or add it to `.gitignore`.
+- **DEBTS:** `BL-CBI7Z-DEBT-1` (P3, tooling / process) [**2026-12-16 (R-267): CLOSED as by-design.** --selftest needs 7-Zip because the resolver's contract includes 7-Zip for the .rar inputs, and the FAIL line carries the install hint. Since build108 the selftest also honours $SVC_7Z for ARC-7 (BL-CBI7Z-DEBT-4).]: `--selftest` now FAILS on a machine without 7-Zip (ARC-7 is a real round trip) - by design, since the resolver's contract includes 7-Zip for the `.rar` inputs; an operator without it gets the install hint in the FAIL line. `BL-CBI7Z-DEBT-2` (P3, NAS / off-repo) [**2026-12-16 (R-267, build108 lane fix/b108-shipinfra): FIXED.** Z:\Computer Backup\tqit_soulvizier_classic\third_party_archives\README.txt now gives the one-command restore: copy the archives, have 7-Zip or SVC_7Z, then run py tools/check_build_inputs.py --all --extract --verify-hashes. A dated note corrects the stale 'zip-only' sentence. The old file is kept as README.before-2026-12-16.txt. md5 before 55c163a5c5eb94f11109d0c309688a0f, after 4f4e7ec99abacdece0ed6c326aff8330. The restore itself was not re-run against the NAS archives.]: the restore recipe in `Z:\Computer Backup\tqit_soulvizier_classic\third_party_archives\README.txt` (step 3: "manually 7z-extract" the `.rar`, and the zip-only note) is now stale; it lives off-repo and was NOT edited by this lane (read-only sources rule) - rewrite it to the one-command restore above. `BL-CBI7Z-DEBT-3` (P3, vet - **DISCHARGED 2026-09-11**: independent vet GO, evidence in the MERGE block below). `BL-CBI7Z-DEBT-4` (P3, tooling, **REGISTERED at merge** from the vet's F2/F3/F4, none reproducible on the default path): (a) `--selftest --selftest-root <dir>` is NOT idempotent on a REUSED root: the previous run's planted cache files (the ARC-3 badpin `database.arz` left in place by design, the ARC-5 alt cache) and planted zips survive, `extract_from_third_party()` returns `already present` (ok=True) and the second run falsely FAILS ARC-3 + ARC-5 (the default tempdir path is unaffected); fix = unlink the specific planted files at the start of `_selftest_archives` with plain `unlink` (no recursive delete) or plant into a unique per-run subdir. (b) `_selftest_archives` pops `$SVC_7Z` for the whole archive block and restores it only in the final `finally`, so ARC-7 runs `find_7z()` without the operator's override; on a machine whose 7-Zip is reachable ONLY through `$SVC_7Z` (the documented authoritative rung) ARC-7 reports a false FAIL while the resolver itself works; fix = pop `$SVC_7Z` only around ARC-6. (c) cosmetic: `_extract_7z_members` prunes `<cache-root>\.svc_extract_tmp\<stem>` but leaves the empty parent `<cache-root>\.svc_extract_tmp\` behind (git ignores empty dirs, status stays clean; a failed run leaving files there surfaces as untracked = loud); optional: rmdir the parent too or add it to `.gitignore`.
 
 ## 2026-09-11 - MERGE `fix/build-inputs-7z-and-gate-pin` -> main `c02466c` (`--no-ff` off `a5e54e7`; TOOLING ONLY: work arz `eca50cdf9d2afbf4c1c08c66a24386ba` byte-unchanged, no build tag, no Steam, nothing under `patches/`)
 
@@ -17290,8 +17313,13 @@ Records **51,355 -> 51,355 (+0)** (record-diff vs `7dad9a8a` ADDED 0 / REMOVED 0
 - **Gate:** `gate_chest_generosity_sv_parity.py --control work/SoulvizierClassic/Database/leinth_vet.arz` = work arz `eca50cdf` PASS (6 SV-original tiers + 36 hoards, leanest `svc_aithonhoard_loot_01.dbr` 12.48), control `0d861748` RED 27 = ANTI-INERT CONTROL OK, rc 0. `--negtest --scratch <scratch>` = PASS, 12 planted re-nerfs + 4 floor guards, every plant RED on its intended arm (P1 x2, P2 x5, P3 x2, P4, P5 x2), every restoration GREEN; the flipped-byte copy `f2796754` REFUSED by `resolve_sv()`. `--sv` wall probed with the vet's OWN files: one bit flipped at offset -100 (`3daa9a7d`) REFUSED rc 2; the genuine SV 0.9 arz `b31951df` as `--sv` REFUSED rc 2; a nonexistent `--sv` falls back to the hashed ladder rc 0; the builder's explicit pristine path rc 0; the scratch-restored 0.98i arz out of the `.7z` rc 0. The vet independently re-measured P6 on the pinned upstream `11773cdc`: both tables, all three tiers carry the pinned equations and `loot1..6Chance` (14, 33, 0, 21.200000762939453, 31, 14) within `CHANCE_EPS`.
 - **Wiring:** `tools/build_svc_database.py:4916-4917` `validate(str(output_path), sv_arz=str(sv098_path))` now passes through `resolve_sv()` (hashed); `tools/build_creatures_dye_skins_arc.py:133` ignores `extract_from_third_party()`'s return and re-resolves (compatible with the `(key, msg, ok)` triples); no other module reads `SV_PINS` / `load_sv` / `resolve_sv` / `SV_CHANCE_VECTOR`, so the `SV_PINS` shape change breaks nothing.
 - **Scope + stray:** `git diff main...HEAD --name-status` = exactly `CLAUDE.md`, `README.md`, `docs/BACKLOG.md`, `tools/check_build_inputs.py`, `tools/gate_chest_generosity_sv_parity.py` (+749/-98); em/en dash scan of all five = 0/0; repo `third_party\` + `upstream\` md5-identical before and after every run (`54562c9f` / `dba3a326` / `78607c4d` / `317eeb54`; the six upstream inputs == pins), all mtimes pre-lane.
-- **Vet corrections applied in this merge's docs commit (docs-current rule):** the tail block's selftest count `34/34` -> `30/30` (F1); `CLAUDE.md` rung 6 now lists the 7-Zip location order as `find_7z()` actually checks it, `$SVC_7Z` FIRST when set, then `C:\Program Files\7-Zip\7z.exe`, then `7z` on PATH (F5). The `pending vet` markers on `BL-b102-DEBT-1` and `BL-R261-DEBT-6` (inline + the tail block) now read DISCHARGED, vet GO.
-- **DEBTS MOVED:** `BL-b102-DEBT-1` **DISCHARGED**; `BL-R261-DEBT-6` **DISCHARGED**; `BL-CBI7Z-DEBT-3` (the vet owed) **DISCHARGED**; `BL-CBI7Z-DEBT-4` **REGISTERED** (P3, tooling: the vet's RECOMMENDED-not-required F2 selftest idempotency on a reused `--selftest-root`, F3 `$SVC_7Z` restored before ARC-7, F4 the empty `.svc_extract_tmp` parent; deliberately NOT applied in the merge so the merged code is byte-for-byte the vetted `9016a81` tree). Carried unchanged: `BL-CBI7Z-DEBT-1` (selftest needs 7-Zip, by design), `BL-CBI7Z-DEBT-2` (the NAS README recipe is stale, off-repo, rewrite to the one-command restore).
+- **Vet corrections applied in this merge's docs commit (docs-current rule):** the tail block's selftest count `34/34` -> `30/30` (F1); `CLAUDE.md` rung 6 now lists the 7-Zip location order as `find_7z()` actually checks it, `$SVC_7Z` FIRST when set, then `C:\Program Files\7-Zip\7z.exe`, then `7z` on PATH (F5). The `pending vet` markers on `BL-b102in-DEBT-1` and `BL-R261-DEBT-6` (inline + the tail block) now read DISCHARGED, vet GO.
+- **DEBTS MOVED:** `BL-b102in-DEBT-1` **DISCHARGED**; `BL-R261-DEBT-6` **DISCHARGED**; `BL-CBI7Z-DEBT-3` (the vet owed) **DISCHARGED**; `BL-CBI7Z-DEBT-4` **REGISTERED** (P3, tooling: the vet's RECOMMENDED-not-required F2 selftest idempotency on a reused `--selftest-root`, F3 `$SVC_7Z` restored before ARC-7, F4 the empty `.svc_extract_tmp` parent; deliberately NOT applied in the merge so the merged code is byte-for-byte the vetted `9016a81` tree). Carried unchanged: `BL-CBI7Z-DEBT-1` (selftest needs 7-Zip, by design), `BL-CBI7Z-DEBT-2` (the NAS README recipe is stale, off-repo, rewrite to the one-command restore).
+  `BL-CBI7Z-DEBT-4`: [**2026-12-16 (R-267, build108 lane fix/b108-shipinfra): FIXED IN BUILD108 (selftest code only; resolve, MAIN_CHECKOUT and the Input table untouched).**
+  - (a) The archive cases plant into a fresh per-run <root>/selftest/run_* dir under --selftest-root. A clean run removes that tree (check ARC-8); a failing run keeps it for inspection.
+  - (b) $SVC_7Z is overridden only around ARC-6 and restored right after; a new check proves ARC-7 uses the operator's $SVC_7Z.
+  - (c) The empty .svc_extract_tmp parent is rmdir'd and checked.
+  Proof: --selftest --selftest-root on one reused root PASSES twice in a row and leaves <root>/selftest empty (the old code FAILED ARC-3 and ARC-5 on the second run). It also PASSES with 7-Zip set only through $SVC_7Z ('found via $SVC_7Z').]
 
 ## 2026-12-11 - R-262 THE DREAM MASTERY'S LIVE PANE (`BL-W1122-1`) + THE PERMANENT MASTERY LIVE-PANE GATE - branch `fix/dream-mastery-tree` off main `e7350af` (arz +1 record; Text / Levels / Quests / Creatures byte-unchanged; [2026-12-11: independent vet GO, MERGED to main `5b3cdb9` `--no-ff`, DEPLOYED TO DEV as build104 + packaged; Steam pending the main session - the BUILD104-DEV GATE RECORD below] was: NOT vetted, NOT merged, NOT shipped)
 
@@ -17313,9 +17341,14 @@ Records **51,355 -> 51,355 (+0)** (record-diff vs `7dad9a8a` ADDED 0 / REMOVED 0
   - `BL-R262-DEBT-7` (**P1, vet / ship**): the independent vet, then the build104 ship: det-2x WORK-LAYOUT cold build under `SVC_REQUIRE_GATES=1` (this lane used a work-STYLE scratch layout with a byte copy of the staged Resources, never `work/`), record-diff vs `eca50cdf` = ADDED 1 / 0 / 0, `gate_mastery_live_panes` standalone on the PACKAGED arz + Text pair (the in-build text universe is the build_text_arc sources, a slight over-approximation; the standalone run on the real Text.arc is the exact one), step 0 `py tools/gate_already_shipped.py --lane fix/dream-mastery-tree --tag build104-ship`, `docs/WORKSHOP_CHANGENOTE.bbcode` for build104, DEV = a targeted copy of the ONE changed artifact (the arz; Text / Levels / Quests / Creatures do not move), Steam + push by the main session. [**2026-12-11 ship lane: DISCHARGED except the Steam upload, the `build104-ship` tag and the push (main session)**: vet GO; merged `5b3cdb9`; step 0 PASS pre-merge; det-2x cold build in the REAL `work/` layout = `c034c271` twice; record-diff ADDED 1 / 0 / 0 by `record_diff.py` and an independent decoder; the live-pane gate PASS on the PACKAGED dist pair; change note committed `a1dd5af`; DEV targeted arz copy, 1 of 62; packaged, TESTHUB guard OK; gate record `docs/BACKLOG.md` BUILD104-DEV GATE RECORD.]
   - `BL-R262-DEBT-8` (**P2, tooling / law-4 hardening; REGISTERED at the build104 ship from the independent vet's minor 1**): [**2026-12-14: still open in the gate code, data clean on build105; the sibling blind spots found by the build105 mastery audit are registered as `BL-AUDIT105-6`**] four latent blind spots in `tools/gate_mastery_live_panes.py`, each planted by the vet through the gate's own overlay layer on the fixed pair and each passing GREEN while it would be broken in game: (a) a button moved OFF the x lattice onto another node (Temporal Rift at (230,31) over Lucid Dream (228,31)) escapes L6 DUPCELL, which compares exact cells only, and `gate_unlock_alignment` checks y, never x (off-grid y IS caught by its OFF-GRID arm); (b) a name tag that exists in Text with EMPTY text passes L4 (key presence only); (c) `skillMaxLevel` 0 passes; (d) a button with no `bitmapPosition` passes. None of the four shapes exists today: the vet scanned all 11 live panes / 294 live buttons on `c034c271` (0 off-lattice x, 0 button pairs closer than 60 px, 0 empty-text names, 0 missing positions). Fix: a bounding-box overlap or lattice-x check, non-empty RESOLVED name text, `skillMaxLevel` >= 1, required positions, each with a `--negtest` plant. Vet script: the session scratchpad `vetscripts\gate_adv.py` (not durable; the four plants are described here in full).
   - `BL-R262-DEBT-9` (**P3, tooling, pre-existing; REGISTERED at the build104 ship from the vet**): the `SVC_GRAFT_SVAERA=0` build path is UNBUILDABLE and has been since build38: the vet's real graft-off build ran Patch 10b correctly (both ghosts dropped, 23 -> 25, `R-262 verify: live Dream pane OK - 24 skill buttons, every one of the 24 tree skills drawn exactly once, 24 distinct cells`) and then died at the PRE-EXISTING registry module `mastery_ui_audit` (`expected record missing: records\skills\warfare\drx_clubslam_fissure.dbr`). Not an R-262 defect; either make `mastery_ui_audit` graft-aware or retire the graft-off switch.
-  - `BL-R262-DEBT-10` (**P3, tooling, pre-existing, environment; REGISTERED at the build104 ship from the vet**): a build from a NON-repo export (`git archive` tree, no `upstream\` above it) fails in `tools/patches/souls_quality.py`, which finds the SV 0.98i arz by walking up from the module and the cwd; `check_build_inputs`' `SVC_SV098I_ARZ` / `SVC_CACHE_ROOT` do not cover it, only its own `SVC_SV098_ARZ` does. Fold that lookup into the `check_build_inputs` ladder.
+    `BL-R262-DEBT-9`: [**2026-12-16 (R-267, build108 lane fix/b108-shipinfra): PARTIAL IN BUILD108.** tools/patches/mastery_ui_audit.py refuses at apply() entry with 'graft-off builds are not supported since build107; set SVC_GRAFT_SVAERA=1'. It uses build_svc_database's own parse (default '1'; '0', 'false', 'no', 'off' after strip().lower()). A 17-value parity negtest against the builder's expression passes, and the default det build stays 6c2f73e1.
+
+    Still open:
+    - An end-to-end graft-off build was not run (one cold build per lane), so it is unproven that such a build reaches this module first (hunting_occult_ui runs before mastery_ui_audit in REGISTRY).
+    - Docs nit: the check_build_inputs.py line 240 Input note 'skip the graft with SVC_GRAFT_SVAERA=0' and the matching CLAUDE.md input-table row are now stale. The Input table was left untouched by the lane's ownership rule.]
+  - `BL-R262-DEBT-10` (**P3, tooling, pre-existing, environment; REGISTERED at the build104 ship from the vet**) [**2026-12-16 (R-267, build108 lane fix/b108-shipinfra): FIXED IN BUILD108.** souls_quality finds SV 0.98i through check_build_inputs.resolve('sv098i_arz') ($SVC_SV098I_ARZ, the in-repo cache, the main-checkout cache, md5-pinned). SVC_SV098_ARZ stays an alias that wins when set; a non-file value now fails loud. A git-archive export outside the repo with SVC_SV098I_ARZ set now resolves (the old code refused). Det build 6c2f73e1 unchanged. Docs nit left open: docs/reports/souls_quality_fix.md line 254 still describes the old upward search.]: a build from a NON-repo export (`git archive` tree, no `upstream\` above it) fails in `tools/patches/souls_quality.py`, which finds the SV 0.98i arz by walking up from the module and the cwd; `check_build_inputs`' `SVC_SV098I_ARZ` / `SVC_CACHE_ROOT` do not cover it, only its own `SVC_SV098_ARZ` does. Fold that lookup into the `check_build_inputs` ladder.
   - `BL-R262-DEBT-11` (**P2, DEV parity, pre-existing; REGISTERED at the build104 DEV deploy 2026-12-11**) [**2026-12-12 DISCHARGED at the build105 DEV deploy**: `_DRX_Meshes.arc` (858,542 B, `1b210a81`) and `_DRX_Textures.arc` (14,067 B, `34d261c5`) copied ADDITIVELY from `work\SoulvizierClassic\Resources\` into DEV `Resources\`, md5 + size source == dest; DEV inventory changed 1 (arz) / added 2 / removed 0; `gate_mastery_live_panes` on the DEV pair PASS (0 failing, 0 golem rows) and `validate_render_chain_golem` on the DEV pair PASS (168 refs; was 125 FAIL); rollback = delete exactly those two files; BUILD105-DEV GATE RECORD] [**2026-12-12: BUNDLED with R-263**; closes at the build105 DEV deploy with the two-arc copy runbook in the R-263 block (`BL-R263-DEBT-6`); confirmed again read-only: DEV arz `c034c271` == work, the DEV pair runs `validate_render_chain_golem` RED (125 golem refs unresolved), the dist pair GREEN]: DEV `CustomMaps\SoulvizierClassicDEV\Resources\` lacks `_DRX_Meshes.arc` (858,542 B, `1b210a81744e482c6d9b36005657f444`) and `_DRX_Textures.arc` (14,067 B, `34d261c57eb9cf3fd4fd237acb6d6873`), which `work\SoulvizierClassic\Resources\` has staged since 2026-07-11 (the build36 Rune Golem art) and every Steam package carries (dist 21 top-level arcs, DEV 19). Found by `gate_mastery_live_panes` on the DEV pair: the Rune Golem's up and down icons do not resolve on DEV (2 FAIL rows; the dist pair PASSES); the golem's mesh very likely does not render on DEV either. The Dream pane is clean on DEV. NOT fixed by the build104 ship (brief: copy exactly the changed artifacts). Fix = a targeted DEV-only copy of the two arcs with md5 source == dest (no Steam change), best bundled with `BL-R262-DEBT-2`.
-  - `BL-R262-DEBT-12` (**P3, tooling; REGISTERED at the build104 ship 2026-12-11**): `tools/contracts/run_contracts.py` writes every worker's `cfg_<domain>.json` / `result_<domain>.json` into the FIXED `%TEMP%\svc_contracts\run\`, so two suites run concurrently overwrite each other's files: the ship lane's first parallel pair returned `quests ERROR: unreadable result file` and a false GATE FAIL, and a worker can silently read the OTHER suite's cfg (the other arz). Both sets were re-run ALONE for the record. Fix = a per-run unique tmpdir (`tempfile.mkdtemp`). `docs/MISTAKES.md` 2026-12-11.
+  - `BL-R262-DEBT-12` (**P3, tooling; REGISTERED at the build104 ship 2026-12-11**) [**2026-12-16 (R-267, build108 lane fix/b108-shipinfra): FIXED IN BUILD108.** run_contracts puts worker cfg and result files in a per-run tempfile.mkdtemp(prefix='svc_contracts_'), removed at exit. The default consolidated JSON has a per-run name, contracts_violations_ALL_<stamp>_<pid>.json. Two concurrent suites on two different arz (build107 dist and build106 run1, --only balance,souls,summons) each returned their own GATE PASS and their own JSON with their own cfg.arz, and both temp dirs were removed. Concurrent suites without the resources module are proven safe; the resources module still shares <TEMP>/svc_contracts_cache_resources (signature-checked, not stress-tested), so keep the MISTAKES.md one-suite-at-a-time guard for full suites.]: `tools/contracts/run_contracts.py` writes every worker's `cfg_<domain>.json` / `result_<domain>.json` into the FIXED `%TEMP%\svc_contracts\run\`, so two suites run concurrently overwrite each other's files: the ship lane's first parallel pair returned `quests ERROR: unreadable result file` and a false GATE FAIL, and a worker can silently read the OTHER suite's cfg (the other arz). Both sets were re-run ALONE for the record. Fix = a per-run unique tmpdir (`tempfile.mkdtemp`). `docs/MISTAKES.md` 2026-12-11.
 - **FILES:** `tools/build_svc_database.py`, `tools/gate_mastery_live_panes.py` (new), `tools/gate_unlock_alignment.py`, `docs/WILL_RULINGS.md` (R-262), this file (the `BL-W1122-1` status + this block), `docs/HANDOFF_LIVE_STATE.md`, `docs/WILL_TEST_GUIDE.md` (R-262 section + the two stale claims corrected), `docs/MODDING_PLAYBOOK.md` (8.6 the live-pane chain), `docs/MISTAKES.md` (2026-12-11).
 
 # BUILD104-DEV GATE RECORD (2026-12-11) - R-262: THE DREAM MASTERY TREE (`BL-W1122-1`) - the mod owns the Dream pane the AE game draws; 25 of 25 Dream tree skills drawn, Lucid Dream alone, the nameless circle gone
@@ -17370,14 +17403,14 @@ Records **51,355 -> 51,356 (+1)**. `main` `e7350af` -> `5b3cdb9` (`git merge --n
 - **WILL DECISIONS - DEFAULTS TAKEN (R-263 section 6):** (1) the button moves to (628,155), unlock 24 (not tier lowered to 16); (2) a Connect junction on Menhir Wall's bar; (3) temporary 19-25 s, no cap, 2 per cast from level 6 (not permanent); (4) name "Runic Golem" kept (no Text change); (5) pet Cleave / Exploding Strikes anim tokens: a debt, checked in game; (6) retaliation `skillLevel3` absent: a debt; (7) Nature Sylvan Protection tier drift: a named gate exception + a debt; (8) in-game confirmation owed, fallback `Skill_SpawnPet`.
 - **DEBTS (registered here; R-263 section 7):**
   - `BL-R262-DEBT-2` **CLOSES at merge** (the drawn-node defect is fixed and gated); its in-game half is `BL-R263-DEBT-1`.
-  - `BL-R263-DEBT-1` (**P1, WILL / in-game**): [**R-264 (2026-12-14) REWORDED TO THE BUILD106 GOLEM CHECK:** Will ordered the standard pet summon type before any in-game test of the old shape (2026-12-13, "use the standard pet sommon type"); branch `fix/rune-golem-spawnpet` re-classes the summon to `Skill_SpawnPet` (permanent by a NAMED DEFAULT). The in-game check owed is now `BL-R264-DEBT-1` (the build106 checklist at the top of `docs/WILL_TEST_GUIDE.md`); this debt closes with it. The text below is the build105 wording, kept as history] after build105 lands, full quit of TQ + a Steam restart, the R-263 checklist at the top of `docs/WILL_TEST_GUIDE.md`: right column row 5 named, pictured, tooltip; a point accepted at Runemaster 24 after 1 point in Menhir Wall (and REFUSED before it: engine enforcement of `skillDependancy` is statically unproven); the cast spawns a visible golem that follows and fights, despawns at about 19 s, two per cast from skill level 6. The spawn class (`Skill_DefensiveGround` -> Class Pet) has NO base or mod precedent (base Pet spawners: 31 `Skill_SpawnPet`, 14 `Skill_AttackProjectileSpawnPet`, 5 `Skill_DefensiveWall` incl. Guardian Stones); only SVAERA ships it. Fallback if no golem appears: re-class the summon to `Skill_SpawnPet` + `petLimit` (its own lane). Also the first time this summon has been castable on AE in this mod.
+  - `BL-R263-DEBT-1` (**P1, WILL / in-game**) [**2026-12-16 (R-267): DUPLICATE of BL-R264-DEBT-1** (the build106 golem in-game checklist). Its own entry says it closes with that debt. It is no longer counted separately; it closes when BL-R264-DEBT-1 closes.]: [**R-264 (2026-12-14) REWORDED TO THE BUILD106 GOLEM CHECK:** Will ordered the standard pet summon type before any in-game test of the old shape (2026-12-13, "use the standard pet sommon type"); branch `fix/rune-golem-spawnpet` re-classes the summon to `Skill_SpawnPet` (permanent by a NAMED DEFAULT). The in-game check owed is now `BL-R264-DEBT-1` (the build106 checklist at the top of `docs/WILL_TEST_GUIDE.md`); this debt closes with it. The text below is the build105 wording, kept as history] after build105 lands, full quit of TQ + a Steam restart, the R-263 checklist at the top of `docs/WILL_TEST_GUIDE.md`: right column row 5 named, pictured, tooltip; a point accepted at Runemaster 24 after 1 point in Menhir Wall (and REFUSED before it: engine enforcement of `skillDependancy` is statically unproven); the cast spawns a visible golem that follows and fights, despawns at about 19 s, two per cast from skill level 6. The spawn class (`Skill_DefensiveGround` -> Class Pet) has NO base or mod precedent (base Pet spawners: 31 `Skill_SpawnPet`, 14 `Skill_AttackProjectileSpawnPet`, 5 `Skill_DefensiveWall` incl. Guardian Stones); only SVAERA ships it. Fallback if no golem appears: re-class the summon to `Skill_SpawnPet` + `petLimit` (its own lane). Also the first time this summon has been castable on AE in this mod.
   - `BL-R263-DEBT-2` (**P2, unproven, SVAERA-identical**): [**2026-12-14 build105 mastery audit: re-confirmed; the verifier rates it P3 because vanilla tree pets ship 72 unbound pet-skill tokens (`AUDIT105-D6`); it stays tracked here, inside the R-264 golem lane**] the 20 pets bind `unarmedSpecialAnimRef2` = `Buff`, and only pet tier 20 also binds `unarmedSpecialAnimRef1` = `Cleave` [**corrected 2026-12-12 by the vet, re-measured on the build105 arz `8317da99`: tiers 1-19 bind Ref2 `Buff` only, tier 20 binds Ref2 `Buff` + Ref1 `Cleave`**]; their weapon-pool procs name `Cleave` (`_drx_runegolem_petskill_multitarget_20_proc`, all tiers) and `Hew` (base `explodingstrikes`, tiers 6-20), so `Cleave` is unbound on tiers 1-19 and `Hew` on tiers 6-20, and under B-SOUL-PROC-2 those procs may never fire. Option (anim-only, Pet.tpl-safe, new STRING fields, +20 MODIFIED): `unarmedSpecialAnim3` `Creatures\Pet\Earth\ANM\EarthElemental_AttGamma.anm` + `unarmedSpecialAnimRef3` `Cleave`, `unarmedSpecialAnim4` `...EarthElemental_AttBeta.anm` + `unarmedSpecialAnimRef4` `Hew`. Will's in-game look decides.
   - `BL-R263-DEBT-3` (**P3, SVAERA-identical**): [**2026-12-14: re-confirmed on build105 by the mastery audit**] `_drx_runegolem_petskill_retaliation` sits at pet `skillName3` on every tier with NO `skillLevel3` (0 of 341 vanilla Pet records have that shape), so it is most likely level 0 / inert. Fix if wanted: `skillLevel3` per tier.
   - `BL-R263-DEBT-4` (**P2, tooling / law 4**): `tools/contracts/contracts_summons.py` and `tools/validate_summon_pets.py` are soul-scoped (soul-reachable summons, soulskills namespace, Monster class), so the golem's 20-pet chain is contract-UNCOVERED (its chain is covered by the in-build A8 gate + A9b render chain, not by a contract). Widen to mastery-tree summons.
   - `BL-R263-DEBT-5` (**P3, gate exception, found by L9's ALT arm**): [**2026-12-15 build107 candidate (`fix/mastery-audit-b107`, not yet vetted or shipped): DISCHARGED (wiring lane WIRING-2): Sylvan Protection drawn at (528,93) = row 6 = its pet skill's tier; the exception deleted; the live-pane controls carry `_SYLVAN_SIG`**] [**2026-12-14 build105 mastery audit: this row drift understates the problem: by tree order the node is bound to Earthbind and no nymph pet carries its pet skill, so points most likely do nothing. The whole issue is `BL-AUDIT105-22` (P1, Will decision); its fix also closes this drift**] Nature Sylvan Protection (`records\skills\nature\drx_nymph_petmodifier_rootwave.dbr`, live `Skill26` at (328,155) row 5) is a pet modifier whose pet skill `drx_nymph_petskill_rootwave` has `skillTier` 6: drawn one row below the level it can take a point (vanilla: 0 such cases). Named exception in `gate_mastery_live_panes.EXCEPTIONS`; fix (move to row 6 if free, or retier) in its own lane; the exception then goes STALE by design.
   - `BL-R263-DEBT-6` (**P1, vet / ship**) [**2026-12-12 ship lane: FULLY DISCHARGED 2026-12-12 (main session): uploaded to Steam (ManifestID `395678410242927042`, push gates 3/3 PASS), tagged `build105-ship`, pushed; at the ship lane it read: DISCHARGED except the Steam upload, the `build105-ship` tag and the push**: vet GO; step 0 PASS pre-merge; merged `ec671fe`; det-2x cold build in the REAL `work/` layout = `8317da99` twice; record-diff ADDED 1 / 0 / MODIFIED 2; the live-pane gate + `validate_render_chain_golem` PASS on the PACKAGED dist pair; change note committed `767fcf4`; DEV = arz + the 2 arcs; packaged, TESTHUB guard OK; BUILD105-DEV GATE RECORD]: the independent vet, then build105: det-2x WORK-LAYOUT cold build (`SVC_REQUIRE_GATES=1`) = `8317da99` expected, record-diff vs `c034c271` = ADDED 1 / MODIFIED 2, `gate_mastery_live_panes` + `validate_render_chain_golem` on the PACKAGED pair, step 0 `py tools/gate_already_shipped.py --lane fix/rune-golem-tree --tag build105-ship`, `docs/WORKSHOP_CHANGENOTE.bbcode` for build105, the DEV runbook above (closes `BL-R262-DEBT-11`), Steam + push by the main session (push-gate 3/3 now runs the golem render chain on the dist pair).
   - `BL-R263-DEBT-7` (**P3, tooling, pre-existing since R-262**): `scripts/bootstrap_working_mod.ps1` builds the arz (step 1) BEFORE it stages `assets\runegolem\_DRX_Meshes.arc` + `_DRX_Textures.arc` into Resources (step 2e), so on a FRESH machine whose `work\...\Resources` lacks them the in-build gates fail loud (R-262 L5 golem icons, now also A9b). Correct direction (loud, never a silent ship) but a fresh bootstrap cannot complete; fix = stage step 2e before the build, or have the DB build stage them like `Creatures.arc` (`_preflight_mod_creatures_arc` precedent). Not reproducible on this machine (work has had both arcs since 2026-07-11).
-  - `BL-R263-DEBT-8` (**P3, tooling**): `tools/contracts/run_contracts.py` defaults `upstream_dir` to `<checkout>\upstream`, which is EMPTY in a worktree (gitignored), so a worktree run without `--upstream-dir` reports a false P1 `C-RES-INPUT-1` and GATE FAIL. Fix = resolve it through the `check_build_inputs` ladder (rung 3 = the MAIN checkout's cache), like the DB build. Bundle with `BL-R262-DEBT-12`.
+  - `BL-R263-DEBT-8` (**P3, tooling**) [**2026-12-16 (R-267, build108 lane fix/b108-shipinfra): FIXED IN BUILD108.** run_contracts' default upstream_dir is the in-repo cache when it holds SV 0.98i. Otherwise it is check_build_inputs.MAIN_CHECKOUT's cache for a linked worktree. An explicit --upstream-dir still wins. A worktree run without --upstream-dir gives 0/0/4470 with no C-RES-INPUT-1. The old default's false P1 was reproduced by passing the empty worktree upstream explicitly.]: `tools/contracts/run_contracts.py` defaults `upstream_dir` to `<checkout>\upstream`, which is EMPTY in a worktree (gitignored), so a worktree run without `--upstream-dir` reports a false P1 `C-RES-INPUT-1` and GATE FAIL. Fix = resolve it through the `check_build_inputs` ladder (rung 3 = the MAIN checkout's cache), like the DB build. Bundle with `BL-R262-DEBT-12`.
   - Carried, unchanged by this lane: `BL-R262-DEBT-1/3/4/5/6/8/9/10/12`. Note for `BL-R262-DEBT-8`: L9 now also flags a button drawn OFF the y lattice when its skill has a tier (the x-lattice hole (a) is still open).
   - **REGISTERED 2026-12-12 at the build105 ship from the independent vet's minors (vet GO, no blocker, no major):**
   - `BL-R263-DEBT-9` (**P3, gate hardening, law 4**) [**DISCHARGED 2026-12-14 on branch `fix/rune-golem-spawnpet` (R-264), not yet merged: `_verify_runemaster_golem_button` check (7) now pins the summon Class (`Skill_SpawnPet`), each pet's controller record Class == `ControllerMonster`, and each pet's `attackSkillName` non-empty AND resolving; `tools/debug/rg_panel_gate_negtest.py` plants V7 (summon Class `Skill_Passive`), V8 (pet tier 1 controller -> the summon record, a non-controller), V12 (pet tier 1 `attackSkillName` removed) plus an unresolvable `attackSkillName` and the golem controller's own Class changed: every one RED on its intended offender line. V1-V3 (in-build pin) and V4 (A9b) unchanged]: the vet planted still-broken golems on its own build and three passed EVERY static gate: (V7) the summon skill's Class swapped to `Skill_Passive`; (V8) pet tier 1's controller pointed at a non-controller record (`_verify_runemaster_golem_button` checks only that the controller RESOLVES, not that its Class is `ControllerMonster`); (V12) pet tier 1 lost `attackSkillName`. Three more pass the artifact gate `gate_mastery_live_panes` and are caught only by the in-build pin: (V1) golem `skillTier` removed, (V2) `skillTier` 0, (V3) `skillDependancy` pointed outside the tree (the live-pane gate treats an outside dependency as info only). (V4) a pet mesh pointed at a missing file passes both and is caught only by A9b in the post-write battery. None is a plausible regression of this build (the build105 arz carries none of them). Fix: pin the summon skill's Class, each pet controller's Class == `ControllerMonster` and each pet's `attackSkillName` in `_verify_runemaster_golem_button`.
@@ -17449,6 +17482,25 @@ Records **51,356 -> 51,357 (+1)**, strings 143,759 -> 143,779. `main` `afde02d` 
   - `BL-R264-DEBT-11` (**P3, WILL DECISION**): command sounds and stance controllers. Base permanent companions carry `petAcknowledgeSound` / `petAttackSound` and `controllerAggressive` / `controllerDefensive`; the golem pets have none (silent when commanded; the stance buttons may have no effect). Touches the 20 Pet records; out of scope here (a buff / art change awaiting Will).
   - `BL-R264-DEBT-12` (**P1, vet / ship**) [**2026-12-15 ship lane: FULLY DISCHARGED 2026-12-15 (main session): uploaded to Steam (ManifestID `700232291766619117`, push gates 3/3 PASS), the BUILD106 SHIP RECORD at the tail of this file, tag `build106-ship` on that record's commit and the push of `main` + the tag (both made by the main session right after the record); `BL-R264-DEBT-2` was NOT run and stays OPEN on its own (the ship went ahead without it, the orchestrator's named default); at the ship lane it read: DISCHARGED except the Steam upload, the `build106-ship` tag and the push (main session) and `BL-R264-DEBT-2` (in game, not run)**: vet GO at `2675de6`; the audit docs merged on the lane `8e85da6`; step 0 PASS pre-merge; merged `9e8ebb4`; det-2x cold build in the REAL `work/` layout = `c4f9faba` twice (= the vetted arz); record-diff ADDED 0 / REMOVED 0 / MODIFIED 2; the live-pane gate + `validate_render_chain_golem` PASS on work, DIST and DEV; change note committed `9518a2d`; DEV = the arz only; packaged, TESTHUB guard OK; BUILD106-DEV GATE RECORD]: the independent vet; then build106: step 0 `py tools/gate_already_shipped.py --lane fix/rune-golem-spawnpet --tag build106-ship`, det-2x WORK-LAYOUT cold build (`SVC_REQUIRE_GATES=1`) expected = this lane's arz, record-diff vs `8317da99` = MODIFIED 2 exactly, the standalone gates on the packaged pair, the change note (drafted in `docs/WORKSHOP_CHANGENOTE.bbcode` on this branch), DEV = a targeted copy of the arz (Text / Levels / Quests / Creatures / resource arcs do not move), `BL-R264-DEBT-2` run on DEV BEFORE Steam, Steam + tag + push by the main session.
   - `BL-R264-DEBT-13` (**P3, tooling, found by this lane**): `tools/gate_ruling_ids.py` A2 compares the WHOLE heading line of a ruling against `--vs <ref>`, so a legitimate status update of a ruling already on origin/main (PENDING -> IMPLEMENTED) reads as a reused number and FAILS. This lane kept the R-264 heading byte-identical to origin/main and put the status in a STATUS line below it. Fix: compare the ruling number + date (or the text up to the first status word) instead of the full line, with a `--negtest` plant for both the reuse and the status-update shapes.
+    `BL-R264-DEBT-13`: [**2026-12-16 (R-267, build108 lane fix/b108-shipinfra): FIXED IN BUILD108.** gate_ruling_ids A2 compares the ruling identity (number, [date], title).
+
+    When a status word leads the text after the date (the common ledger shape, '## R-266 [2026-12-14] PENDING (...) - title'), the status BLOCK is stripped: that word, at most one balanced parenthetical, and the ' -,' separators. The rest is the title. A heading whose block leaves no title ('## R-264 [2026-12-13] PENDING (the whole description)') keeps the parenthetical as its title. When no status word leads, the title is the text before the first status word (the whole text when there is none).
+
+    So a PENDING to IMPLEMENTED edit that keeps the title (or, on a parenthetical-only heading, keeps the parenthetical) is not read as a reused number. A different date or title is. A status edit that rewrites a parenthetical-only heading's parenthetical still reads RED, so the status keeps moving on the STATUS line by practice and headings stay byte-identical.
+
+    --negtest 14/14:
+    - N4 date RED;
+    - N4b title RED;
+    - N4c status edit GREEN;
+    - N4d GREEN;
+    - N4e status-led heading with a new title RED;
+    - N4f PENDING (x) to IMPLEMENTED (y) with the same title GREEN;
+    - N4g GREEN;
+    - N4h parenthetical-only heading with new text RED.
+
+    Live plants vs origin/main: R-98 and R-266 with a new title on the same date RED, and R-264 PENDING to IMPLEMENTED GREEN. All 63 primary headings get a non-empty title. --vs origin/main PASS (63 rulings, highest R-267).
+
+    Note: --branches A3 flags R-267 on every b108 lane because all inherit it from fix/mastery-b108. That is expected and was not changed.]
   - Carried, unchanged: `BL-R263-DEBT-2` (pet Cleave / Hew anim tokens), `-3` (retaliation `skillLevel3`), `-4` (summon contracts soul-scoped: the golem is still outside every contract), `-5`, `-7`, `-8`, `-10` (a) and (c).
   - **REGISTERED 2026-12-14 at the build106 ship from the independent vet's minors (vet GO at `2675de6`, no blocker, no major, 9 minors; the vet planted 19 defects of its own, 12 went RED, 6 real defects went GREEN = M1 to M4 below, the 7th GREEN plant is the pet-panel change the lane chose not to make). The build106 arz carries none of the four gate-gap shapes (the ship lane's typed record diff re-measured the dtypes, the 20 controller references and the 15 s cooldown):**
   - `BL-R264-DEBT-14` (**P3, gate hardening, law 4; vet minor M1**): dtype drift on the 7 leash fields passes every gate. Plants N3 (controller `PursuitTime` INT -> FLOAT, same value) and N15 (`TeleportToLeaderDistance` FLOAT -> INT 26) went GREEN because `_verify_runemaster_golem_button` compares the 7 leash fields as floats only. The builder writes them without a dtype, so build106 is correct (measured: 6 FLOAT + `PursuitTime` INT, as build105). Fix: in the PERMANENT leash loop also require the TypedField dtype (FLOAT for 6 fields, INT for `PursuitTime`), plus a negtest plant for each direction.
@@ -17521,7 +17573,7 @@ Records **51,356 -> 51,357 (+1)**, strings 143,759 -> 143,779. `main` `afde02d` 
   - `BL-AUDIT105-47` (**P3, F**): [**2026-12-15 build107 candidate (`fix/mastery-audit-b107`, not yet vetted or shipped): CLOSED, NOT A DEFECT (wiring lane WIRING-4): no mod quest or item grants an HCDungeon passive (the mod's `x4_other_002_hcdungeon_control.qst` has no `Action_GiveSkillPoints` and no passive string; 0 HCDungeon references in the mod arz)**] the mod PCs lack AE's `skillTree13` (HCDungeon reward passives). Check reachability first (static, then in game). TEXT-V6.
   - `BL-AUDIT105-48` (**P3 registrar estimate, F**): [**2026-12-15 build107 candidate (`fix/mastery-audit-b107`, not yet vetted or shipped): LEFT OPEN: not in the build107 plan (no audit finding id); one hover in game**] Warfare Heart of War text uses "&I" / "&S" codes vanilla never uses. Look: hover it. Text audit not_checked + verifier gaps (no finding id).
   - **D + E SUMMARY:**
-  - `BL-AUDIT105-49` (**summary, no work owed**): [**2026-12-15 build107 candidate (`fix/mastery-audit-b107`, not yet vetted or shipped): summary unchanged; `AUDIT105-D7` (Taunt / CallOfTheHunt rows) was fixed anyway by the behaviour lane; the E1 doc line in `docs/HUNTING_IMPROVEMENT_SUGGESTIONS.md` is corrected**] 10 ACCEPT items (vanilla ships the shape: Defense Concussive Blow / Battle Awareness lines, Quick Recovery's out-of-tree prerequisite and short gear-only ladder; Storm Flash Freeze line; Spirit column 1/3 lines; Runemaster golem tokens = `BL-R263-DEBT-2`, internal Taunt particle; War Horn / Phalanx / Taunt weapon-row tokens; Thorn Sprites aura sounds) and 4 REFUTED / NOT A DEFECT items (Hunting Flayer binding, Spirit skeleton spear clip prefix, upstream skills absent by design or verdict, 66 dead Dream developer records): rows `AUDIT105-D1..D10` and `-E1..E4` in `docs/MASTERY_AUDIT_BUILD105.md` section 4D / 4E. Optional doc correction: `docs/HUNTING_IMPROVEMENT_SUGGESTIONS.md` around line 190 ("makes Tempest hit") is wrong (E1).
+  - `BL-AUDIT105-49` (**summary, no work owed**) [**2026-12-16 (R-267): CLOSED, no work owed.** The summary entry. The E1 doc fix stands (docs/HUNTING_IMPROVEMENT_SUGGESTIONS.md, and build108 also corrected the residual Tempest-row 'solid w/ Flayer' cell). AUDIT105-D7 was fixed by the build107 behaviour lane.]: [**2026-12-15 build107 candidate (`fix/mastery-audit-b107`, not yet vetted or shipped): summary unchanged; `AUDIT105-D7` (Taunt / CallOfTheHunt rows) was fixed anyway by the behaviour lane; the E1 doc line in `docs/HUNTING_IMPROVEMENT_SUGGESTIONS.md` is corrected**] 10 ACCEPT items (vanilla ships the shape: Defense Concussive Blow / Battle Awareness lines, Quick Recovery's out-of-tree prerequisite and short gear-only ladder; Storm Flash Freeze line; Spirit column 1/3 lines; Runemaster golem tokens = `BL-R263-DEBT-2`, internal Taunt particle; War Horn / Phalanx / Taunt weapon-row tokens; Thorn Sprites aura sounds) and 4 REFUTED / NOT A DEFECT items (Hunting Flayer binding, Spirit skeleton spear clip prefix, upstream skills absent by design or verdict, 66 dead Dream developer records): rows `AUDIT105-D1..D10` and `-E1..E4` in `docs/MASTERY_AUDIT_BUILD105.md` section 4D / 4E. Optional doc correction: `docs/HUNTING_IMPROVEMENT_SUGGESTIONS.md` around line 190 ("makes Tempest hit") is wrong (E1).
 - **NOT VERIFIED BY THE REGISTRAR:** no finding was re-derived (10 spot checks only); nothing launched; no build, contracts suite or gate run beyond `tools/gate_ruling_ids.py` (this commit changes no ruling).
 - **FILES:** `docs/MASTERY_AUDIT_BUILD105.md` (new), this file (this block + cross-link notes on `BL-b100-DEBT-1`, `BL-R262-DEBT-3`, `BL-R262-DEBT-8`, `BL-R263-DEBT-2`, `BL-R263-DEBT-3`, `BL-R263-DEBT-5`), `docs/README.md` (index row). Not touched (owned by another lane right now): `docs/WILL_RULINGS.md`, `docs/HANDOFF_LIVE_STATE.md`, `docs/WILL_TEST_GUIDE.md`, `docs/WORKSHOP_CHANGENOTE.bbcode`.
 - Carried forward unchanged: `BL-R263-DEBT-1/2/3/4/5/7/8/9/10`, `BL-R262-DEBT-1/3/4/5/6/8/9/10/12`, `BL-R258-DEBT-1`, `BL-R260-DEBT-1/2/3/4`, `BL-R261-DEBT-2/4/7`, `BL-R259-DEBT-2`, `BL-b98-DEBT-5`, `BL-R250-DEBT-1`, `BL-R257-DEBT-2`, `BL-R255-DEBT-1`, `BL-b97-DEBT-1` (tooling half), `BL-CBI7Z-DEBT-1/2/4`, `BL-b100-DEBT-1`.
@@ -17677,23 +17729,23 @@ Records **51,357 -> 51,357 (+0)**, strings 143,779 -> 143,779. `main` `d3b0834` 
   - `BL-R266-BEHAVIOUR-3` (**P3, in game, named default**): the Lineal Chains TrailAdditive look (the spelling 20 of 21 base Class Lightning records use; way back: `trailcombine`).
   - `BL-R266-BEHAVIOUR-4` (**P2, in game, engine**): PC animation bindings at indices 16..24 (Taunt sHanded 19 / dHanded 20 / spear 19, LethalStrike spear 20, CallOfTheHunt dualRanged 16): Game.dll's table loader reads 1..24, but whether `SkillManager::StartSkill` finds a binding above 15 is not traced. Test: War Horn or Phalanx with two thrown weapons; Taunt with sword and shield, a two-hander, a spear; Nether Strike with a spear. If dead, the pairs are harmless add-only no-ops (as GRAFT #0's). The bow pairs at 11 and 12 do not depend on it.
   - `BL-R266-BEHAVIOUR-5` (**P3, soul lane, tooling**): the `_PCSAFE_ANIM_IDX_CAP` comment in `tools/apply_svc_patches.py`, `tools/debug/r108r2_castability_probe.py` and the BACKLOG 15-cap note say StartSkill reads 1..15; the loader reads 1..24. The cap stays conservative and correct for souls; revisit once `-4` is settled.
-  - `BL-R266-BEHAVIOUR-6` (**P3, PRE-EXISTING, GRAFT #0**): the GRAFT #0 pairs (dHanded / sHanded / spear 16..18, dualRanged 11..14) carry no `SpecialAnimSpeed`, so they play at the loader default 1.0 (Taunt on dualRanged 13, rangedOneHand 11 and unarmed 11 about 3x faster than vanilla's 0.33). Same fix shape as the lane's m2b.
+  - `BL-R266-BEHAVIOUR-6` (**P3, PRE-EXISTING, GRAFT #0**) [**2026-12-16 (R-267) FACTUAL CORRECTION, still open (WILL):** the scope is wider than the GRAFT #0 pairs. records\creature\pc\anm\anm_malepc01.dbr and anm_femalepc.dbr each carry 22 SpecialAnim slot bindings with no SpecialAnimSpeed, 44 in all: dualRanged 11..14, rangedOneHand 11..14, staff 11, unarmed 11..13, dHanded 16..19, sHanded 16..18, spear 16..18 (re-counted on build107 6c2f73e1). All play at the loader default 1.0. The fix shape (base same-row speed, add-only) waits for Will.]: the GRAFT #0 pairs (dHanded / sHanded / spear 16..18, dualRanged 11..14) carry no `SpecialAnimSpeed`, so they play at the loader default 1.0 (Taunt on dualRanged 13, rangedOneHand 11 and unarmed 11 about 3x faster than vanilla's 0.33). Same fix shape as the lane's m2b.
   - `BL-R266-BEHAVIOUR-7` (**P3, golden, report only**): B5 named exception for SV 0.98i's `xxx` sound switch-offs on three Occult Darklings pet skills (`drx_1stboom_chain_synergy` skillHitSound, `drx_petskill_boom` / `_display` skillSwipeSound); the B4 `xxx` link exception is tied to `BL-R266-GOLDEN-1`.
   - `BL-R266-BEHAVIOUR-8` (**P3, in game**): the Bone Fiend hyena bite, the Thorn Sprite death and hurt voices and the Dissemination hit sound play; Taunt, Nether Strike, Volley, War Horn and Phalanx cast with the new weapon rows at the new speeds.
   - `BL-R266-BEHAVIOUR-9` (**P3, WILL QUESTION**): the skills at 60 s or more (the QUESTIONS block); only Meteor was changed.
   - `BL-R266-BEHAVIOUR-10` (**P3, tooling, vet minors**): nothing pins the `SpecialAnimSpeed` fields the lane added (a removed speed stays GREEN; the builder also skips a speed silently when the base row lacks one); B7 checks tokens only, not that each binding's clip resolves (no gate checks PC table clips; today's are byte-copied from base and all resolve).
   - `BL-R266-BEHAVIOUR-11` (**P3, in game + WILL, named default**): Nightmare tier 05 keeps SVAERA's `specialAttack3Chance` 100 / delay 24 / range / timeout with no skill name (inert is unproven); alternative: chance 0 on tier 05.
-  - `BL-R266-BEHAVIOUR-12` (**P3, not fixed, info**): Gouge's `Puncture` on the bow row has no vanilla clip to copy (base binds it on no row); Maul's 14-value `offensivePercentCurrentLifeMin` is left as is (the engine holds the last value; vanilla Rune Circle and golden Takedown share the shape; `BL-AUDIT105-16` closed); the Runemaster `mp_taunt` is not drawn, so the Taunt pairs help only where Taunt can be cast.
+  - `BL-R266-BEHAVIOUR-12` (**P3, not fixed, info**) [**2026-12-16 (R-267): CLOSED (info).** Gouge's Puncture on the bow row has no vanilla clip; that residual lives under BL-AUDIT105-33. The Maul shape is vanilla's (BL-AUDIT105-16 closed). The Runemaster mp_taunt is not drawn.]: Gouge's `Puncture` on the bow row has no vanilla clip to copy (base binds it on no row); Maul's 14-value `offensivePercentCurrentLifeMin` is left as is (the engine holds the last value; vanilla Rune Circle and golden Takedown share the shape; `BL-AUDIT105-16` closed); the Runemaster `mp_taunt` is not drawn, so the Taunt pairs help only where Taunt can be cast.
   - **GOLDEN (R-266; the lane's `BL-R266-GOLDEN-1..10`, `D-1..D-6`, `U-1..U-6` and `Q-1..Q-5` map here):**
   - `BL-R266-GOLDEN-1` (**P2, WILL DECISION**): the Darklings link attack stays off (GOLDEN-2c withdrawn): `drx_demon_link_attack.dbr` costs 80000 mana in every lineage while the demons have 45..102 mana and no regen, and tiers 7..19 name SV's `xxx` switch-off. Enabling it needs an invented mana cost or a regen (no lineage value). The behaviour gate's B4 exception stays until he decides.
   - `BL-R266-GOLDEN-2` (**P2, WILL DECISION**): GOLDEN-6 (route `svaera`, a named default) removes four live fear-resistance values: Call of the Hunt buff and Cornered Rage +180% (self), Ensnare and Study Prey +3% / +8% (on enemies), and Dark Aperture's charm-resistance penalty; SVAERA's twins carry none. Way back: `ROUTE = 'fallback'` (Flash Powder 15 -> 6 only), which must match the text lane's route (the coupling gate enforces it).
   - `BL-R266-GOLDEN-3` (**P3, WILL**): Darklings lineage irregularities kept: level 1 attack speed 1.10 then 1.36 at 2; `armor_passive` skillLevel2 stalls at tiers 9 / 10 (76, 76); tier 6 alone has cast speed 300 and a djinn death animation at speed 5; tier 1 alone has allowTransparency and a male-PC special anim; every tier carries skillLevel5 = [1,2,3].
   - `BL-R266-GOLDEN-4` (**P2, WILL DECISION, named default**): the Darklings damage curve (`DARKLINGS_HAND_DAMAGE`, tables in R-266) and the tier 5 attack speed 1.39; the remaining mid-level gap against the Nature wolves at levels 5-6 and 9-13 comes from the pet limit (Will's H5 tuning, untouched). Way back: `_DARKLINGS_HAND_DAMAGE_WAS` / `_ASPD_DIP`.
   - `BL-R266-GOLDEN-5` (**P3, tooling**): `validate_mastery_golden` waivers are per key, not per value or dtype (the 07-11 F5 Flash Powder `skillCooldownTime` waiver lets a 6 -> 7 plant pass).
-  - `BL-R266-GOLDEN-6` (**P3, tooling**): `gate_mastery_live_panes` never fails on the Occult / Hunting panes (GOLDEN-REPORT only); the guards are the golden lane's module verifies.
+  - `BL-R266-GOLDEN-6` (**P3, tooling**) [**2026-12-16 (R-267): COVERED, closes when the build108 goldengates lane merges.** The Occult and Hunting panes are pinned exactly by validate_mastery_golden A7 (capture() of every mastery 5/6 pane record, both panectrl overrides, one-hop buff and pet records and select-screen tags, with dtypes). The real residual is the per-key waiver, BL-R266-GOLDEN-5.]: `gate_mastery_live_panes` never fails on the Occult / Hunting panes (GOLDEN-REPORT only); the guards are the golden lane's module verifies.
   - `BL-R266-GOLDEN-7` (**P2, in game**): (U-1) the restored Darklings death sound is audible (the pet has no `deathSoundChance`); (U-2) whether the engine meters pet mana; (U-3) Dark Invigoration applies with a staff and with a thrown weapon, including through the 15 items that raise its level; (U-4) Tempest and Flayer icons in every state, and the 4 Hunting nodes show no stray stub; (U-5) the Occult / Hunting recharge lines after the merge, including negative values (Dark Aperture, Rapid Construction); (U-6) how the damage lift feels.
   - `BL-R266-GOLDEN-8` (**P3, WILL DECISION + in game**): the Shadow Stalker plague aura `skillCastAuraName` `drx_pet_fx\PlagueFX01.dbr` exists in no lineage; candidates SV's `drx_pet_fx\stalker_plaguefx01.dbr` or base `records\effects\nature\plaguefx01.dbr`, judged by a look (`BL-AUDIT105-34` part).
-  - `BL-R266-GOLDEN-9` (**P3, info**): the lildude minions' `SpriteFire_Att_SpitFire.anm` is in no archive of any lineage; vanilla's own fire sprites name the same missing clip; no fix (`BL-AUDIT105-34` part).
+  - `BL-R266-GOLDEN-9` (**P3, info**) [**2026-12-16 (R-267): CLOSED (info).** SpriteFire_Att_SpitFire.anm is in no archive of any lineage, and vanilla's own fire sprites name the same missing clip. No fix is possible from files.]: the lildude minions' `SpriteFire_Att_SpitFire.anm` is in no archive of any lineage; vanilla's own fire sprites name the same missing clip; no fix (`BL-AUDIT105-34` part).
   - `BL-R266-GOLDEN-10` (**P3, WILL**): Darklings / Dark Aperture share Breach / Shadow Grasp's icons by lineage (SV 0.4.1's own art); only new art would separate them (`BL-AUDIT105-40` part).
   - `BL-R266-GOLDEN-11` (**P3, tooling**): Darklings gate gaps on fields the lane does not write: an edit under the ladder step bound (tier 20 life 678 -> 705), a pet skill name repointed to another existing record (tier 12 skillName3 -> `drx_petskill_boom.dbr`) and a one-step flat (tier 11 skillLevel4 11 -> 10) stay GREEN; only exact lineage pins would catch them.
   - `BL-R266-GOLDEN-12` (**P3, WILL, named defaults**): Tempest's own icon (SV 0.4.1 / 0.9 / SVAERA) instead of SV 0.98i's Gouge pair that Will tuned on (way back: the Gouge paths in `_TEMPEST_ICONS`); Dark Invigoration as all 7 weapon flags = 1 (the Envenom Weapon shape; SVAERA's shape is all 0 = no restriction, which would also admit bare hands).
@@ -17701,8 +17753,8 @@ Records **51,357 -> 51,357 (+0)**, strings 143,779 -> 143,779. `main` `d3b0834` 
   - `BL-R266-TEXT-1` (**P2, in game**, D1): the recharge line on the 20 drawn non-golden skills whose cooldown lives only on a buff or pet record (Rally 30, Battle Awareness 4, Heat Shield 90, Enchantment of Flame 2, Energy Shield 90, Freezing Blast 8, Plague 10, Survival Instinct 18, Maul 4, Nature's Blessing 100, Stinging Nettle 0.4, Death Nova 12, Wraith Shell 10, Death Chill Aura 1, Insidious Miasma 1, Dark Covenant 100, Dream Surge 4, Runemaster forceshield 25, Weakest Chakra 150, Neidan consequences_buff 1): that they print is inferred.
   - `BL-R266-TEXT-2` (**P2, WILL DECISION + in game**, D2, N1): the gameplay effect of the 38 buff / passive stand-in removals (33 equal their own cooldown, 5 stale; SVAERA's twin lacks the field in 38 of 38): 14 tree records (Rally's buff 45, Colossus Form 360, Death Ward 300, Adrenaline, Battle Rage, Heat Shield, Energy Shield, Stone Form, Nature's Blessing, Plague, Dark Covenant, Freezing Blast, Distortion Field, Spellbreaker), 17 soul buffs and 7 item buffs (list in the text lane's report, `local/lane107/text/REPORT.md`). Shared records also lose the value on monsters and soul pets. Way back per record: a `KEEP_OVERRIDES` entry in `tools/patches/recharge_display.py`. [**2026-12-15 minor-fix (`BL-R266-INTEG-7`):** 8 of the 38 are `skillCooldownReductionModifier` (a percent recharge reduction in the base wording), not fear: named, measured against SVAERA and SV 0.98i, and tabled in QUESTIONS FOR WILL question 2; SVAERA lacks the field on all 8 (the SVAERA route holds). Whether the engine applied any of them live stays an in-game unknown under this debt.]
   - `BL-R266-TEXT-3` (**P3, WILL + in game**, D3): Earth Mastery prints "+0..+12 Base Movement Speed" and "+0..+20 Base Casting Speed" (flat `characterRunSpeed` / `characterSpellCastSpeed`; SV meant percent). Check the character sheet; moving them to the *Modifier fields would be a balance change.
-  - `BL-R266-TEXT-4` (**P3, item lane**, D4): the mod axe `u_n_wrathswing` `characterAttackSpeed` 17 (SVAERA 0) now prints "+17 Base Attack Speed".
-  - `BL-R266-TEXT-5` (**P3, in game**, D5): 276 maces and staves carry `characterAttackSpeed` 0.06 and would print "+0 Base Attack Speed" if the engine prints it.
+  - `BL-R266-TEXT-4` (**P3, item lane**, D4) [**2026-12-16 (R-267) FACTUAL CORRECTION, still open:** on records\item\equipmentweapon\axe\u_n_wrathswing.dbr, SVAERA carries characterAttackSpeedModifier FLOAT 17.0 and characterAttackSpeed FLOAT 0.0. Build107 (as SV 0.98i) carries characterAttackSpeed FLOAT 17.0 with characterAttackSpeedModifier FLOAT 0.0. The entry's 'SVAERA 0' meant the flat field only. Re-read 2026-12-16.]: the mod axe `u_n_wrathswing` `characterAttackSpeed` 17 (SVAERA 0) now prints "+17 Base Attack Speed".
+  - `BL-R266-TEXT-5` (**P3, in game**, D5) [**2026-12-16 (R-267): CLOSED as VANILLA CONVENTION.** The mod Text.arc (5dc95e6e) no longer overrides the tag, so the base tag `CharacterAttackSpeed={%+.0f0} Base Attack Speed` applies, and base TQAE itself carries characterAttackSpeed 0.06 on 135 records (re-counted 2026-12-16). Whatever prints is vanilla behaviour on identical data, not a mod defect.]: 276 maces and staves carry `characterAttackSpeed` 0.06 and would print "+0 Base Attack Speed" if the engine prints it.
   - `BL-R266-TEXT-6` (**P3, text, PRE-EXISTING**, D6): Flare (`drxflamesurge_flamearch`), the modifier of the Staff or Thrown Rupture, still says "staff attacks".
   - `BL-R266-TEXT-7` (**P3, in game**, D7): modifiers with a negative `skillCooldownTime` now print a recharge line (Finesse -0.5..-6, Resilience -9..-25.2, Rapid Construction, Dark Aperture); SV printed "X Seconds to Recharge".
   - `BL-R266-TEXT-8` (**P3, in game**, D8 + vet m7-r2): whether the engine strips SV's " // A + B" class-title suffix; Illusionist and Hierophant are the only two classic titles without it (option: add it in `TEXT_FIX_TAGS`; the gate compares only the part before "//").
@@ -17715,7 +17767,7 @@ Records **51,357 -> 51,357 (+0)**, strings 143,779 -> 143,779. `main` `d3b0834` 
   - `BL-b100-DEBT-1` (existing): answered by the named default N5 "(Staff or Thrown)", PENDING Will's pick; the b100 CONTRACT adoption is still open (not closed).
   - **INTEGRATION (R-265 / R-266):**
   - `BL-R266-INTEG-1` (**P1, vet**) [**2026-12-15 DISCHARGED: the independent integration vet returned GO at `472187d` (0 blockers, 0 majors; its own cold build `6c2f73e1`, its own union proof, 50 standalone gate runs, contracts 0 P0 / 0 P1 / 4470 P2 with 0 new and the 45 resolved explained, 21 plants), its minors M1..M3 were fixed by the minor-fix lane (`BL-R266-INTEG-5..8`) and that delta passed a second independent check (GO, at `8dfe02a`); its open minors and nits are `BL-R266-INTEG-9..11` and the annotation on `-3`. BUILD107-DEV GATE RECORD**]: this integration is NOT vetted: an independent vet owes its own det-2x cold build, the union proof (`py tools/debug/b107_union_proof.py`), the gate battery and the contracts pair before the ship lane merges it.
-  - `BL-R266-INTEG-2` (**P2, tooling**) [**2026-12-15 BUILD107-SHIP: STILL OPEN, left for the next build lane (an orchestrator decision).** build107 is now on dist and on Steam, so the line may be dropped; the line lives in `tools/contracts/`, not in `docs/`, and the ship record is a docs-only commit, so it is not dropped there]: `tools/contracts/whitelist_resources.txt` line 35 (C-RES-ASSET-1 `anm_dreamcopy`) is no longer needed: the 5 Dream Image clips resolve from the build107 `_DRX_Meshes.arc` (behaviour gate B3). The suite does not report unused whitelist entries, so the line is harmless; drop it after build107 is on dist (the push-gate run omits `--upstream-dir`, so keep it until then).
+  - `BL-R266-INTEG-2` (**P2, tooling**) [**2026-12-15 BUILD107-SHIP: STILL OPEN, left for the next build lane (an orchestrator decision).** build107 is now on dist and on Steam, so the line may be dropped; the line lives in `tools/contracts/`, not in `docs/`, and the ship record is a docs-only commit, so it is not dropped there] [**2026-12-16 (R-267, build108 lane fix/b108-shipinfra): FIXED IN BUILD108.** tools/contracts/whitelist_resources.txt no longer carries 'C-RES-ASSET-1 records\xpack\skills\dream\pet\anm\anm_dreamcopy.dbr' or its OWNER-ACCEPTED block. The five run clips ship in _DRX_Meshes.arc. run_contracts on the build107 dist payload with the push-gate arguments (no --upstream-dir), from the worktree: 0 P0 / 0 P1 / 4470 P2, GATE PASS, and no finding names anm_dreamcopy.]: `tools/contracts/whitelist_resources.txt` line 35 (C-RES-ASSET-1 `anm_dreamcopy`) is no longer needed: the 5 Dream Image clips resolve from the build107 `_DRX_Meshes.arc` (behaviour gate B3). The suite does not report unused whitelist entries, so the line is harmless; drop it after build107 is on dist (the push-gate run omits `--upstream-dir`, so keep it until then).
   - `BL-R266-INTEG-3` (**P3, process**) [**2026-12-15 BUILD107-SHIP: CLOSED, ACCEPTED as it stands (the ORCHESTRATOR'S decision, not Will's).** The `Co-Authored-By` trailer names the model that wrote the commit, so `Claude Opus 5.5` on these commits is accurate, and the briefs' request for a Fable 5.2 trailer would have named a model that did not write them; no gate reads trailers; history is not rewritten. Later commits keep ending with the attribution line their own harness gives. Way back: none needed (a future brief may ask for a different trailer)] [**2026-12-15 ship-prep: STILL OPEN, extended.** The minor-fix check's minor m3: the minor-fix commits `26508a8` and `8dfe02a` end with the Opus 5.5 trailer, not the brief's Fable 5.2; the ship-prep's own commits (the merge `0df8cf2`, the change note `da1d4e1` and the BUILD107-DEV gate record) also carry the harness attribution `Co-Authored-By: Claude Opus 5.5`, the model that wrote them, although the ship-prep brief again asked for Fable 5.2. No gate checks trailers; history not rewritten; which trailer is wanted is the orchestrator's call]: the lane commits carry two different co-author trailers (most Opus 5.5, some golden commits Fable 5.2; the lane briefs asked for Fable 5.2, the harness attribution and the model that wrote them say Opus 5.5). History was not rewritten; the integration commits use the harness attribution (Opus 5.5).
   - `BL-R266-INTEG-4` (**P3, ship lane**) [**2026-12-15 ship-prep: DISCHARGED: `docs/WORKSHOP_CHANGENOTE.bbcode` rewritten for build107 and committed BEFORE packaging (plain ASCII, 0 double quotes, 0 backslashes, 0 en / em dashes, credits line kept, 2,227 characters with LF line ends); it claims nothing as seen in game, says the fixes are not confirmed in game, and names the possible losses (the fear resistance on Rally, Colossus Form, Death Ward, Call of the Hunt, Cornered Rage and some soul and item buffs; the recharge stand-ins; changed recharge numbers); the stray-tile removal is folded into one housekeeping phrase. BUILD107-DEV GATE RECORD at the tail of this file**]: the Workshop change note for build107 is not written here (`docs/WORKSHOP_CHANGENOTE.bbcode` untouched); the lanes' suggested lines are in `local/lane107/<lane>/RESULT.json`; the note must not claim anything as seen in game, and LAYOUT-3's stray-tile removal is housekeeping (unproven visible effect).
   - `BL-R266-INTEG-5` (**P2, tooling; CLOSED 2026-12-15 by the minor-fix lane**): integration vet minor M1: a consistent rename or drop of a non-modifier skill path in a player tree was caught by no gate (vet plant `rename_warhorn`, 37 references repointed, every gate GREEN), and saves key skills by record path. CLOSED: `tools/gate_mastery_binding.py` arm B6 PATHS (in the build battery through `build_hook`) checks the PC records' `skillTree1..12` (11 masteries + the quest reward tree: slot and exact skill path SET) against the new pin `tools/mastery_tree_paths.json` (12 trees, 326 paths, from the vetted arz `6c2f73e1`); a missing, unknown or renamed path or a moved tree goes RED on every pane (golden included), naming the tree and the path; a deliberate change edits the pin under a ruling id (`ruling_log`; the gate refuses a log entry with no `R-` id). Evidence: `--tree-paths` = EQUAL TO THE PIN on build105 `8317da99`, build106 `c4f9faba` and build107 `6c2f73e1`; the vet's `rename_warhorn.arz` = RED (exactly the 2 PATHS findings, the gate's full run FAIL 2); `--negtest` 17/17 RED (12 before + 5 new: consistent rename, drop, quest-reward-tree drop, unknown path added, skillTree7/8 swap); `--control` build105 PASS with the pinned 13-item signature UNCHANGED (its path sets equal the pin); `--base-control` unchanged (B6 does not run without a pin; vanilla GREEN, 107 modifiers over 11 trees). NOT covered: slot ORDER (B1 and the layout gates own it) and skills granted outside the trees (items, souls).
@@ -17817,8 +17869,8 @@ Records **51,357 -> 51,357** (ADDED 1 / REMOVED 1), strings 143,779 -> 143,811. 
 
 **DEBTS (open after this DEV deploy):**
 
-- `BL-R266-SHIP-1` (**P1, vet / ship; NEW**) [**2026-12-15 BUILD107-SHIP: the Steam upload is DONE (main session; ManifestID `3022635418685330509`, push gates 4/4 PASS); the ship record is the BUILD107 SHIP RECORD at the tail of this file (the BUILD107-SHIP commit); the tag `build107-ship` on that commit and the push of `main` + the tag are OWED by the main session right after it. Fully discharged once both are made**]: DISCHARGED except the Steam upload, the BUILD107 SHIP RECORD, the tag `build107-ship` and the push (main session); the same shape as `BL-R264-DEBT-12` at build106.
-- `BL-R266-SHIP-2` (**P3, tooling; NEW**): `scripts/upload_workshop.ps1` push-gate 1/4 (F9 dist == work) hashes only the arz, Text.arc, Levels.arc and Quests.arc; since build107 the arz is also coupled to `_DRX_Meshes.arc`, `_DRX_Textures.arc` and `_DRX_Effects.arc` (`BL-R266-LAYOUT-8`). Today they are covered by packaging (it copies every top-level arc) and functionally by push-gates 3/4 and 4/4 on the dist pair, not by hash. Fix: add the three arcs to the F9 `$coupled` list. Not changed here (a ship-prep does not edit the upload script).
+- `BL-R266-SHIP-1` (**P1, vet / ship; NEW**) [**2026-12-15 BUILD107-SHIP: the Steam upload is DONE (main session; ManifestID `3022635418685330509`, push gates 4/4 PASS); the ship record is the BUILD107 SHIP RECORD at the tail of this file (the BUILD107-SHIP commit); the tag `build107-ship` on that commit and the push of `main` + the tag are OWED by the main session right after it. Fully discharged once both are made**] [**2026-12-16 (R-267): DISCHARGED.** Tag build107-ship = 078c6916cf82414a59f23799aa4a61a80cb942b5 = origin/main, and `git ls-remote origin` shows refs/tags/build107-ship at 078c6916. Nothing owed.]: DISCHARGED except the Steam upload, the BUILD107 SHIP RECORD, the tag `build107-ship` and the push (main session); the same shape as `BL-R264-DEBT-12` at build106.
+- `BL-R266-SHIP-2` (**P3, tooling; NEW**) [**2026-12-16 (R-267, build108 lane fix/b108-shipinfra): FIXED IN BUILD108.** Push gate 1/4 is now tools/check_dist_coupling.py --work $workMod --dist $wrapperDir. It mirrors package_workshop.ps1's copy rule exactly (the arz, every top-level Resources arc, every file under every Resources subfolder, Maps when it holds files), md5-compares every pair, compares names case-insensitively, and names every mismatch, missing and extra file. The old 4-artifact loop is gone. Live read-only control: 57 of 57 equal. --negtest 7/7 (control, _DRX_Effects.arc byte flip RED, Creatures.arc deleted RED, extra file RED, work arc missing from dist RED, case-only rename GREEN, control). Static ps1 check 25/25. The integrator's 57-of-57 control after package_workshop is the live proof.]: `scripts/upload_workshop.ps1` push-gate 1/4 (F9 dist == work) hashes only the arz, Text.arc, Levels.arc and Quests.arc; since build107 the arz is also coupled to `_DRX_Meshes.arc`, `_DRX_Textures.arc` and `_DRX_Effects.arc` (`BL-R266-LAYOUT-8`). Today they are covered by packaging (it copies every top-level arc) and functionally by push-gates 3/4 and 4/4 on the dist pair, not by hash. Fix: add the three arcs to the F9 `$coupled` list. Not changed here (a ship-prep does not edit the upload script).
 - From the minor-fix check: `BL-R266-INTEG-9` (P3, orchestrator decision: the case-insensitive tree path pin), `BL-R266-INTEG-10` (P2 docs: the test guide count CLOSED here; the R-266 named default 3 base sentence still says "35 more" and lists Plague, annotation owed), `BL-R266-INTEG-11` (P3, tooling: four B6 nits), `BL-R266-INTEG-3` (P3, process: trailers; extended). `BL-R266-INTEG-1` and `-4` DISCHARGED; `-5..8` CLOSED by the minor-fix lane. [**2026-12-15 BUILD107-SHIP: `-9` CLOSED (kept as built), `-3` CLOSED (accepted), `-10` FULLY CLOSED (the R-266 annotation is made); all three are orchestrator decisions, not Will's. `-11` stays open.**]
 - **In game, owed by Will or on his word (nothing run; fully quit the game and restart Steam first; the BUILD107 block at the top of `docs/WILL_TEST_GUIDE.md`, now ON DEV [2026-12-15: and ON STEAM]):** `BL-R265-WIRING-2`, `-4` (includes item 6: a character with points in a moved modifier but none in its new parent); `BL-R266-LAYOUT-1`, `-2`, `-3`, `-4`; `BL-R266-BEHAVIOUR-1`, `-2`, `-3`, `-4`, `-8`, `-11`; `BL-R266-GOLDEN-7`, `-8`; `BL-R266-TEXT-1`, `-2`, `-3`, `-5`, `-7`, `-8`, `-14`.
 - **Will decisions (the QUESTIONS FOR WILL list in the BUILD107 INTEGRATION block; every named default stays the orchestrator's until he answers):** `BL-R265-WIRING-1`; `BL-R266-LAYOUT-1`, `-6`; `BL-R266-BEHAVIOUR-9`, `-11`; `BL-R266-GOLDEN-1`, `-2`, `-3`, `-4`, `-8`, `-10`, `-12`; `BL-R266-TEXT-2`, `-3`, `-8`, `-12`; `BL-b100-DEBT-1` (Will's pick + the b100 CONTRACT adoption); audit items left open `BL-AUDIT105-28, -37, -41`.
@@ -17873,3 +17925,344 @@ The Workshop payload is the single `SoulvizierClassic` wrapper, **57 files** (1,
 - **CLOSED by this record (orchestrator decisions, not Will's):** `BL-R266-INTEG-9` (kept as built), `BL-R266-INTEG-3` (accepted), `BL-R266-INTEG-10` (fully closed). **Honoured in full:** `BL-R266-LAYOUT-8`. **Discharged by build107, now on Steam:** `BL-R262-DEBT-3`, `BL-R263-DEBT-5`, `BL-R265-WIRING-3`, `BL-R266-TEXT-9`, `BL-R266-INTEG-1`, `BL-R266-INTEG-4`.
 
 - **R-267 (2026-12-16) OPENED THE BUILD108 WORK:** Will, verbatim, "keep going, ship it to steam when its ready", after build107 went live; none of the 14 QUESTIONS FOR WILL answered. On the orchestrator's reading (recorded in `docs/WILL_RULINGS.md` R-267, not his decision): open work that needs no decision from him and no look in the game, nothing broken or regressed, the implement, independent vet, fix, re-vet loop, ship to Steam when ready under the 07-27 order; no question answered, no named default approved, no balance change authorised. Branch `fix/mastery-b108` from `main` `078c691`. STATUS: IN PROGRESS (build108 triage).
+## 2026-12-16 - BUILD108 INTEGRATION (branch `fix/mastery-b108`, R-267; Text.arc only; integrated, NOT vetted, NOT on DEV, NOT on Steam)
+
+- **LANE NOTES WITH NO OTHER ENTRY (applied at the merges, exact lane text):**
+  - `DOCS-HUNT-189` (`docs/HUNTING_IMPROVEMENT_SUGGESTIONS.md` line 189, shipinfra lane) [**2026-12-16 (R-267): FIXED IN BUILD108.** The Tempest row of docs/HUNTING_IMPROVEMENT_SUGGESTIONS.md now reads 'situational' with a bracketed note: Flayer (drxtempest_expose, slot 19) modifies Eviscerate (slot 18), not Tempest, per AUDIT105-E1. grep 'solid w/ Flayer' finds nothing.]
+- **BUILD108 OPEN-DEBT LEDGER (shipinfra lane `ORPHANS-PRE-R259`, exact lane text; ledger file `local/lane108/shipinfra/impl/orphans/ledger.tsv`):**
+
+```text
+BUILD108 OPEN-DEBT LEDGER (pre-R259 orphans and the open scan; R-267, 2026-12-16).
+
+How it was built:
+- Mechanical, failing open: the union of local/b108/scratch/PLAN2/scan_open.py on the branch BACKLOG and orphan_candidates.txt (317 ids), plus BL-R262-DEBT-3, BL-R266-LAYOUT-8, BL-R261-DEBT-1 and BL-b98-DEBT-5.
+- Line numbers are those of docs/BACKLOG.md at 9d9f62f.
+- CLOSED only where the id's own line carries the closing word; the quotes are in local/lane108/shipinfra/impl/orphans/ledger.tsv (md5 f69952ae).
+- BL-R262-DEBT-3: closed in place by its own entry (DISCHARGED, golden lane GOLDEN-5, R-266); its render check sits under BL-R266-GOLDEN-7.
+- BL-R266-LAYOUT-8: a standing coupling, honoured by build108 by identity.
+- BL-R261-DEBT-1: carried by BL-R261-DEBT-7.
+
+id	status	class	entry_line	closing_line
+BL-AUDIT105-30	OPEN	TOOLING	17502	
+BL-AUDIT105-37	OPEN	TOOLING	17509	
+BL-AUDIT105-41	OPEN	TOOLING	17513	
+BL-AUDIT105-43	OPEN	IN_GAME	17517	
+BL-AUDIT105-44	OPEN	IN_GAME	17518	
+BL-AUDIT105-45	OPEN	IN_GAME	17519	
+BL-AUDIT105-48	OPEN	IN_GAME	17522	
+BL-BOUGH-DEBT-1	OPEN	TOOLING	2115	
+BL-BOUGH-DEBT-10	OPEN	TOOLING	2101	
+BL-BOUGH-DEBT-2	OPEN	TOOLING	2023	
+BL-BOUGH-DEBT-3	OPEN	IN_GAME	2106	
+BL-BOUGH-DEBT-4	OPEN	TOOLING	1572	
+BL-BOUGH-DEBT-5	OPEN	TOOLING	2210	
+BL-BOUGH-DEBT-6	OPEN	TOOLING	2159	
+BL-BOUGH-DEBT-7	OPEN	TOOLING	2166	
+BL-CBI7Z-DEBT-2	OPEN	TOOLING	17285	
+BL-CRAFT-DEBT-2	OPEN	TOOLING	15677	
+BL-CRAFT-DEBT-3	OPEN	IN_GAME	15689	
+BL-CRAFT-DEBT-4	OPEN	TOOLING	15694	
+BL-PORTALCAP-DEBT-2	OPEN	IN_GAME	4890	
+BL-PORTALCAP-DEBT-3	OPEN	TOOLING	5197	
+BL-R102-DEBT-2	OPEN	WILL	9965	
+BL-R102-DEBT-4	OPEN	TOOLING	9982	
+BL-R108VIS-DEBT-3	OPEN	TOOLING	7698	
+BL-R108VIS-DEBT-4	OPEN	TOOLING	7708	
+BL-R108VIS-DEBT-5	OPEN	TOOLING	7715	
+BL-R108VIS-DEBT-6	OPEN	TOOLING	7764	
+BL-R108VIS-DEBT-7	OPEN	TOOLING	7443	
+BL-R108VIS-DEBT-8	OPEN	TOOLING	7444	
+BL-R130-DEBT-10	OPEN	TOOLING	7225	
+BL-R130-DEBT-3	OPEN	TOOLING	7202	
+BL-R130-DEBT-5	OPEN	TOOLING	7210	
+BL-R130-DEBT-6	OPEN	WILL	7213	
+BL-R130-DEBT-7	OPEN	WILL	7215	
+BL-R130-DEBT-8	OPEN	TOOLING	7219	
+BL-R130-DEBT-9	OPEN	TOOLING	7222	
+BL-R131-DEBT-2	OPEN	IN_GAME	7122	
+BL-R131-DEBT-3	OPEN	TOOLING	7124	
+BL-R131-DEBT-4	OPEN	TOOLING	7126	
+BL-R181-DEBT-10	OPEN	TOOLING	3467	
+BL-R181-DEBT-11	OPEN	TOOLING	3642	
+BL-R181-DEBT-2	OPEN	TOOLING	4354	
+BL-R181-DEBT-3	OPEN	TOOLING	5348	
+BL-R181-DEBT-6	OPEN	IN_GAME	5438	
+BL-R181-DEBT-8	OPEN	TOOLING	4359	
+BL-R181-DEBT-9	OPEN	TOOLING	3466	
+BL-R185-DEBT-1	OPEN	TOOLING	4154	
+BL-R186-DEBT-1	OPEN	TOOLING	4148	
+BL-R186-DEBT-2	OPEN	TOOLING	4151	
+BL-R200-DEBT-1	OPEN	TOOLING	6003	
+BL-R200-DEBT-2	OPEN	IN_GAME	6011	
+BL-R200-DEBT-3	OPEN	TOOLING	6013	
+BL-R201-DEBT-1	OPEN	TOOLING	5102	
+BL-R220-DEBT-1	OPEN	TOOLING	4548	
+BL-R220-DEBT-2	OPEN	IN_GAME	4527	
+BL-R220-DEBT-3	OPEN	TOOLING	4553	
+BL-R220-DEBT-5	OPEN	TOOLING	4533	
+BL-R220-DEBT-6	OPEN	TOOLING	4540	
+BL-R220-DEBT-7	OPEN	TOOLING	4543	
+BL-R240-DEBT-1	OPEN	TOOLING	2426	
+BL-R240-DEBT-2	OPEN	WILL	2799	
+BL-R240-DEBT-3	OPEN	IN_GAME	2815	
+BL-R240-DEBT-4	OPEN	TOOLING	2819	
+BL-R240-DEBT-5	OPEN	TOOLING	2831	
+BL-R240-DEBT-6	OPEN	TOOLING	2850	
+BL-R240-DEBT-7	OPEN	TOOLING	2858	
+BL-R240-DEBT-8	OPEN	TOOLING	2873	
+BL-R240-DEBT-9	OPEN	TOOLING	2898	
+BL-R241-DEBT-2	OPEN	IN_GAME	2661	
+BL-R241-DEBT-3	OPEN	TOOLING	2670	
+BL-R242-DEBT-1	OPEN	WILL	1907	
+BL-R242-DEBT-2	OPEN	IN_GAME	1908	
+BL-R242-DEBT-3	OPEN	TOOLING	1909	
+BL-R242-DEBT-4	OPEN	TOOLING	1910	
+BL-R244-DEBT-1	OPEN	TOOLING	1770	
+BL-R244-DEBT-2	OPEN	TOOLING	1771	
+BL-R244-DEBT-3	OPEN	IN_GAME	1772	
+BL-R244-DEBT-4	OPEN	TOOLING	1773	
+BL-R245-DEBT-1	OPEN	IN_GAME	1542	
+BL-R245-DEBT-2	OPEN	WILL	1546	
+BL-R245-DEBT-3	OPEN	WILL	1550	
+BL-R245-DEBT-4	OPEN	WILL	1554	
+BL-R245-DEBT-5	OPEN	TOOLING	1556	
+BL-R245-DEBT-6	OPEN	TOOLING	1560	
+BL-R245-DEBT-7	OPEN	TOOLING	1422	
+BL-R245-DEBT-8	OPEN	TOOLING	1468	
+BL-R246-DEBT-1	OPEN	TOOLING	1238	
+BL-R246-DEBT-2	OPEN	TOOLING	1240	
+BL-R246-DEBT-3	OPEN	TOOLING	1242	
+BL-R246-DEBT-4	OPEN	TOOLING	1243	
+BL-R246-DEBT-5	OPEN	TOOLING	1245	
+BL-R246-DEBT-6	OPEN	TOOLING	1248	
+BL-R246-DEBT-7	OPEN	TOOLING	1252	
+BL-R246-DEBT-8	OPEN	TOOLING	1254	
+BL-R247-DEBT-1	OPEN	TOOLING	1645	
+BL-R247-DEBT-3	OPEN	TOOLING	803	
+BL-R247-DEBT-7	OPEN	TOOLING	1598	
+BL-R248-DEBT-1	OPEN	TOOLING	1258	
+BL-R248-DEBT-2	OPEN	TOOLING	1260	
+BL-R248-DEBT-3	OPEN	TOOLING	1271	
+BL-R248-DEBT-4	OPEN	TOOLING	1272	
+BL-R249-DEBT-1	OPEN	IN_GAME	1152	
+BL-R249-DEBT-2	OPEN	IN_GAME	1155	
+BL-R250-DEBT-1	OPEN	IN_GAME	15881	
+BL-R250-DEBT-2	OPEN	WILL	15887	
+BL-R250-DEBT-3	OPEN	WILL	15893	
+BL-R250-DEBT-4	OPEN	TOOLING	15895	
+BL-R250-DEBT-5	OPEN	TOOLING	15900	
+BL-R250-DEBT-6	OPEN	TOOLING	15905	
+BL-R251-DEBT-1	OPEN	TOOLING	483	
+BL-R251-DEBT-2	OPEN	WILL	488	
+BL-R251-DEBT-3	OPEN	IN_GAME	492	
+BL-R251-DEBT-5	OPEN	TOOLING	508	
+BL-R251-DEBT-6	OPEN	TOOLING	16947	
+BL-R252-DEBT-1	OPEN	IN_GAME	796	
+BL-R252-DEBT-2	OPEN	IN_GAME	801	
+BL-R252-DEBT-3	OPEN	TOOLING	807	
+BL-R252-DEBT-4	OPEN	TOOLING	835	
+BL-R252-DEBT-5	OPEN	TOOLING	838	
+BL-R252-DEBT-6	OPEN	TOOLING	847	
+BL-R252-DEBT-7	OPEN	WILL	813	
+BL-R253-DEBT-1	OPEN	TOOLING	331	
+BL-R253-DEBT-2	OPEN	TOOLING	1025	
+BL-R253-DEBT-3	OPEN	WILL	337	
+BL-R253-DEBT-6	OPEN	TOOLING	947	
+BL-R253-DEBT-7	OPEN	IN_GAME	334	
+BL-R253-DEBT-8	OPEN	TOOLING	926	
+BL-R254-DEBT-1	CLOSED	CLOSED	16522	16522
+BL-R254-DEBT-2	OPEN	IN_GAME	17060	
+BL-R255-DEBT-1	OPEN	WILL	17140	
+BL-R255-DEBT-2	OPEN	TOOLING	104	
+BL-R256-DEBT-1	OPEN	TOOLING	35	
+BL-R256-DEBT-2	OPEN	TOOLING	36	
+BL-R256-DEBT-3	OPEN	TOOLING	37	
+BL-R256-DEBT-4	OPEN	WILL	16262	
+BL-R256-DEBT-7	OPEN	TOOLING	40	
+BL-R256-DEBT-8	OPEN	IN_GAME	13	
+BL-R257-DEBT-2	OPEN	WILL	17138	
+BL-R258-DEBT-3	OPEN	WILL	303	
+BL-R258-DEBT-4	OPEN	TOOLING	307	
+BL-R258-DEBT-5	OPEN	TOOLING	311	
+BL-R260-DEBT-2	OPEN	WILL	17246	
+BL-R260-DEBT-3	OPEN	IN_GAME	17247	
+BL-R260-DEBT-4	OPEN	IN_GAME	17247	
+BL-R261-DEBT-1	CARRIED_BY BL-R261-DEBT-7	WILL	17260	
+BL-R261-DEBT-4	OPEN	IN_GAME	328	
+BL-R261-DEBT-7	OPEN	WILL	17260	
+BL-R262-DEBT-10	OPEN	TOOLING	17316	
+BL-R262-DEBT-4	OPEN	IN_GAME	17310	
+BL-R262-DEBT-5	OPEN	TOOLING	17311	
+BL-R262-DEBT-6	OPEN	WILL	17312	
+BL-R262-DEBT-8	OPEN	IN_GAME	17314	
+BL-R262-DEBT-9	OPEN	TOOLING	17315	
+BL-R263-DEBT-3	OPEN	TOOLING	17375	
+BL-R263-DEBT-4	OPEN	TOOLING	17376	
+BL-R263-DEBT-7	OPEN	TOOLING	17379	
+BL-R263-DEBT-8	OPEN	TOOLING	17380	
+BL-R264-DEBT-1	OPEN	IN_GAME	17439	
+BL-R264-DEBT-10	OPEN	WILL	17448	
+BL-R264-DEBT-11	OPEN	WILL	17449	
+BL-R264-DEBT-13	OPEN	TOOLING	17451	
+BL-R264-DEBT-14	OPEN	TOOLING	17454	
+BL-R264-DEBT-15	OPEN	TOOLING	17455	
+BL-R264-DEBT-16	OPEN	TOOLING	17456	
+BL-R264-DEBT-17	OPEN	TOOLING	17457	
+BL-R264-DEBT-4	OPEN	IN_GAME	17442	
+BL-R264-DEBT-5	OPEN	IN_GAME	17443	
+BL-R264-DEBT-6	OPEN	TOOLING	17444	
+BL-R264-DEBT-7	OPEN	TOOLING	17445	
+BL-R264-DEBT-9	OPEN	WILL	17447	
+BL-R265-WIRING-2	OPEN	IN_GAME	17660	
+BL-R265-WIRING-4	OPEN	IN_GAME	17662	
+BL-R266-BEHAVIOUR-1	OPEN	IN_GAME	17675	
+BL-R266-BEHAVIOUR-10	OPEN	TOOLING	17684	
+BL-R266-BEHAVIOUR-11	OPEN	IN_GAME	17685	
+BL-R266-BEHAVIOUR-2	OPEN	IN_GAME	17676	
+BL-R266-BEHAVIOUR-3	OPEN	IN_GAME	17677	
+BL-R266-BEHAVIOUR-4	OPEN	IN_GAME	17678	
+BL-R266-BEHAVIOUR-5	OPEN	TOOLING	17679	
+BL-R266-BEHAVIOUR-6	OPEN	TOOLING	17680	
+BL-R266-BEHAVIOUR-7	OPEN	TOOLING	17681	
+BL-R266-BEHAVIOUR-9	OPEN	WILL	17683	
+BL-R266-GOLDEN-10	OPEN	WILL	17697	
+BL-R266-GOLDEN-11	OPEN	TOOLING	17698	
+BL-R266-GOLDEN-12	OPEN	WILL	17699	
+BL-R266-GOLDEN-2	OPEN	WILL	17689	
+BL-R266-GOLDEN-3	OPEN	WILL	17690	
+BL-R266-GOLDEN-4	OPEN	WILL	17691	
+BL-R266-GOLDEN-5	OPEN	TOOLING	17692	
+BL-R266-GOLDEN-6	OPEN	TOOLING	17693	
+BL-R266-GOLDEN-8	OPEN	IN_GAME	17695	
+BL-R266-GOLDEN-9	OPEN	TOOLING	17696	
+BL-R266-INTEG-11	OPEN	TOOLING	17727	
+BL-R266-INTEG-2	OPEN	WILL	17718	
+BL-R266-LAYOUT-1	OPEN	IN_GAME	17665	
+BL-R266-LAYOUT-3	OPEN	IN_GAME	17667	
+BL-R266-LAYOUT-4	OPEN	IN_GAME	17668	
+BL-R266-LAYOUT-5	OPEN	TOOLING	17669	
+BL-R266-LAYOUT-6	OPEN	WILL	17670	
+BL-R266-LAYOUT-7	OPEN	IN_GAME	17671	
+BL-R266-SHIP-2	OPEN	TOOLING	17821	
+BL-R266-TEXT-1	OPEN	IN_GAME	17701	
+BL-R266-TEXT-10	OPEN	TOOLING	17710	
+BL-R266-TEXT-11	OPEN	TOOLING	17711	
+BL-R266-TEXT-12	OPEN	WILL	17712	
+BL-R266-TEXT-14	OPEN	TOOLING	17714	
+BL-R266-TEXT-3	OPEN	IN_GAME	17703	
+BL-R266-TEXT-4	OPEN	TOOLING	17704	
+BL-R266-TEXT-5	OPEN	IN_GAME	17705	
+BL-R266-TEXT-6	OPEN	TOOLING	17706	
+BL-R266-TEXT-7	OPEN	IN_GAME	17707	
+BL-R266-TEXT-8	OPEN	IN_GAME	17708	
+BL-VOYAGECAP-DEBT-1	OPEN	IN_GAME	3883	
+BL-VOYAGECAP-DEBT-2	OPEN	TOOLING	3886	
+BL-VOYAGECAP-DEBT-3	OPEN	TOOLING	4002	
+BL-W0814-10	OPEN	WILL	126	
+BL-W0814-12	OPEN	TOOLING	331	
+BL-W0814-3	CLOSED	CLOSED	124	124
+BL-W0814-4	CLOSED	CLOSED	129	129
+BL-W0814-6	OPEN	IN_GAME	135	
+BL-W0814-8	OPEN	IN_GAME	145	
+BL-W0814-9	CLOSED	CLOSED	151	151
+BL-b100-DEBT-2	OPEN	TOOLING	10099	
+BL-b100-DEBT-3	OPEN	TOOLING	10106	
+BL-b100-DEBT-4	OPEN	TOOLING	10114	
+BL-b100-DEBT-5	OPEN	IN_GAME	10123	
+BL-b101-DEBT-2	OPEN	WILL	10012	
+BL-b101-DEBT-4	OPEN	TOOLING	10025	
+BL-b101-DEBT-5	OPEN	IN_GAME	10030	
+BL-b101-DEBT-6	OPEN	TOOLING	10035	
+BL-b101-DEBT-7	OPEN	TOOLING	10041	
+BL-b101-DEBT-8	OPEN	TOOLING	10052	
+BL-b101-DEBT-9	OPEN	TOOLING	10068	
+BL-b102-DEBT-1	OPEN	TOOLING	6676	
+BL-b102-DEBT-10	OPEN	TOOLING	6834	
+BL-b102-DEBT-11	OPEN	TOOLING	6841	
+BL-b102-DEBT-12	OPEN	TOOLING	7385	
+BL-b102-DEBT-2	OPEN	TOOLING	6682	
+BL-b102-DEBT-3	OPEN	TOOLING	6688	
+BL-b102-DEBT-4	OPEN	TOOLING	6693	
+BL-b102-DEBT-5	OPEN	TOOLING	6699	
+BL-b102-DEBT-6	OPEN	WILL	6701	
+BL-b102-DEBT-7	CLOSED	CLOSED	6704	6826
+BL-b102-DEBT-8	OPEN	TOOLING	6708	
+BL-b102-DEBT-9	OPEN	TOOLING	6831	
+BL-b88-DEBT-1	OPEN	IN_GAME	1734	
+BL-b88-DEBT-2	OPEN	IN_GAME	1735	
+BL-b88-DEBT-3	OPEN	TOOLING	1736	
+BL-b88-DEBT-4	OPEN	TOOLING	1737	
+BL-b89-DEBT-2	OPEN	TOOLING	10669	
+BL-b89-DEBT-3	OPEN	TOOLING	10143	
+BL-b90-DEBT-2	OPEN	TOOLING	10455	
+BL-b90-DEBT-3	OPEN	IN_GAME	10553	
+BL-b90-DEBT-5	OPEN	TOOLING	10695	
+BL-b91-DEBT-10	OPEN	IN_GAME	10388	
+BL-b91-DEBT-2	OPEN	WILL	10328	
+BL-b91-DEBT-3	OPEN	TOOLING	10338	
+BL-b91-DEBT-4	OPEN	IN_GAME	10342	
+BL-b91-DEBT-5	OPEN	TOOLING	10357	
+BL-b91-DEBT-6	OPEN	TOOLING	10360	
+BL-b91-DEBT-7	OPEN	TOOLING	10374	
+BL-b91-DEBT-8	OPEN	WILL	10379	
+BL-b91-DEBT-9	OPEN	TOOLING	10382	
+BL-b93-DEBT-1	OPEN	IN_GAME	10266	
+BL-b93-DEBT-2	OPEN	TOOLING	10268	
+BL-b93-DEBT-3	OPEN	TOOLING	10274	
+BL-b93-DEBT-4	OPEN	TOOLING	10276	
+BL-b93-DEBT-5	OPEN	TOOLING	10282	
+BL-b93-DEBT-6	OPEN	WILL	10284	
+BL-b94-DEBT-1	OPEN	IN_GAME	10393	
+BL-b94-DEBT-10	OPEN	IN_GAME	1735	
+BL-b94-DEBT-11	OPEN	TOOLING	9115	
+BL-b94-DEBT-12	OPEN	TOOLING	9065	
+BL-b94-DEBT-13	OPEN	TOOLING	9106	
+BL-b94-DEBT-3	OPEN	TOOLING	10422	
+BL-b94-DEBT-4	OPEN	TOOLING	10428	
+BL-b94-DEBT-5	OPEN	TOOLING	10435	
+BL-b94-DEBT-6	OPEN	TOOLING	10440	
+BL-b94-DEBT-7	OPEN	TOOLING	10406	
+BL-b94-DEBT-8	OPEN	TOOLING	10416	
+BL-b94-DEBT-9	OPEN	WILL	9191	
+BL-b94dev-DEBT-1	OPEN	TOOLING	16159	
+BL-b94dev-DEBT-2	OPEN	TOOLING	16165	
+BL-b94dev-DEBT-3	OPEN	TOOLING	16170	
+BL-b94dev-DEBT-4	OPEN	TOOLING	16176	
+BL-b94dev-DEBT-5	OPEN	TOOLING	16181	
+BL-b96-DEBT-1	OPEN	IN_GAME	10234	
+BL-b96-DEBT-2	OPEN	TOOLING	10239	
+BL-b96-DEBT-3	OPEN	TOOLING	10247	
+BL-b96-DEBT-4	OPEN	TOOLING	10251	
+BL-b96-DEBT-5	OPEN	TOOLING	10258	
+BL-b97-DEBT-10	OPEN	TOOLING	10198	
+BL-b97-DEBT-11	OPEN	TOOLING	10204	
+BL-b97-DEBT-2	OPEN	TOOLING	10208	
+BL-b97-DEBT-3	OPEN	WILL	10212	
+BL-b97-DEBT-4	OPEN	WILL	10220	
+BL-b97-DEBT-5	OPEN	TOOLING	10224	
+BL-b97-DEBT-6	OPEN	TOOLING	10227	
+BL-b97-DEBT-7	OPEN	WILL	10177	
+BL-b97-DEBT-8	OPEN	TOOLING	10187	
+BL-b97-DEBT-9	OPEN	TOOLING	10193	
+BL-b98-DEBT-1	OPEN	TOOLING	8975	
+BL-b98-DEBT-10	OPEN	TOOLING	8993	
+BL-b98-DEBT-11	OPEN	WILL	9034	
+BL-b98-DEBT-12	OPEN	TOOLING	9042	
+BL-b98-DEBT-2	OPEN	WILL	9002	
+BL-b98-DEBT-3	CLOSED	CLOSED	9007	119
+BL-b98-DEBT-4	CLOSED	CLOSED	9009	338
+BL-b98-DEBT-6	OPEN	WILL	9020	
+BL-b98-DEBT-7	OPEN	WILL	9024	
+BL-b98-DEBT-8	OPEN	WILL	9026	
+BL-b98-DEBT-9	OPEN	TOOLING	9029	
+BL-b99-DEBT-1	OPEN	TOOLING	10148	
+BL-b99-DEBT-2	OPEN	IN_GAME	10152	
+BL-b99-DEBT-3	OPEN	TOOLING	10164	
+BL-b99-DEBT-4	OPEN	TOOLING	10160	
+BL-b99-DEBT-5	OPEN	TOOLING	10164	
+BL-R262-DEBT-3	CLOSED	CLOSED	17309	17309
+BL-R266-LAYOUT-8	STANDING	TOOLING	17672	
+BL-b98-DEBT-5	OPEN	WILL	121	
+
+Rows for ids that build108 closes or fixes (SHIP-2, INTEG-2, CBI7Z-DEBT-2, R262-DEBT-9/10, R263-DEBT-8, R264-DEBT-13, GOLDEN-6/9, TEXT-5) take the status from their own annotations once those are applied. In a few rows, IN_GAME vs WILL vs TOOLING is a heuristic read of the entry text.
+```
