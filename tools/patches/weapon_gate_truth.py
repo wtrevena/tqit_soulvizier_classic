@@ -115,8 +115,9 @@ THE FIX (text follows mechanics; mechanics are Will's call and are NOT touched):
   - `tagBladeMasteryDESC` gains the two engine-accurate clauses, in the game's
     own wording and colour convention (see tools/build_text_arc.py
     TEXT_FIX_TAGS). Occult is Will's hand-tuned mastery, so the golden A7 guard
-    gets an owner_approved_overrides entry naming this ruling - the wording is
-    vetoable in place.
+    gets an owner_approved_overrides approval OBJECT {approval, approved_value,
+    captured, basis} naming this ruling (a bare string waiver is refused since
+    build108, BL-R266-GOLDEN-5); the wording is vetoable in place.
   - SIBLING, same defect class, found by the standing sweep: Warfare "Parry"
     `records\\skills\\warfare\\drxdodge attack.dbr` is a Skill_Passive whose ONLY
     bonus is characterDodgePercent (3..30) and which carries dualWieldOnly=1

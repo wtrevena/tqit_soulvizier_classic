@@ -83,7 +83,9 @@ HUNTING / OCCULT (Will's HAND-TUNED trees) - golden-freeze waivers
 5 H/O auras are widened this round; 3 of their payloads are frozen in
 tools/occult_hunting_golden.json (captured as buffSkillName one-hop payloads of
 the Occult/Hunting tree skills). Their radius drift is owner-approved via
-`owner_approved_overrides` keys (radius field only; nothing else on the record):
+`owner_approved_overrides` approval OBJECTS {approval, approved_value, captured,
+basis} (radius field only; nothing else on the record; a bare string waiver is
+refused since build108, BL-R266-GOLDEN-5) at these keys:
     field::records\skills\hunting\drxartofthehuntbuff.dbr::skillTargetRadius   (15 -> 36)
     field::records\skills\hunting\drxcallofthehuntbuff.dbr::skillTargetRadius   (15 -> 36)
     field::records\skills\stealth\drxbladehoningbuff.dbr::skillTargetRadius     ( 3 -> 36)  [Shadow Link]
