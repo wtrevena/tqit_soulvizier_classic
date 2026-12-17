@@ -1,13 +1,17 @@
 # WILL'S TEST GUIDE - build40-dev bosses + SV areas (Helos traveler hub; deployed to DEV + DEV2 2026-07-14)
 
-> # BUILD109: THE EARTH MASTERY SPEED FIX, THREE RECHARGES, THE DARKLINGS LINK ATTACK, MASTERY LEVELS 41 TO 72 (R-269 and R-268; 2026-12-17: being built, NOT YET ON DEV OR STEAM)
+> # BUILD109: THE EARTH MASTERY SPEED FIX, THREE RECHARGES, THE DARKLINGS LINK ATTACK, MASTERY LEVELS 41 TO 72 (R-269 and R-268; 2026-12-17: built, NOT YET ON DEV OR STEAM)
 >
-> **Where it stands:** build109 is **being built and checked; it is not yet on DEV and not yet on Steam**. Nothing of it was seen in game by us. When it is on Steam, **fully quit the game and restart Steam first**.
+> **Where it stands:** build109 is **built and checked by our tools (2026-12-17); it is not yet on DEV and not yet on Steam**. Nothing of it was seen in game by us. When it is on Steam, **fully quit the game and restart Steam first**.
 >
 > **Check 0, the Earth mastery movement speed (your report of 2026-12-17, R-269):**
 > - What was wrong: the Earth mastery gave its run speed and cast speed bonus as flat amounts by mistake (our build script put the approved numbers into the wrong fields), so a few points gave +1 movement speed and doubled your run speed.
 > - What to look at: the Earth mastery tooltip and your character's run speed. The bonus should now be a small percent: about 1.8 percent run speed and 3 percent cast speed at mastery level 6, rising to 12 percent run speed and 20 percent cast speed at mastery level 40. Run speed should no longer double after a few points.
 > - These are the numbers approved in July (12 and 20 percent at level 40); only the field they are written into changes. They are not extended past level 40.
+> - Best test: make a NEW Custom Quest character (or respec Earth), put points into the Earth mastery bar, and hover it and the character sheet. The tooltip should show percent lines, growing by 0.3 percent run speed and 0.5 percent cast speed per level: about 6 percent run and 10 percent cast at level 20, 12 and 20 at level 40, then staying at 12 and 20 above 40.
+> - There should be no flat "+1 movement speed" style line on the Earth mastery any more. Run speed should rise only a little with Earth points.
+> - Earth mana is unchanged (12 per level, 480 at level 40, then on to 864 at level 72 with the growth change below).
+> - Please also load a character that already has Earth points from build108: we expect its speed to recompute from the mastery, but nobody checked it.
 > - Not seen in game by us.
 >
 > **Check 1, recharges (your R-268 answer 1, "Fix the 3 outliers (Recommended)"):**
