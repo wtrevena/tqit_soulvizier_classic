@@ -2,10 +2,11 @@
 mastery levels 41 to 72 of the nine Soulvizier masteries add Strength, Dexterity,
 Intelligence, Life and Mana at the level 1 to 40 rate.
 
-WILL'S WORDS: the question (R-268, question 3) asked whether levels 41 to 72 of "the
+WILL'S ORDER: the question (R-268, question 3) asked whether levels 41 to 72 of "the
 nine Soulvizier masteries" should add attributes, life and mana; Will picked the
-option "Extend at same rate" ("Keep growing at the level 1 to 40 rate. Example:
-Warfare would reach 144 Strength and 2880 Life at level 72.").
+option "Extend at same rate" (the option's description as the orchestrator offered
+it: "Keep growing at the level 1 to 40 rate. Example: Warfare would reach 144
+Strength and 2880 Life at level 72.").
 
 THE STATE BEFORE (build108 arz 6c2f73e1): the nine mastery records (Skill_Mastery,
 skillMaxLevel [72], no skillUltimateLevel) carry 35 non-zero FLOAT ladders of 40
