@@ -35,7 +35,9 @@ THE ARMS
                 Where a tier carries it: its skillLevelN is 0 when present (vanilla 420 of
                 420: the modifier's points drive it), and a pet skill of a class vanilla
                 always triggers (PET_TRIGGERED_CLASSES) is named by a specialAttackNSkillName
-                on that tier (vanilla: every such tier; an untriggered attack is never cast).
+                on that tier (vanilla: every such tier; an untriggered attack is never cast),
+                and that SAME slot N carries specialAttackNChance > 0 (BL-R265-WIRING-5: a
+                trigger at chance 0, absent or unreadable never fires).
   B4 DEP_CHAIN  a modifier's in-tree skillDependancy is its own parent or another modifier of
                 that same parent (vanilla 0 hits).
   B5 SHARED     no skill record sits in two mastery trees (vanilla, SV, SVAERA: 0).
@@ -67,6 +69,7 @@ exit 0 = PASS, 1 = FAIL, 2 = usage / load error. In the build battery: build_hoo
 """
 import copy
 import json
+import re
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -79,6 +82,7 @@ from gate_mastery_live_panes import (Overlay, load_context, pc_trees, live_windo
 PIN_PATH = Path(__file__).resolve().parent / 'mastery_modifier_parents.json'
 TREE_PIN_PATH = Path(__file__).resolve().parent / 'mastery_tree_paths.json'
 PIN_EVERYWHERE = ('PIN', 'PATHS')     # arms that fail on the golden panes too
+_RULING_ID = re.compile(r'^R-\d+')    # BL-R266-INTEG-11 (b): a bare 'R-' is not a ruling id
 MOD_CLASSES = ('Skill_Modifier', 'Skill_ProjectileModifier')
 ARMS = ('PIN', 'COLUMN', 'PET_CARRY', 'DEP_CHAIN', 'SHARED', 'PATHS')
 # B3: pet-skill classes that vanilla AE names in a specialAttackNSkillName on EVERY pet tier
@@ -192,10 +196,15 @@ def derived_parents(panes):
 def load_pin(path=PIN_PATH):
     if not Path(path).is_file():
         raise SystemExit('gate_mastery_binding: pinned parent table missing: %s' % path)
-    d = json.loads(Path(path).read_text(encoding='utf-8'))
-    out = {}
-    for tree, mod, par in d['bindings']:
-        out.setdefault(norm(tree), {})[norm(mod)] = norm(par) if par else ''
+    try:
+        d = json.loads(Path(path).read_text(encoding='utf-8'))
+        out = {}
+        for tree, mod, par in d['bindings']:
+            out.setdefault(norm(tree), {})[norm(mod)] = norm(par) if par else ''
+    except (json.JSONDecodeError, KeyError, AttributeError, TypeError, ValueError) as e:
+        raise SystemExit('gate_mastery_binding: RED [PIN] %s is malformed (%s: %s); the B1 '
+                         'pinned parent table needs bindings [[tree, modifier, parent], ...]'
+                         % (path, type(e).__name__, e))
     return out
 
 
@@ -204,14 +213,29 @@ def load_tree_pin(path=TREE_PIN_PATH):
     ruling_log entry must name a ruling id: the pin changes only under a ruling."""
     if not Path(path).is_file():
         raise SystemExit('gate_mastery_binding: pinned tree path table missing: %s' % path)
-    d = json.loads(Path(path).read_text(encoding='utf-8'))
-    log = d.get('ruling_log') or []
-    if not log or any(not str(e.get('ruling', '')).startswith('R-') for e in log):
-        raise SystemExit('gate_mastery_binding: %s ruling_log is empty or has an entry with no '
-                         'ruling id (R-NNN); the tree path pin changes only under a ruling' % path)
-    out = {}
-    for t in d['trees']:
-        out[int(t['pc_slot'])] = (norm(t['tree']), frozenset(norm(x) for x in t['skills']))
+    # BL-R266-INTEG-11 (a): a malformed pin is a NAMED RED, never a traceback.
+    try:
+        d = json.loads(Path(path).read_text(encoding='utf-8'))
+        log = d.get('ruling_log') or []
+        bad = [e for e in log if not _RULING_ID.match(str(e.get('ruling', '')))]
+        if not log or bad:
+            raise SystemExit('gate_mastery_binding: RED [PATHS PIN] %s ruling_log is empty or has '
+                             'an entry with no ruling id (R- followed by digits; got %s); the tree '
+                             'path pin changes only under a ruling'
+                             % (path, ', '.join(repr(e.get('ruling')) for e in bad) or 'no entry'))
+        out = {}
+        for t in d['trees']:
+            out[int(t['pc_slot'])] = (norm(t['tree']), frozenset(norm(x) for x in t['skills']))
+    except json.JSONDecodeError as e:
+        raise SystemExit('gate_mastery_binding: RED [PATHS PIN] %s is not valid JSON (%s); the '
+                         'B6 tree path pin cannot be read' % (path, e))
+    except KeyError as e:
+        raise SystemExit('gate_mastery_binding: RED [PATHS PIN] %s is missing the key %s; the '
+                         'B6 tree path pin needs ruling_log and trees[pc_slot, tree, skills]'
+                         % (path, e))
+    except (AttributeError, TypeError, ValueError) as e:
+        raise SystemExit('gate_mastery_binding: RED [PATHS PIN] %s has a malformed entry (%s: '
+                         '%s); the B6 tree path pin cannot be read' % (path, type(e).__name__, e))
     return out
 
 
@@ -231,8 +255,15 @@ def tree_paths(ov):
                                        and str(_first(v)).strip()))
         per_pc.append(m)
     if per_pc[0] != per_pc[1]:
-        msgs.append('%s and %s carry different skill trees or tree path sets'
-                    % (_tail(PC_RECORDS[0]), _tail(PC_RECORDS[1])))
+        # BL-R266-INTEG-11 (c): name every differing skillTreeN slot
+        diff_slots = sorted(i for i in set(per_pc[0]) | set(per_pc[1])
+                            if per_pc[0].get(i) != per_pc[1].get(i))
+        msgs.append('%s and %s carry different skill trees or tree path sets at %s'
+                    % (_tail(PC_RECORDS[0]), _tail(PC_RECORDS[1]),
+                       ', '.join('skillTree%d (%s vs %s)'
+                                 % (i, _tail(per_pc[0][i][0]) if i in per_pc[0] else 'absent',
+                                    _tail(per_pc[1][i][0]) if i in per_pc[1] else 'absent')
+                                 for i in diff_slots)))
     return per_pc[0], msgs
 
 
@@ -262,17 +293,27 @@ def run_paths(ov, tree_pin, pn_of):
                                                           ', '.join(_tail(x) for x in new))
                 if gone and new else '')
         for x in gone:
-            F.append(Finding('PATHS', pn, x, '%s: pinned skill path %s is GONE from the tree; a '
-                             'saved character with points in it would strand them%s (%s)'
-                             % (_tail(t), x, hint, TREE_PIN_RULE)))
+            F.append(Finding('PATHS', pn, x, 'skillTree%d %s: pinned skill path %s is GONE from '
+                             'the tree; a saved character with points in it would strand them%s '
+                             '(%s)' % (i, _tail(t), x, hint, TREE_PIN_RULE)))
         for x in new:
-            F.append(Finding('PATHS', pn, x, '%s: unknown skill path %s is in the tree (not '
-                             'pinned)%s (%s)' % (_tail(t), x, hint, TREE_PIN_RULE)))
+            F.append(Finding('PATHS', pn, x, 'skillTree%d %s: unknown skill path %s is in the '
+                             'tree (not pinned)%s (%s)' % (i, _tail(t), x, hint, TREE_PIN_RULE)))
     live = {t for t, _s in got.values()}
     for i, (t, _s) in sorted(tree_pin.items()):
         if t not in live:
             F.append(Finding('PATHS', 0, t, 'pinned tree %s (skillTree%d) is not on the PC '
                              'records (%s)' % (_tail(t), i, TREE_PIN_RULE)))
+    # BL-R266-INTEG-11 (d): every pinned path (tree and skill) resolves to a record in the
+    # mod-over-base database. gate_unlock_alignment only checks the skillName of DRAWN buttons,
+    # so an undrawn tree slot (the quest reward tree has no pane) was covered by no gate.
+    for i, (t, skills) in sorted(tree_pin.items()):
+        pn = pn_of.get(t, 0)
+        for x in [t] + sorted(skills):
+            if ov.fields(x) is None:
+                F.append(Finding('PATHS', pn, x, 'skillTree%d %s: pinned path %s does not '
+                                 'resolve to a record (a DANGLING pin entry; register it, never '
+                                 'edit it silently)' % (i, _tail(t), x)))
     return F
 
 
@@ -290,6 +331,16 @@ class Finding:
 
 def _tail(s):
     return str(s).rsplit('\\', 1)[-1]
+
+
+def _chance_pos(vals):
+    """True when a specialAttackNChance field value is a number above 0 (absent, empty or
+    unreadable counts as not firing)."""
+    v = _first(vals)
+    try:
+        return v not in (None, '') and float(v) > 0
+    except (TypeError, ValueError):
+        return False
 
 
 def run(ov, pin=None, tree_pin=None):
@@ -365,7 +416,7 @@ def run(ov, pin=None, tree_pin=None):
                                                                       _tail(par[1]), par[0])))
                 else:
                     miss, n = [], 0
-                    lvl, untrig = [], []
+                    lvl, untrig, zero = [], [], []
                     pcls = str(ov.f1(ps, 'Class') or '')
                     for pet in pets:
                         pf = ov.fields(pet)
@@ -385,10 +436,20 @@ def run(ov, pin=None, tree_pin=None):
                                 nz = True
                             if nz:
                                 lvl.append('%s skillLevel%s=%s' % (_tail(pet), j, lv))
-                        if pcls in PET_TRIGGERED_CLASSES and not any(
-                                k.startswith('specialAttack') and k.endswith('SkillName') and v
-                                and norm(_first(v)) == norm(ps) for k, v in pf.items()):
-                            untrig.append(_tail(pet))
+                        if pcls in PET_TRIGGERED_CLASSES:
+                            # BL-R265-WIRING-5: the trigger counts only when the SAME slot N
+                            # fires: specialAttackNChance > 0 (a slot at chance 0 never casts).
+                            trig = [k[13:-9] for k, v in pf.items()
+                                    if k.startswith('specialAttack') and k.endswith('SkillName')
+                                    and v and norm(_first(v)) == norm(ps)]
+                            if not trig:
+                                untrig.append(_tail(pet))
+                            elif not any(_chance_pos(pf.get('specialAttack%sChance' % j))
+                                         for j in trig):
+                                zero.append('%s %s' % (_tail(pet), ', '.join(
+                                    'specialAttack%sChance=%s'
+                                    % (j, _first(pf.get('specialAttack%sChance' % j)))
+                                    for j in sorted(trig))))
                     if miss:
                         F.append(Finding('PET_CARRY', pn, m, '%s raises pet skill %s, but %d of %d '
                                          'pet tiers of %s do not list it (%s)'
@@ -407,6 +468,14 @@ def run(ov, pin=None, tree_pin=None):
                                          'it (%s)' % (_tail(m), _tail(ps), pcls, len(untrig), n,
                                                       _tail(par[1]), ', '.join(untrig[:4])
                                                       + (' ...' if len(untrig) > 4 else ''))))
+                    if zero:
+                        F.append(Finding('PET_CARRY', pn, m, '%s raises pet skill %s (%s), but %d of '
+                                         '%d pet tiers of %s trigger it only from a '
+                                         'specialAttackN slot whose specialAttackNChance is not '
+                                         'above 0, so the pet never casts it (%s)'
+                                         % (_tail(m), _tail(ps), pcls, len(zero), n,
+                                            _tail(par[1]), '; '.join(zero[:4])
+                                            + (' ...' if len(zero) > 4 else ''))))
             # B4 DEP_CHAIN
             dep = norm(_first(mf.get('skillDependancy')) or '')
             if dep and dep in slot_of:
@@ -819,12 +888,78 @@ def negtest(arz_path, game_dir):
         results.append(bool(got) and hit)
         print('  NEG %-66s %s  %s' % (label, 'RED (as required)' if got and hit else 'MISSED',
                                       sorted(got)[:6]))
+    # build108 plants whose finding MESSAGE must name the defect (BL-R265-WIRING-5,
+    # BL-R266-INTEG-11 (c) and (d)): (label, mutate, wanted key, words the message must hold).
+    NYMPH10 = r'records\skills\nature\pet\sylvannymph_10.dbr'
+    n10 = ov.fields(NYMPH10) or {}
+    if norm(_first(n10.get('specialAttack3SkillName')) or '') != norm(RWP) or \
+            not _chance_pos(n10.get('specialAttack3Chance')):
+        raise SystemExit('negtest: sylvannymph_10 slot 3 is no longer the root wave at a chance '
+                         'above 0; re-measure the WIRING-5 plant')
+    msg_plants = [
+        ('WIRING-5: sylvannymph_10 specialAttack3Chance 0 (the root wave trigger never fires)',
+         m_field(NYMPH10, 'specialAttack3Chance', 0), ('PET_CARRY', norm(RW)),
+         ('sylvannymph_10', 'specialAttack3Chance=0', 'drx_nymph_petskill_rootwave')),
+        ('INTEG-11 (d): pinned War Horn path no longer resolves (record gone, tree unchanged)',
+         lambda p: p.__setitem__(norm(WARHORN), None), ('PATHS', norm(WARHORN)),
+         ('skillTree', 'does not resolve', 'drxwarhorn.dbr')),
+        ('INTEG-11 (c): War Horn dropped names its skillTreeN slot',
+         m_drop(WAR, WARHORN), ('PATHS', norm(WARHORN)), ('skillTree%d' % next(
+             i for i, (t, _s) in tpin.items() if t == norm(WAR)), 'GONE')),
+    ]
+    for label, mutate, want, words in msg_plants:
+        patch = {}
+        mutate(patch)
+        fs, _ = run(ov.with_patch(patch), pin, tpin)
+        failing, _, _, _stale = classify(fs, EXCEPTIONS)
+        msgs = [f.msg for f in failing if f.key() == want]
+        hit = any(all(w in m_ for w in words) for m_ in msgs)
+        results.append(hit)
+        print('  NEG %-66s %s  %s' % (label, 'RED (as required)' if hit else 'MISSED',
+                                      (msgs[0] if msgs else sorted(f.key() for f in failing)[:4])))
+    # build108 BL-R266-INTEG-11 (a)/(b) and a dangling pin entry: scratch copies of the B6 pin
+    # file must each give a NAMED RED, never a traceback and never a GREEN.
+    import tempfile
+    good = json.loads(TREE_PIN_PATH.read_text(encoding='utf-8'))
+    bare = copy.deepcopy(good)
+    bare['ruling_log'][-1]['ruling'] = 'R-'
+    notrees = copy.deepcopy(good)
+    del notrees['trees']
+    dangling = copy.deepcopy(good)
+    dang_path = r'records\skills\warfare\drx_negtest_dangling_pin.dbr'
+    dangling['trees'][0]['skills'].append(dang_path)
+    pin_plants = [
+        ('INTEG-11 (a): empty pin file', '', 'not valid JSON'),
+        ('INTEG-11 (a): pin without the trees key', json.dumps(notrees), "missing the key 'trees'"),
+        ("INTEG-11 (b): a bare 'R-' ruling id", json.dumps(bare), "got 'R-'"),
+        ('INTEG-11 (d): a dangling pinned path in the pin file', json.dumps(dangling),
+         'does not resolve'),
+    ]
+    with tempfile.TemporaryDirectory(prefix='b108_binding_pin_') as td:
+        for label, text, want_words in pin_plants:
+            pth = Path(td) / 'mastery_tree_paths.json'
+            pth.write_text(text, encoding='utf-8')
+            try:
+                tp = load_tree_pin(pth)
+            except SystemExit as e:
+                m_ = str(e.code)
+                hit = 'RED [PATHS PIN]' in m_ and want_words in m_
+            else:
+                fs, _ = run(ov, pin, tp)
+                failing = classify(fs, EXCEPTIONS)[0]
+                m_ = next((f.msg for f in failing if f.key() == ('PATHS', norm(dang_path))
+                           and want_words in f.msg), '')
+                hit = bool(m_)
+            results.append(hit)
+            print('  NEG %-66s %s  %s' % (label, 'RED (as required)' if hit else 'MISSED',
+                                          m_[:150]))
+    n_all = len(plants) + len(msg_plants) + len(pin_plants)
     Fr, _ = run(ov, pin, tpin)
     rcr = 0 if not any(classify(Fr, EXCEPTIONS)[i] for i in (0, 3)) else 1
     n = sum(results)
-    ok = rc0 == 0 and n == len(plants) and rcr == 0
+    ok = rc0 == 0 and n == n_all and rcr == 0
     print('NEGTEST RESULT: %s - %d/%d plants RED, baseline %s, restoration %s'
-          % ('PASS' if ok else 'FAIL', n, len(plants), 'GREEN' if rc0 == 0 else 'RED',
+          % ('PASS' if ok else 'FAIL', n, n_all, 'GREEN' if rc0 == 0 else 'RED',
              'GREEN' if rcr == 0 else 'RED'))
     return 0 if ok else 1
 
