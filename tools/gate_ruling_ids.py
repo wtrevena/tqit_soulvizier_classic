@@ -70,8 +70,11 @@ STAMP_RE = re.compile(r'\bR-(\d{3})\b')
 # A2 identity (BL-R264-DEBT-13). The ledger writes a ruling's status straight after its
 # date (`## R-264 [2026-12-13] PENDING (...)`, later `IMPLEMENTED (...)`), so comparing
 # the WHOLE line read every legitimate status edit as a reused number. The identity is the
-# number, the [date], and the heading text up to the first status word; when a heading
-# carries no status word at all, its whole remaining text is the title and is compared.
+# number, the [date], and the TITLE: when a status word leads the post-date text, the
+# status block (that word, at most one balanced parenthetical, the ' -,' separators) is
+# stripped and the rest is the title (a parenthetical-only heading keeps the parenthetical
+# as its title); otherwise the title is the text before the first status word, or the
+# whole remaining text when there is none. See ruling_identity().
 PRIMARY_RE = re.compile(r'^##\s+R-(\d+)\s+\[([^\]]*)\]\s*(.*)$')
 STATUS_WORD_RE = re.compile(
     r'\b(?:PENDING|IMPLEMENTED|IMPLEMENTATION|IN PROGRESS|IN FLIGHT|SUPERSEDED|SHIPPED|'
@@ -97,14 +100,51 @@ def _added(mine, base):
     return heading_ids(mine) - heading_ids(base)
 
 
+def _paren_end(text, i):
+    """Index just past the balanced '( ... )' group opening at text[i], or None."""
+    depth = 0
+    for j in range(i, len(text)):
+        if text[j] == '(':
+            depth += 1
+        elif text[j] == ')':
+            depth -= 1
+            if depth == 0:
+                return j + 1
+    return None
+
+
 def ruling_identity(heading):
-    """(number, date, title-before-status) of a primary heading line, or None."""
+    """(number, date, title) of a primary heading line, or None.
+
+    When the text after the date LEADS with a status word (the common ledger shape,
+    `## R-266 [2026-12-14] PENDING (...) - title`), the status BLOCK is stripped: that one
+    status word, then at most one balanced '( ... )' group, then the separator characters
+    ' -,'. The title is everything after the block. If the block leaves no title at all
+    (`## R-264 [2026-12-13] PENDING (the whole description)`), the parenthetical IS the
+    only description and is kept as the title, so a status edit on such a heading still
+    reads RED there (move the status on the STATUS line, as practice already does).
+    When no status word leads, the title is the text before the first status word
+    anywhere in the line (the whole text if there is none)."""
     m = PRIMARY_RE.match(heading.strip())
     if not m:
         return None
-    rest = m.group(3)
-    s = STATUS_WORD_RE.search(rest)
-    title = rest[:s.start()] if s else rest
+    rest = m.group(3).strip()
+    lead = STATUS_WORD_RE.match(rest)
+    if lead:
+        after = rest[lead.end():]
+        paren = ''
+        k = len(after) - len(after.lstrip())
+        if after[k:k + 1] == '(':
+            end = _paren_end(after, k)
+            if end is not None:
+                paren = after[k:end]
+                after = after[end:]
+        title = after.lstrip(' -,')
+        if not title.strip():
+            title = paren
+    else:
+        s = STATUS_WORD_RE.search(rest)
+        title = rest[:s.start()] if s else rest
     return (int(m.group(1)), m.group(2).strip(), ' '.join(title.split()))
 
 
@@ -280,6 +320,22 @@ def negtest():
          not identity_clashes(base2.replace('PENDING (recon running)',
                                             'IMPLEMENTED (branch x)'), base2)),
         ('N4d an unchanged ledger is GREEN', not identity_clashes(base2, base2)),
+    ]
+    # The REAL ledger shape: the status word sits straight after the date, so the
+    # identity must strip the status block, not stop at it (vet finding, build108 fix 0).
+    base3 = '## R-266 [2026-12-14] PENDING (x) - title A\ntext\n'
+    base4 = '## R-264 [2026-12-13] PENDING (the whole description)\ntext\n'
+    cases += [
+        ('N4e status-led heading, same date, DIFFERENT TITLE is RED',
+         bool(identity_clashes(base3.replace('title A', 'title B'), base3))),
+        ('N4f status-led heading, PENDING (x) -> IMPLEMENTED (y), same title, is GREEN',
+         not identity_clashes(base3.replace('PENDING (x)', 'IMPLEMENTED (y)'), base3)),
+        ('N4g status-led heading with a tag after the word, same title, is GREEN',
+         not identity_clashes(
+             base3.replace('PENDING (x) - title A', 'IMPLEMENTED - title A'), base3)),
+        ('N4h parenthetical-only heading, DIFFERENT description, same date, is RED',
+         bool(identity_clashes(base4.replace('the whole description',
+                                             'another ruling entirely'), base4))),
     ]
     ok = True
     for label, caught in cases:

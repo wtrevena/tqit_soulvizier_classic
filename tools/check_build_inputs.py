@@ -894,7 +894,15 @@ def selftest(root=None):
         base.mkdir(parents=True, exist_ok=True)
         r = Path(tempfile.mkdtemp(prefix='run_', dir=str(base)))
         print(f'  archive cases planted under {r}')
+        before = len(fails)
         _selftest_archives(r, check)
+        # A clean run removes its own planted tree, so a reused root does not grow; a
+        # failing run keeps it for inspection.
+        if len(fails) == before:
+            shutil.rmtree(r, ignore_errors=True)
+            check('ARC-8 a clean run removes its own run_* tree', not r.exists(), str(r))
+        else:
+            print(f'  run tree KEPT for inspection (archive cases failed): {r}')
     else:
         with tempfile.TemporaryDirectory() as td:
             print(f'  archive cases planted under {td}')
@@ -924,7 +932,9 @@ def main():
                     help='run the planted negative tests for the resolver itself')
     ap.add_argument('--selftest-root', metavar='DIR',
                     help='with --selftest: the scratch dir the archive cases plant into '
-                         '(default: a temporary directory)')
+                         '(default: a temporary directory). Each run plants under its own '
+                         '<DIR>/selftest/run_*, removed when the run is clean, kept when '
+                         'it fails')
     args = ap.parse_args()
 
     if args.cache_root:
