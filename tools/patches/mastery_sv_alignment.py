@@ -121,8 +121,9 @@ G. ROSTER-WIDE audit: report-only. Per SV098 GT section 7b the ONLY shape/move
 
 GOLDEN: Occult (m5) + Hunting (m6) are A7-frozen (tools/occult_hunting_golden.json).
 Every m5/m6 field this module drifts from the golden is sanctioned by an
-owner_approved_overrides entry citing 'Will ruling 2026-07-16' or the ground-truth
-file+key. Earth (m3) is not golden and needs no waiver (and this wave does not touch it).
+owner_approved_overrides approval OBJECT {approval, approved_value, captured, basis}
+whose approval cites 'Will ruling 2026-07-16' or the ground-truth file+key (a bare
+string waiver is refused since build108, BL-R266-GOLDEN-5). Earth (m3) is not golden and needs no waiver (and this wave does not touch it).
 
 Contract: patches-registry module - MODULE_NAME + apply(db, tags) + verify(db, tags).
 """

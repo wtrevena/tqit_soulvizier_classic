@@ -2695,6 +2695,13 @@ def _complete_pc_anim_b107_rows(db: ArzDatabase, base_db: ArzDatabase):
                 ref, clip, speed_tf = src
                 db.set_field(mrec, f'{row}SpecialAnim{nxt}', clip, DATA_TYPE_STRING)
                 db.set_field(mrec, f'{row}SpecialAnimRef{nxt}', ref, DATA_TYPE_STRING)
+                if speed_tf is None or not speed_tf.values:
+                    # BL-R266-BEHAVIOUR-10: every b107 binding copies base's own speed
+                    # (all 14 carry one in base, listed in the build108 buildgates lane);
+                    # a base row with no speed is drift, never a silent speedless binding
+                    raise SystemExit(f"b107 anim rows: base {brec} row {row!r} token "
+                                     f"{tok!r} has no SpecialAnimSpeed - spec drift, the "
+                                     f"binding would ship without its base speed")
                 if speed_tf is not None and speed_tf.values:
                     sk = f'{row}SpecialAnimSpeed{nxt}'
                     if sk in mfields:   # dtype law: an existing field keeps its own dtype
@@ -3040,8 +3047,13 @@ def apply_mastery_wave2_boosts(db: ArzDatabase, base_db=None):
         rec = r'records\skills\warfare\pets\spectralsoldier_%02d.dbr' % t
         need(rec)
         cur = arr(rec, 'lootForearmItem1')
+        # dtype law (TOOLING-DTYPE): arz_patcher.set_field keeps the existing dtype only on
+        # an EXISTING key, so the field must already be there before it is written without
+        # a dtype (a missing one would be created with a guessed dtype)
+        expect(cur is not None, f"spectralsoldier lootForearmItem1 missing on {rec} "
+                                f"(dtype law: the armband fix writes an EXISTING field only)")
         if cur and 'armbands\\' in str(cur[0]).lower():
-            db.set_field(rec, 'lootForearmItem1', armband, DATA_TYPE_STRING)
+            db.set_field(rec, 'lootForearmItem1', armband)   # existing STRING: no dtype
             ss_fixed += 1
     expect(ss_fixed == 20, f"spectralsoldier armband fix hit {ss_fixed}/20")
     print(f"  WARFARE spectralsoldier: dangling armband path fixed on {ss_fixed}/20 tiers")
@@ -4796,6 +4808,52 @@ def _gate_unavailable(gate_name, reason, remedy):
           f"    (set SVC_REQUIRE_GATES=1 to make this a hard failure - B-GATE-HARDEN-1)")
 
 
+def _file_md5(path):
+    import hashlib
+    h = hashlib.md5()
+    with open(path, 'rb') as f:
+        for chunk in iter(lambda: f.read(1 << 20), b''):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _export_base_arz_env(base_path):
+    """TEXT-11-ARGV5 (the argument-5 half of BL-R266-TEXT-11): make every in-build reader
+    of $SVC_BASE_ARZ load the SAME base database.arz as argument 5.
+
+    Readers that resolve the 'base_arz' input through $SVC_BASE_ARZ / check_build_inputs
+    instead of taking argument 5: tools/patches/recharge_display.py (_base_arz_path),
+    tools/patches/red_uber_orbs.py (_base_arz_path) and tools/gate_unlock_alignment.py
+    (validate, cbi.resolve('base_arz') when no base_arz is passed).
+
+      - argument 5 resolved and $SVC_BASE_ARZ unset: export it as argument 5's path;
+      - $SVC_BASE_ARZ already set: accepted when it is the same CONTENT (equal md5; a
+        byte-identical copy at another path, e.g. a cache of the base arz, is fine),
+        refused with a named SystemExit naming both paths when the md5s differ (or it
+        is not a file), before any patch runs;
+      - argument 5 not resolved: nothing is exported (the readers fall back as before)."""
+    if base_path is None:
+        return
+    env = os.environ.get('SVC_BASE_ARZ', '').strip()
+    if not env:
+        os.environ['SVC_BASE_ARZ'] = str(base_path)
+        print(f"  SVC_BASE_ARZ exported = argument 5 ({base_path}); recharge_display, "
+              f"red_uber_orbs and gate_unlock_alignment read this file")
+        return
+    env_p = Path(env)
+    arg_md5 = _file_md5(base_path)
+    env_md5 = _file_md5(env_p) if env_p.is_file() else None
+    if env_md5 != arg_md5:
+        raise SystemExit(
+            f"BUILD ABORTED: argument 5 and SVC_BASE_ARZ name different base arz files "
+            f"(TEXT-11-ARGV5)\n"
+            f"    argument 5   : {base_path} (md5 {arg_md5})\n"
+            f"    SVC_BASE_ARZ : {env_p} (md5 {env_md5 or 'NOT A FILE'})\n"
+            f"    remedy: unset SVC_BASE_ARZ, or point it at the same base database.arz")
+    print(f"  SVC_BASE_ARZ kept = {env_p}: same content as argument 5 {base_path} "
+          f"(md5 {arg_md5})")
+
+
 def _persist_stage_baseline(output_path):
     """Snapshot the PRE-BUILD arz into local/db_backups/ before it is overwritten
     (B-GATE-HARDEN-1, second half).
@@ -4958,7 +5016,9 @@ def _preflight_mod_creatures_arc(ship_resources):
 
 def main():
     if len(sys.argv) < 5:
-        print("Usage: build_svc_database.py <sv098i.arz> <sv09.arz> <sv041.arz> <output.arz> [base_game.arz]")
+        # base_game.arz is REQUIRED in practice (BL-R263-DEBT-10 (c)): import_runemaster_tree
+        # exits loud without it, and A9 / A9b / B107 need the game dir it names
+        print("Usage: build_svc_database.py <sv098i.arz> <sv09.arz> <sv041.arz> <output.arz> <base_game.arz>")
         sys.exit(1)
 
     output_path = Path(sys.argv[4])
@@ -5009,6 +5069,7 @@ def main():
 
     sv041_path = _optional_input('sv041_arz', sys.argv[3])
     base_path = _optional_input('base_arz', sys.argv[5]) if len(sys.argv) > 5 else None
+    _export_base_arz_env(base_path)
 
 
     # -- build-speed: PREFIX SNAPSHOT CACHE (default ON; opt out with
@@ -5254,12 +5315,22 @@ def main():
         # rebuilds writing to a scratch dir). Skip loudly - or FAIL loudly under
         # SVC_REQUIRE_GATES=1, so a mis-pathed work build can never ship ungated
         # (B-GATE-HARDEN-1).
-        _gate_unavailable(
-            'A9 render-chain',
-            f'needs the game dir AND a Resources dir beside the output '
-            f'(game={_game_dir}, mod_resources={_mod_resources})',
-            'build into the work/ layout (work/<mod>/Database/<mod>.arz with '
-            'work/<mod>/Resources beside it) and pass the base-game database.arz as argv[5]')
+        # A9 and A9b (BL-R263-DEBT-10 (a)) each get their own message; under
+        # SVC_REQUIRE_GATES=1 both are collected and the build stops once, naming both.
+        _unavail = []
+        for _gname in ('A9 render-chain', 'A9b Rune Golem render chain'):
+            try:
+                _gate_unavailable(
+                    _gname,
+                    f'needs the game dir AND a Resources dir beside the output '
+                    f'(game={_game_dir}, mod_resources={_mod_resources})',
+                    'build into the work/ layout (work/<mod>/Database/<mod>.arz with '
+                    'work/<mod>/Resources beside it) and pass the base-game database.arz '
+                    'as argv[5]')
+            except SystemExit as _e:
+                _unavail.append(str(_e))
+        if _unavail:
+            raise SystemExit('\n'.join(_unavail))
 
     # ── A7 golden freeze guard (fail-loud): the owner's hand-tuned Occult (UI
     # slot 5) + Hunting (UI slot 6) state must match tools/occult_hunting_golden

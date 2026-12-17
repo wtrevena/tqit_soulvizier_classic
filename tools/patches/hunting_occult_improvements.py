@@ -36,9 +36,11 @@ SUGGESTIONS.md, both checker-verified, and Will's verbatim approvals):
       _NOTE_DAGGER block below).
 
 GOLDEN GATE: every Occult/Hunting record field/tag this wave changes gets an
-`owner_approved_overrides` per-field waiver in tools/occult_hunting_golden.json
-with justification "Will-authorized H/O improvement wave 2026-07-12" (the exact
-drift keys are printed by validate_mastery_golden and added there). A mandatory
+`owner_approved_overrides` per-field approval OBJECT {approval, approved_value,
+captured, basis} in tools/occult_hunting_golden.json, its approval text
+"Will-authorized H/O improvement wave 2026-07-12" (the exact drift keys and new
+values are printed by validate_mastery_golden and added there; a bare string
+waiver is refused since build108, BL-R266-GOLDEN-5). A mandatory
 negative test proves the gate still fails loud on an un-waived mutation.
 
 Every edit is fail-loud: the current value is asserted before it is changed, so

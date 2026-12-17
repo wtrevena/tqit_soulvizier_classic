@@ -486,6 +486,8 @@ t1 .             [Regrowth]*   .             [Call of the W]*.             .
 
 ### m9 Dream - `Dream Mastery` (24 placed skills)
 
+> **BUILD108 ANNOTATION (BL-R262-DEBT-5): this section describes the NON-LIVE Dream pane.** It is SV 0.98i's own Immortal Throne era pane (`records\xpack\ui\skills\mastery 9\panectrl.dbr`). Titan Quest Anniversary Edition does not draw that pane: the AE HUD chain is `records\xpack3\ui\hud\hud_x3.dbr` -> `records\xpack4\ui\skills\skillswindow.dbr` -> `records\xpack3\ui\skills\mastery 9\panectrl.dbr` (R-262, build104). Until build104 the live pane was the BASE game's Ragnarok-era Dream pane; since R-262 the mod overrides the xpack3 pane (26 tabSkillButtons entries on build107 `6c2f73e1`: the mastery button plus 25 skill buttons, which reuse the `records\xpack\ui\skills\mastery 9\skillNN.dbr` button records). The cells and lines below are SV 0.98i ground truth, not what the shipped game shows. For the live Dream pane use `py tools/gate_mastery_live_panes.py <mod.arz> <Text.arc> <Resources> <game dir> --table 9` and `py tools/gate_mastery_layout.py <mod.arz> <game dir> --explain 9`. The same caveat holds for masteries 1 to 8: the live panes are `records\xpack3\ui\skills\mastery N\panectrl.dbr`. `tools/audit_mastery_ui.py`, which read the non-live panes, is retired as a command (build108).
+
 ```
         col1          col2          col3          col4          col5          col6
 t7 .             (Lucid Dream) [Phantasm]    .             (Temporal Rift).

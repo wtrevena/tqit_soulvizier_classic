@@ -483,7 +483,7 @@ Two overrides keep a scratch restore or a test off the repo's caches: `--third-p
 | SV 0.98i `Text_EN.arc` | `SVC_SV098I_TEXT_ARC` | text build |
 | SVAERA `Levels.arc` | `SVC_SVAERA_ARC` | map merge |
 | SV 0.98i `Levels.arc` | `SVC_SV_ARC` | map merge |
-| `SVAERA_customquest.arz` | `SVC_SVAERA_ARZ` | build36 mastery graft (`SVC_GRAFT_SVAERA=0` to skip) |
+| `SVAERA_customquest.arz` | `SVC_SVAERA_ARZ` | build36 mastery graft (required: graft-off builds are unsupported since build107, and since build108 `tools/patches/mastery_ui_audit.py` refuses `SVC_GRAFT_SVAERA=0` by name; no end-to-end graft-off build was run, `BL-R262-DEBT-9` PARTIAL) |
 
 ```
 py tools/check_build_inputs.py --all --verify-hashes   # inventory + integrity

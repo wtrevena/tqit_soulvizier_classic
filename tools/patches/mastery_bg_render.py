@@ -71,7 +71,9 @@ Contract: patches-registry module - MODULE_NAME + apply(db, tags) + verify(db, t
 Registered AFTER hunting_occult_ui + mastery_ui_audit so it upgrades the structure
 of whatever texture those set. Occult (m5) + Hunting (m6) are golden-tracked; the
 resulting structural drift is Will-authorized (this render fix) via
-owner_approved_overrides in tools/occult_hunting_golden.json.
+owner_approved_overrides approval OBJECTS {approval, approved_value, captured,
+basis} in tools/occult_hunting_golden.json (a bare string waiver is refused since
+build108, BL-R266-GOLDEN-5).
 """
 
 MODULE_NAME = ("Mastery pane BLACK-BACKGROUND render fix (BitmapSingle -> vanilla "

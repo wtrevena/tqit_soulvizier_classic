@@ -34,6 +34,10 @@ mastery trees the HUD can open (PC skillTree1..12 minus the quest reward tree):
                 Only indices 1..24 count: Game.dll's PC table loader reads
                 <row>SpecialAnim/Speed/Ref 1..24 and nothing past it (0x100f3630: inc edi,
                 call, cmp edi,0x18, jl), so a binding at 25+ is a binding the game never sees.
+                Speed (BL-R266-BEHAVIOUR-10): each of the 14 bindings the b107 builder adds
+                (B107_SPEED_BINDINGS in both tables) carries a SpecialAnimSpeed equal to the
+                one base gives the same row and token. The 44 older speedless bindings are
+                Will's decision (BL-R266-BEHAVIOUR-6) and are not checked here.
 
 Named exceptions are (arm, subject, detail) triples with a reason; an exception that no
 longer fires is itself RED (STALE_EXCEPTION), so the list cannot rot. Occult and Hunting
@@ -54,7 +58,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from arz_patcher import ArzDatabase, DATA_TYPE_STRING   # noqa: E402
+from arz_patcher import ArzDatabase, DATA_TYPE_STRING, DATA_TYPE_FLOAT   # noqa: E402
 from validate_render_chain import EngineArcResolver     # noqa: E402
 
 PC_RECORD = r'records\xpack\creatures\pc\malepc01.dbr'
@@ -65,6 +69,11 @@ METEOR_CD = 40.0          # R-266: "change meteor recharge from 60 to like 40"
 SVAERA_ARCS = ('_drx_effects', '_drx_meshes', '_drx_textures')
 ANIM_IDX_MAX = 24         # Game.dll PC anim-table loader reads indices 1..24 (see B7)
 GOLDEN = ('Occult', 'Hunting')
+# the (row, token) pairs tools/build_svc_database.py _B107_ANIM_ROW_TOKENS copies from base
+# into both PC tables (7 per table, 14 bindings); B7 holds each one's speed to base's
+B107_SPEED_BINDINGS = (('sHanded', 'Taunt'), ('dHanded', 'Taunt'), ('spear', 'Taunt'),
+                       ('spear', 'LethalStrike'), ('bow', 'LethalStrike'),
+                       ('bow', 'TripleHit'), ('dualRanged', 'CallOfTheHunt'))
 _TREE_MASTERY = (('warfare', 'Warfare'), ('defensive', 'Defense'), ('earth', 'Earth'),
                  ('storm', 'Storm'), ('stealth', 'Occult'), ('hunting', 'Hunting'),
                  ('nature', 'Nature'), ('spirit', 'Spirit'), ('dream', 'Dream'),
@@ -336,6 +345,52 @@ def check(ctx):
                 if tok in btoks and tok not in mrows.get(row, set()):
                     out.append(('B7', mastery, tbl, 'row %s lacks %r (base binds it; %s)' % (
                         row, tok, sp)))
+    # B7 speed (BL-R266-BEHAVIOUR-10): each of the b107 builder's 14 bindings (7 per
+    # table) carries the SpecialAnimSpeed base gives the same row and token
+    for tbl in PC_ANM_TABLES:
+        out += _b107_speed_findings(ctx.fields(tbl) or {}, ctx.base_fields(tbl) or {}, tbl)
+    return out
+
+
+def _row_token_indices(f, row, tok):
+    out = []
+    for k, v in f.items():
+        m = re.match(r'(.+?)SpecialAnimRef(\d+)$', k)
+        if m and m.group(1) == row and _s(v).lower() == tok.lower() \
+                and 1 <= int(m.group(2)) <= ANIM_IDX_MAX:
+            out.append(int(m.group(2)))
+    return sorted(out)
+
+
+def _b107_speed_findings(mf, bf, tbl):
+    out = []
+    for row, tok in B107_SPEED_BINDINGS:
+        # Collect EVERY base index's speed for this row and token: the b107 builder keeps
+        # the LAST base index it walks, so a base row that binds the token twice with
+        # different speeds is ambiguous and is RED here rather than silently agreeing
+        # with one side (vet minor BEHAVIOUR-10-firstvslast).
+        bspeeds = set()
+        for i in _row_token_indices(bf, row, tok):
+            v = bf.get('%sSpecialAnimSpeed%d' % (row, i))
+            if v:
+                bspeeds.add(round(float(v[0]), 6))
+        if not bspeeds:
+            out.append(('B7', '-', tbl, 'speed: base row %s binds %r with no SpecialAnimSpeed '
+                        '(the b107 spec expects one)' % (row, tok)))
+            continue
+        if len(bspeeds) > 1:
+            out.append(('B7', '-', tbl, 'speed: base row %s binds %r at several indices with '
+                        'different speeds %s' % (row, tok, sorted(bspeeds))))
+            continue
+        bspeed = next(iter(bspeeds))
+        for i in _row_token_indices(mf, row, tok):
+            v = mf.get('%sSpecialAnimSpeed%d' % (row, i))
+            if not v:
+                out.append(('B7', '-', tbl, 'speed: row %s index %d binds %r with no '
+                            'SpecialAnimSpeed (base speed %.4g)' % (row, i, tok, bspeed)))
+            elif abs(float(v[0]) - bspeed) > 1e-6:
+                out.append(('B7', '-', tbl, 'speed: row %s index %d binds %r at speed %.4g, '
+                            'base %.4g' % (row, i, tok, float(v[0]), bspeed)))
     return out
 
 
@@ -471,6 +526,23 @@ def negtest(arz_path, mod_resources, game_dir):
         db.set_field(rec(DSURGE), 'skillHitSound',
                      r'records\sounds\soundpak\spells\storm\nosuch_b107pak.dbr')
 
+    def p_speed():    # P1 (BL-R266-BEHAVIOUR-10): the b107 Taunt binding loses its speed
+        t = rec(PC_ANM_TABLES[0])
+        if str(db.get_field_value(t, 'sHandedSpecialAnimRef19') or '').strip().lower() \
+                != 'taunt':
+            raise SystemExit('negtest: anm_malepc01 sHanded 19 is not Taunt (FIXED build?)')
+        if not db.remove_field(t, 'sHandedSpecialAnimSpeed19'):
+            raise SystemExit('negtest: anm_malepc01 has no sHandedSpecialAnimSpeed19')
+
+    def p_speed_ambig():  # P2: BASE binds Taunt twice in the row at different speeds
+        bt = ctx.bmap.get(_norm(PC_ANM_TABLES[0]))
+        if not bt:
+            raise SystemExit('negtest: %s not in the base arz' % PC_ANM_TABLES[0])
+        if ctx.base.get_field_value(bt, 'sHandedSpecialAnimRef23') is not None:
+            raise SystemExit('negtest: base anm_malepc01 already has sHandedSpecialAnimRef23')
+        ctx.base.set_field(bt, 'sHandedSpecialAnimRef23', 'Taunt', DATA_TYPE_STRING)  # new
+        ctx.base.set_field(bt, 'sHandedSpecialAnimSpeed23', 9.0, DATA_TYPE_FLOAT)    # new
+
     real_bytes = ctx.mod_arc_bytes
 
     def p_pfx():      # a shipped .pfx that names an asset no arc carries
@@ -491,6 +563,10 @@ def negtest(arz_path, mod_resources, game_dir):
               ('B7', 'Volley token gone from the bow row', PC_ANM_TABLES[0], p_row),
               ('B7', 'Volley bound only at index 30 (past the loader)', PC_ANM_TABLES[0],
                p_row_far),
+              ('B7', 'P1 Taunt sHanded 19 speed removed (b107 binding)', PC_ANM_TABLES[0],
+               p_speed),
+              ('B7', 'P2 base binds Taunt sHanded twice, different speeds',
+               ('base', PC_ANM_TABLES[0]), p_speed_ambig),
               ('B5', 'Nightmare Dream Surge (pet skill) hit sound missing', DSURGE,
                p_petsound)]
     ok = True
@@ -504,18 +580,24 @@ def negtest(arz_path, mod_resources, game_dir):
     else:
         print('NEGTEST clean run: GREEN')
     for arm, what, target, plant in plants:
-        r = rec(target) if target else None
-        saved = copy.deepcopy(db.get_fields(r)) if r else None
+        tdb = db
+        if isinstance(target, tuple):   # ('base', path): a plant in the BASE arz
+            tdb, r = ctx.base, ctx.bmap.get(_norm(target[1]))
+        else:
+            r = rec(target) if target else None
+        saved = copy.deepcopy(tdb.get_fields(r)) if r else None
         plant()
         red, _st = evaluate(ctx, verbose=False)
         hit = [x for x in red if x[0] == arm]
         others = [x for x in red if x[0] != arm]
         if r:
-            db._decoded_cache[r] = saved
+            tdb._decoded_cache[r] = saved
         ctx.mod_arc_bytes = real_bytes
         verdict = 'RED' if hit and not others else 'NOT-RED'
         print('NEGTEST %s %-55s -> %s (%d hit%s)' % (arm, what, verdict, len(hit),
                                                     '' if not others else ', OTHER ARMS %s' % others))
+        if hit:
+            print('        first hit: %s :: %s' % (hit[0][2], hit[0][3]))
         if verdict != 'RED':
             ok = False
     red, stale = evaluate(ctx, verbose=False)

@@ -12,8 +12,11 @@ MECHANISM (this repo's crash-law RE; the b42 Ephialtes Dread Nova fix rests on
 the same finding): Game.dll's `SkillManager::StartSkill` aborts the cast SILENTLY
 when the caster's animation table declares no clip matching the skill's
 `skillSpecialAnimationName`. A creature's table is whatever its own
-`charAnimationTableName` points at, and the engine reads `<row>SpecialAnimRef1..15`
-(disasm va 0x1025622a, the same bound `_pc_universal_special_anims` uses).
+`charAnimationTableName` points at. Which indices count (BL-R266-BEHAVIOUR-5,
+corrected build108): the loader 0x100f3630 reads `<row>SpecialAnim/Speed/Ref1..24`;
+the StartSkill lookup itself (va 0x1025622a) is untraced, so this probe keeps the
+deliberately conservative bound 1..15 (the same one `_pc_universal_special_anims`
+uses): a binding it accepts is inside both ranges.
 
 An empty/absent `skillSpecialAnimationName` is always fine: the cast then rides
 the default attack clip, which every rig has.
@@ -30,7 +33,7 @@ sys.path.insert(0, str(HERE.parent))
 
 from arz_patcher import ArzDatabase  # noqa: E402
 
-ANIM_IDX_CAP = 15
+ANIM_IDX_CAP = 15   # deliberately conservative (loader reads 1..24; StartSkill untraced)
 GUARDS = [r'records\xpack\creatures\monster\machae\svc_general_%s_guard%d.dbr' % (g, i)
           for g in ('a', 'b', 'c') for i in (1, 2)]
 GENERALS = [r'records\xpack\creatures\monster\machae\xsq27_namedhero_%s_machae_%d.dbr' % (g, n)

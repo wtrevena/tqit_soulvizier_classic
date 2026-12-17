@@ -16,6 +16,10 @@ This module closes the other direction. It reads the BUILT `.arz` and the BUILT
   * the rendered string CONTAINS every clause the record's gating fields demand
     ("Allows and requires dual wielding." for dualWieldOnly=1; the weapon-class
     sentence when a qualifying-weapon list is present).
+  * build108 (the Earth Rupture family): for a gate that is neither dual-wield
+    nor {Sword, Axe}, the live gate (read through the CONTRACT 'gate_record'
+    when present, weapon_gate_truth.contract_gate_of) must equal the CONTRACT
+    gate, and the rendered string must contain the CONTRACT's own clauses.
 
 So: change the record without the text -> the DB half reds. Change the text
 without the record -> this half reds. Change both consistently -> green.
@@ -65,10 +69,31 @@ def load_tags(arc_path):
     return tags
 
 
-def required_clauses_for(gate):
-    """Clauses the SHIPPED text must contain, derived from the LIVE gating
-    fields (never from the contract) - so a record that grew a gate is caught."""
+def contract_gate(spec):
+    return (spec['weapons'], spec['dualWieldOnly'], spec['meleeOnly'])
+
+
+def derives_from_live_gate(gate):
+    """True for the gates whose clauses are derived from the LIVE fields: any
+    dual-wield gate, and the {Sword, Axe} weapon set (Blade Mastery + Parry,
+    unchanged since B100)."""
     weapons, dual_wield_only, _melee_only = gate
+    return bool(dual_wield_only) or weapons == frozenset({'Sword', 'Axe'})
+
+
+def required_clauses_for(gate, spec=None):
+    """Clauses the SHIPPED text must contain.
+
+    Dual-wield and {Sword, Axe} gates: derived from the LIVE gating fields
+    (never from the contract), so a record that grew a gate is caught.
+    Any other gate (build108, the Rupture family): the live gate must EQUAL the
+    contract gate, and then the contract's own clauses are required. Returns
+    None when the live gate differs from the contract (the caller FAILs)."""
+    weapons, dual_wield_only, _melee_only = gate
+    if spec is not None and not derives_from_live_gate(gate):
+        if gate != contract_gate(spec):
+            return None
+        return list(spec['clauses'])
     need = []
     if dual_wield_only:
         need.append(WGT.CLAUSE_DUAL_WIELD)
@@ -112,11 +137,32 @@ def validate(arz_path, text_path, base_text_path=None):
                 f"Text.arc or the base-game text - the tooltip would render as "
                 f"raw tag text in game ({rec})")
             continue
-        gate = WGT.gate_of(db, rec)
-        need = required_clauses_for(gate)
-        missing = [c for c in need if c not in text]
+        src = WGT.gate_source(rec, spec)
+        if not db.has_record(src):
+            failures.append(f"{spec['label']}: gate record {src} MISSING from the "
+                            f"arz ({rec})")
+            continue
+        gate = WGT.contract_gate_of(db, rec, spec)
+        need = required_clauses_for(gate, spec)
+        via = f" (read from {src})" if src != rec else ""
         print(f"  {spec['label']}: {tag} -> {text!r}")
-        print(f"      live gate: weapons={sorted(gate[0])} dualWieldOnly={gate[1]} "
+        if need is None:
+            want = contract_gate(spec)
+            print(f"      live gate{via}: weapons={sorted(gate[0])} dualWieldOnly="
+                  f"{gate[1]} meleeOnly={gate[2]}; CONTRACT gate: weapons="
+                  f"{sorted(want[0])} dualWieldOnly={want[1]} meleeOnly={want[2]}")
+            failures.append(
+                f"{spec['label']}: the live gate{via} weapons={sorted(gate[0])} "
+                f"dualWieldOnly={gate[1]} meleeOnly={gate[2]} differs from the "
+                f"CONTRACT gate weapons={sorted(want[0])} dualWieldOnly={want[1]} "
+                f"meleeOnly={want[2]} that the tooltip {tag!r} was written "
+                f"against. If the MECHANICS deliberately changed, update the "
+                f"record, the CONTRACT in tools/patches/weapon_gate_truth.py and "
+                f"the text in tools/build_text_arc.py TEXT_FIX_TAGS together "
+                f"({rec})")
+            continue
+        missing = [c for c in need if c not in text]
+        print(f"      live gate{via}: weapons={sorted(gate[0])} dualWieldOnly={gate[1]} "
               f"meleeOnly={gate[2]}; clauses required: {need}")
         for c in missing:
             failures.append(

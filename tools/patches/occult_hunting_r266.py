@@ -6,7 +6,9 @@ spike issue fix that." plus "fix all the issues you found [...] yes you can do t
 and you can also do the risky batches". R-266's reading lifts the Occult/Hunting freeze for the
 build105 audit's findings in these two masteries and for those two orders, and for nothing
 else: every golden-captured field this module changes carries an `owner_approved_overrides`
-waiver in tools/occult_hunting_golden.json that cites R-266.
+approval OBJECT {approval, approved_value, captured, basis} in
+tools/occult_hunting_golden.json whose approval cites R-266 (a bare string waiver is
+refused since build108, BL-R266-GOLDEN-5).
 
 WHAT THIS MODULE CHANGES (every edit asserts the build105 value first, fail-loud):
 

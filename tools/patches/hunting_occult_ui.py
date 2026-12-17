@@ -9,7 +9,9 @@ scratchpad/specs/hunting_occult_ui_fix_spec.md). All edits are UI-leaf field
 edits on `records\\ingameui\\player skills\\mastery {N}\\...`; NO skill VALUES
 change (the golden freeze stays intact - the 5 drifting button + 4 background
 golden-tracked field edits on masteries 5/6 are Will-authorized
-owner_approved_overrides in tools/occult_hunting_golden.json, mirroring the F5
+owner_approved_overrides approval OBJECTS {approval, approved_value, captured,
+basis} in tools/occult_hunting_golden.json (a bare string waiver is refused since
+build108, BL-R266-GOLDEN-5), mirroring the F5
 Flash Powder precedent; the 3 passive buttons re-assert the golden-baseline circle
 and therefore need no waiver).
 

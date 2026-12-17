@@ -20,6 +20,9 @@ SHIPPED PAIR:
       KEEP_OVERRIDES / LINEAGE_STALE is UNDECIDED and reds the gate; so does a
       non-zero skillManaCostReductionModifier, or an offensiveSlow*AbilityModifier
       equal to the cooldown, on an active record (SV rewrote those tags too).
+      build108 TEXT-10: on a buff or passive record, a non-zero
+      skillManaCostReductionModifier equal to the record's own skillCooldownTime is a
+      stand-in too (live_mana_standins; plant P11 in --negtest).
 
 usage:
   py tools/gate_recharge_display.py [<arz>] [<Text.arc>] [--game <TQAE dir>] [--table]
@@ -111,6 +114,48 @@ def table(db, base, mod_tags, base_tags):
               f"stand-ins left: {stand or 'none'}")
 
 
+def live_mana_standins(db, scope):
+    """build108 BL-R266-TEXT-10, D1 arm: on a LIVE (buff / passive) class, a non-zero
+    skillManaCostReductionModifier equal to the record's own skillCooldownTime is the
+    SV stand-in signature by another field (SV rewrote SkillManaCostReductionModifier
+    to print 'Recharge :'). recharge_display only watches that field on ACTIVE records,
+    so this arm closes the buff / passive side. KEEP_OVERRIDES is honoured. Returns
+    rows shaped like rd.problems(): (record, field, values, cd, why)."""
+    fld = 'skillManaCostReductionModifier'
+    out = []
+    byk = {rd._norm(n): n for n in db.record_names()}
+    for key in sorted(scope):
+        rec = byk.get(key)
+        if rec is None:
+            continue                            # base-only record: never carries one
+        f = rd._fields(db, rec)
+        cls = (f.get('Class') or [''])[0]
+        if not isinstance(cls, str) or not cls.startswith('Skill') or not rd._live_class(cls):
+            continue
+        vals = f.get(fld)
+        try:
+            if not vals or all(float(x) == 0 for x in vals):
+                continue
+        except (TypeError, ValueError):
+            continue
+        if (key, fld) in rd.KEEP_OVERRIDES:
+            continue
+        cd = f.get('skillCooldownTime')
+        if rd._eq_cd(vals, cd):
+            out.append((rec, fld, vals, cd,
+                        'buff/passive skillManaCostReductionModifier equals its cooldown: '
+                        'an SV recharge stand-in by another field (TEXT-10)'))
+    return out
+
+
+def d1_problems(db, base):
+    """rd.problems() plus the TEXT-10 live-class arm, over ONE player scope."""
+    scope, _oh, note = rd.player_scope(db, base)
+    bad = [(r, f, v, c, why) for r, f, v, c, _cls, verdict, why in rd.classify(db, scope)
+           if verdict in ('REMOVE', 'UNDECIDED')]
+    return bad + live_mana_standins(db, scope), note
+
+
 def run(arz, text_arc, game, show_table=False, db=None, base=None, mod_tags=None):
     db = db or ArzDatabase.from_arz(Path(arz))
     base = base if base is not None else rd.load_base(game / 'Database' / 'database.arz')
@@ -121,7 +166,7 @@ def run(arz, text_arc, game, show_table=False, db=None, base=None, mod_tags=None
     base_tags = _text_tags(game / 'Text' / 'Text_EN.arc')
     mod_tags = mod_tags if mod_tags is not None else _text_tags(text_arc)
     tp = text_problems(mod_tags, base_tags)
-    dp, note = rd.problems(db, base)
+    dp, note = d1_problems(db, base)
     for line in tp:
         print("  FAIL " + line)
     for r, f, v, c, why in dp[:40]:
@@ -166,6 +211,11 @@ def negtest(arz, text_arc, game):
          'skillManaCostReductionModifier', list(cd)),
         ('P10 Meteor stand-in through offensiveSlowDefensiveAbilityModifier == cd', meteor,
          'offensiveSlowDefensiveAbilityModifier', list(cd)),
+        # build108 TEXT-10: the live-class (buff / passive) arm for this field.
+        ('P11 buff stand-in through skillManaCostReductionModifier == cd (Heat Shield buff)',
+         r'records\skills\earth\drxheatshieldbuff.dbr', 'skillManaCostReductionModifier',
+         list(rd._fields(db, r'records\skills\earth\drxheatshieldbuff.dbr')
+              .get('skillCooldownTime') or [90.0])),
     ]
     for label, rec, fld, val in plants:
         if not db.has_record(rec):

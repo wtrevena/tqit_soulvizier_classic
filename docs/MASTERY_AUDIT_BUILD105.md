@@ -20,6 +20,15 @@
 > | **LEFT OPEN** | `-28`, `-37`, `-41` (Will design calls), `-30` (vanilla shape), `-31`, `-42`, `-43`, `-44`, `-45`, `-48` (one in-game look each), `-36` (the Darklings link attack costs 80000 mana in every lineage: Will's call, `BL-R266-GOLDEN-1`), `-49` (summary) |
 >
 > The NAMED DEFAULTS taken (Spirit layout, Lasting Legacy cell, recharge route, Darklings curve, class titles and others) are listed with their ways back under R-265 and R-266 in `docs/WILL_RULINGS.md`.
+>
+> **BUILD108 STATUS (2026-12-16, appended; integrated on `fix/mastery-b108`, NOT vetted as an integration, NOT on `main`, NOT on DEV, NOT on Steam; nothing seen in game):** build108 (`docs/WILL_RULINGS.md` R-267) is Text.arc only; the arz stays build107's `6c2f73e1`. Per id (details: `docs/BACKLOG.md` BUILD108 INTEGRATION block and the in-place annotations):
+>
+> | Status | Ids |
+> |---|---|
+> | **CLOSED IN BUILD108** | `-49` (the summary entry, no work owed; the residual 'solid w/ Flayer' cell of the `AUDIT105-E1` doc fix in `docs/HUNTING_IMPROVEMENT_SUGGESTIONS.md` corrected) |
+> | **HALF CLOSED** | `BL-b100-DEBT-1`: the contract half (the Rupture family is in the B100 weapon / text contract, and Flare and Barrage now follow Rupture's Staff + thrown flags: `BL-R266-TEXT-6`, `-13`); the Will half (keep "(Staff or Thrown)" or let Rupture take bows) stays open |
+> | **GATES HARDENED, ids unchanged** | `-6` (the gates' class: build108 hardens the live-panes, layout, binding, behaviour, golden, recharge-display and golem gates; see the BACKLOG block) |
+> | **STILL OPEN** | `-28`, `-37`, `-41` (Will design calls), `-30` (vanilla shape), `-33` (Gouge), `-34` (aura, clip), `-36` (link attack, Will), `-40` (lineage icons), `-31`, `-42`, `-43`, `-44`, `-48` (one in-game look each), `-45` (STRUCTURE-10: deferred to a look in the game under `BL-R266-LAYOUT-4`; no patched arz was built and no gate ran on one; `docs/WILL_TEST_GUIDE.md` BUILD107 item 12 asks for the look; R-267 AS IMPLEMENTED item 6) |
 
 ---
 

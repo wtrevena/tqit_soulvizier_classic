@@ -101,8 +101,10 @@ tags). MUST run AFTER `mastery_bg_render` (b60) - it upgrades the texture
 CHOICE that wave's BitmapUIAware structure fix set, exactly mirroring how b60
 itself was documented to run after `hunting_occult_ui`/`mastery_ui_audit`.
 Occult (m5) is golden-tracked (A7); the resulting `bitmapNames` drift on
-`skillpanebasebitmap.dbr` is a Will-authorized `owner_approved_overrides` entry
-in `tools/occult_hunting_golden.json` citing this directive.
+`skillpanebasebitmap.dbr` is a Will-authorized `owner_approved_overrides` approval
+OBJECT {approval, approved_value, captured, basis} in
+`tools/occult_hunting_golden.json` citing this directive (a bare string waiver is
+refused since build108, BL-R266-GOLDEN-5).
 """
 
 MODULE_NAME = ("Occult (mastery 5) tree-pane background art fix - vanilla "
