@@ -6436,7 +6436,9 @@ def _fix_zero_level_soul_procs(db):
 # working"). Disasm-proven root cause (Game.dll SkillManager::StartSkill,
 # string xref va 0x1025622a): when a skill carries a skillSpecialAnimationName,
 # StartSkill asks the caster's ANIMATION TABLE to start that named animation;
-# if the name is not in the table's <row>SpecialAnimRef1..15 entries for the
+# if the name is not in the table's <row>SpecialAnimRef entries (the loader
+# 0x100f3630 reads 1..24; the bound StartSkill itself uses is untraced,
+# BL-R266-BEHAVIOUR-5) for the
 # CURRENT WEAPON row, the start fails, StartSkill logs "Animation failed to
 # start in SkillManager::StartSkill - %s %s", SKIPS the entire skill-start
 # continuation and returns false. The cast silently never happens.

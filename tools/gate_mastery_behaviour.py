@@ -58,7 +58,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from arz_patcher import ArzDatabase, DATA_TYPE_STRING   # noqa: E402
+from arz_patcher import ArzDatabase, DATA_TYPE_STRING, DATA_TYPE_FLOAT   # noqa: E402
 from validate_render_chain import EngineArcResolver     # noqa: E402
 
 PC_RECORD = r'records\xpack\creatures\pc\malepc01.dbr'
@@ -365,16 +365,24 @@ def _row_token_indices(f, row, tok):
 def _b107_speed_findings(mf, bf, tbl):
     out = []
     for row, tok in B107_SPEED_BINDINGS:
-        bspeed = None
+        # Collect EVERY base index's speed for this row and token: the b107 builder keeps
+        # the LAST base index it walks, so a base row that binds the token twice with
+        # different speeds is ambiguous and is RED here rather than silently agreeing
+        # with one side (vet minor BEHAVIOUR-10-firstvslast).
+        bspeeds = set()
         for i in _row_token_indices(bf, row, tok):
             v = bf.get('%sSpecialAnimSpeed%d' % (row, i))
             if v:
-                bspeed = float(v[0])
-                break
-        if bspeed is None:
+                bspeeds.add(round(float(v[0]), 6))
+        if not bspeeds:
             out.append(('B7', '-', tbl, 'speed: base row %s binds %r with no SpecialAnimSpeed '
                         '(the b107 spec expects one)' % (row, tok)))
             continue
+        if len(bspeeds) > 1:
+            out.append(('B7', '-', tbl, 'speed: base row %s binds %r at several indices with '
+                        'different speeds %s' % (row, tok, sorted(bspeeds))))
+            continue
+        bspeed = next(iter(bspeeds))
         for i in _row_token_indices(mf, row, tok):
             v = mf.get('%sSpecialAnimSpeed%d' % (row, i))
             if not v:
@@ -526,6 +534,15 @@ def negtest(arz_path, mod_resources, game_dir):
         if not db.remove_field(t, 'sHandedSpecialAnimSpeed19'):
             raise SystemExit('negtest: anm_malepc01 has no sHandedSpecialAnimSpeed19')
 
+    def p_speed_ambig():  # P2: BASE binds Taunt twice in the row at different speeds
+        bt = ctx.bmap.get(_norm(PC_ANM_TABLES[0]))
+        if not bt:
+            raise SystemExit('negtest: %s not in the base arz' % PC_ANM_TABLES[0])
+        if ctx.base.get_field_value(bt, 'sHandedSpecialAnimRef23') is not None:
+            raise SystemExit('negtest: base anm_malepc01 already has sHandedSpecialAnimRef23')
+        ctx.base.set_field(bt, 'sHandedSpecialAnimRef23', 'Taunt', DATA_TYPE_STRING)  # new
+        ctx.base.set_field(bt, 'sHandedSpecialAnimSpeed23', 9.0, DATA_TYPE_FLOAT)    # new
+
     real_bytes = ctx.mod_arc_bytes
 
     def p_pfx():      # a shipped .pfx that names an asset no arc carries
@@ -548,6 +565,8 @@ def negtest(arz_path, mod_resources, game_dir):
                p_row_far),
               ('B7', 'P1 Taunt sHanded 19 speed removed (b107 binding)', PC_ANM_TABLES[0],
                p_speed),
+              ('B7', 'P2 base binds Taunt sHanded twice, different speeds',
+               ('base', PC_ANM_TABLES[0]), p_speed_ambig),
               ('B5', 'Nightmare Dream Surge (pet skill) hit sound missing', DSURGE,
                p_petsound)]
     ok = True
@@ -561,14 +580,18 @@ def negtest(arz_path, mod_resources, game_dir):
     else:
         print('NEGTEST clean run: GREEN')
     for arm, what, target, plant in plants:
-        r = rec(target) if target else None
-        saved = copy.deepcopy(db.get_fields(r)) if r else None
+        tdb = db
+        if isinstance(target, tuple):   # ('base', path): a plant in the BASE arz
+            tdb, r = ctx.base, ctx.bmap.get(_norm(target[1]))
+        else:
+            r = rec(target) if target else None
+        saved = copy.deepcopy(tdb.get_fields(r)) if r else None
         plant()
         red, _st = evaluate(ctx, verbose=False)
         hit = [x for x in red if x[0] == arm]
         others = [x for x in red if x[0] != arm]
         if r:
-            db._decoded_cache[r] = saved
+            tdb._decoded_cache[r] = saved
         ctx.mod_arc_bytes = real_bytes
         verdict = 'RED' if hit and not others else 'NOT-RED'
         print('NEGTEST %s %-55s -> %s (%d hit%s)' % (arm, what, verdict, len(hit),
