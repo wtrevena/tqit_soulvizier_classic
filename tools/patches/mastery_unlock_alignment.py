@@ -106,6 +106,9 @@ docs/BACKLOG.md, its open debts BL-R266-LAYOUT-*):
      Psionic Immolation take the only free tier-3 cell (col4 row3) and a free tier-5 cell off
      every line (col2 row5). Distortion Wave's shared line still runs up col3 (accepted,
      STRUCTURE-9 / STRUCTURE-4).
+     build110 dream lane: the five Dream records left the Spirit tree and pane (Will
+     2026-12-17: yes take the five dream skills out of spirit), so the two Spirit-pane copy
+     moves are gone; Ravages of Time / Necrosis keep SV 0.98i's cells col3 row3/row5.
   D. (LAYOUT-2) the Rupture (Flame Surge) bar carries a Connect junction at row 4, where its
      own modifier Burning Bolts sits (vanilla draws a junction wherever a chained skill sits).
 
@@ -180,8 +183,9 @@ _MOVES = [
     #    Miasma's own line (drxspiritwardbuff) puts its junction and end. The Spirit-pane
     #    copies of the shared Dream modifiers move to free cells on their tier rows beside
     #    Distortion Wave's column. Way back: b77's cells (CR c3r3, PI c3r5, RoT c4r3, Nec c4r5).
-    (7, "skill28", "drxdistortionwave_chaoticresonance.dbr", 4, 3, "Spirit Chaotic Resonance -> col4 row3 (only free tier-3 cell, LAYOUT-1)"),
-    (7, "skill29", "drxdistortionwave_psionicimmolation.dbr", 2, 5, "Spirit Psionic Immolation -> col2 row5 (free tier-5 cell off every line, LAYOUT-1)"),
+    #    build110 dream lane: the Spirit-pane copies of Chaotic Resonance (skill28) and Psionic
+    #    Immolation (skill29) are no longer built, so their two moves are gone (Will 2026-12-17:
+    #    yes take the five dream skills out of spirit). Ravages of Time / Necrosis stay put.
     (7, "skill07", "drxdeathchillaura_ravagesoftime.dbr", 3, 3, "Spirit Ravages of Time (Insidious Miasma modifier) -> SV col3 row3 (LAYOUT-1)"),
     (7, "skill08", "drxdeathchillaura_necrosis.dbr", 3, 5, "Spirit Necrosis (Insidious Miasma modifier) -> SV col3 row5 (LAYOUT-1)"),
     # C. Warfare col3 grafted-family restack + hamstring aligned in col4.

@@ -40,7 +40,13 @@ THE ARMS
                 trigger at chance 0, absent or unreadable never fires).
   B4 DEP_CHAIN  a modifier's in-tree skillDependancy is its own parent or another modifier of
                 that same parent (vanilla 0 hits).
-  B5 SHARED     no skill record sits in two mastery trees (vanilla, SV, SVAERA: 0).
+  B5 SHARED     no skill record sits in two player trees (vanilla, SV, SVAERA: 0). The trees
+                are every skillTree1..12 that malepc01 and femalepc01 name (the 11 mastery
+                trees and the quest reward tree), not only the drawn panes. NO exception:
+                build109 took the five Dream records out of the Spirit tree (Will 2026-12-17:
+                yes take the five dream skills out of spirit), so a record listed in two trees
+                FAILS by name, naming every tree and slot that holds it. The gate encodes no
+                theory of which tree owns a shared record.
   B6 PATHS      (vet minor M1, BL-R266-INTEG-5) the PC records' skillTree1..12 (the 11
                 mastery trees + the quest reward tree) and each tree's exact SET of skill
                 record paths == the PIN (tools/mastery_tree_paths.json). A saved character
@@ -92,11 +98,9 @@ PET_TRIGGERED_CLASSES = ('Skill_AttackProjectile', 'Skill_AttackProjectileAreaEf
                          'Skill_AttackProjectileBurst', 'Skill_AttackSpell', 'Skill_AttackWave',
                          'Skill_AttackWeapon', 'Skill_BuffRadius')
 
-_SPIRIT_DREAM_SHARED = ('drxsandsofsleep', 'drxsandsofsleep_troubleddreams', 'drxdistortionwave',
-                        'drxdistortionwave_chaoticresonance',
-                        'drxdistortionwave_psionicimmolation')
-# (arm, subject lower) -> (debt id, why[, (x, y)]). Subject = the modifier record (B1..B4) or
-# the shared record (B5). The optional third item pins a COLUMN exception to the cell the
+# (arm, subject lower) -> (debt id, why[, (x, y)]). Subject = the modifier record (B1..B4).
+# B5 SHARED takes no exception (Will 2026-12-17: yes take the five dream skills out of spirit).
+# The optional third item pins a COLUMN exception to the cell the
 # button is drawn at: drawn anywhere else, the finding FAILS and the exception goes STALE.
 EXCEPTIONS = {
     ('COLUMN', r'records\skills\warfare\drx_ancestralmod.dbr'):
@@ -104,28 +108,11 @@ EXCEPTIONS = {
          "drawn at (328,31): the horn is on the top row (628,31), so vanilla's cell (directly "
          "above the horn) does not exist; which top-row cell is Will's call (WIRING-1 question).",
          (328, 31)),
-    # build107 integration (BL-R265-WIRING-3 CLOSED): the two transient LAYOUT-1 exceptions
-    # for Ravages of Time / Necrosis are DELETED (the layout lane draws them back in Insidious
-    # Miasma's column 3, so they went STALE); the layout lane's NAMED DEFAULT re-homes the
-    # Spirit-pane copies of Distortion Wave's two shared Dream modifiers off column 3 instead,
-    # so they carry the cell-pinned COLUMN exceptions now (BL-R266-LAYOUT-1, Will's review).
-    ('COLUMN', r'records\xpack\skills\dream\drxdistortionwave_chaoticresonance.dbr'):
-        ('BL-R266-LAYOUT-1', "LAYOUT-1 NAMED DEFAULT (R-266): the Spirit-pane copy of Chaotic "
-         "Resonance (modifies Distortion Wave, column 3) sits on (428,279), the only free tier-3 "
-         "cell, so Insidious Miasma's upgrades return to SV 0.98i's cells; correct in the Dream "
-         "pane. Way back: the four b77 cells in mastery_unlock_alignment _MOVES.", (428, 279)),
-    ('COLUMN', r'records\xpack\skills\dream\drxdistortionwave_psionicimmolation.dbr'):
-        ('BL-R266-LAYOUT-1', "LAYOUT-1 NAMED DEFAULT (R-266): the Spirit-pane copy of Psionic "
-         "Immolation (modifies Distortion Wave, column 3) sits on (228,155), a free tier-5 cell "
-         "off every line; correct in the Dream pane. Way back: the four b77 cells.", (228, 155)),
+    # build110 dream lane: the two cell-pinned COLUMN exceptions of BL-R266-LAYOUT-1 (the
+    # Spirit-pane copies of Chaotic Resonance / Psionic Immolation) and the five B5 SHARED
+    # exceptions of BL-R265-WIRING-2 are DELETED: the five Dream records left the Spirit tree
+    # and pane (Will 2026-12-17: yes take the five dream skills out of spirit).
 }
-for _t in _SPIRIT_DREAM_SHARED:
-    EXCEPTIONS[('SHARED', r'records\xpack\skills\dream\%s.dbr' % _t)] = (
-        'BL-R265-WIRING-2', "STRUCTURE-4: Patch 11.C cross-graft: the record sits in Spirit "
-        "slots 26-30 and in the "
-        "Dream tree. Cloning it would strand points saved under the shared path; what a Spirit "
-        "plus Dream character sees is an in-game check owed (point in Sands of Sleep from the "
-        "Spirit pane, check the Dream pane, save, reload).")
 
 # Vanilla AE's own exception (--base-control only).
 VANILLA_EXCEPTIONS = {
@@ -484,20 +471,30 @@ def run(ov, pin=None, tree_pin=None):
                     F.append(Finding('DEP_CHAIN', pn, m, '%s (modifies %s) requires %s (slot %d), '
                                      'which is outside its chain'
                                      % (_tail(m), _tail(par[1]), _tail(dep), slot_of[dep])))
-    # B5 SHARED
-    where = defaultdict(list)
-    for p in panes:
-        for i, s, _r, _c in p['slots']:
-            if i != 1 and (p['pn'], p['ntree']) not in [(a, b) for a, b, _ in where[s]]:
-                where[s].append((p['pn'], p['ntree'], i))
-    for s, lst in where.items():
-        if len({t for _, t, _ in lst}) > 1:
-            pns = sorted({pn for pn, _, _ in lst})
+    # B5 SHARED: over every tree the PC records name (skillTree1..12 of malepc01 and
+    # femalepc01), drawn or not; a tree with no live pane reports as pane 0. No exception.
+    pn_of = {p['ntree']: p['pn'] for p in panes}
+    where = defaultdict(dict)          # norm record -> {norm tree: (pane, skillTreeK, slot)}
+    for pc in PC_RECORDS:
+        for k in range(1, 13):
+            t = ov.f1(pc, 'skillTree%d' % k)
+            if not t or not str(t).strip():
+                continue
+            nt = norm(t)
+            for key, v in (ov.fields(t) or {}).items():
+                if key.startswith('skillName') and key[9:].isdigit() and v \
+                        and str(_first(v)).strip():
+                    where[norm(_first(v))].setdefault(nt, (pn_of.get(nt, 0), k, int(key[9:])))
+    for s, held in sorted(where.items()):
+        if len(held) > 1:
+            lst = sorted((pn, k, t, i) for t, (pn, k, i) in held.items())
+            pns = sorted({pn for pn, _k, _t, _i in lst})
             golden_only = all(pn in GOLDEN_PANES for pn in pns)
             F.append(Finding('SHARED', pns[0] if golden_only else min(
-                pn for pn in pns if pn not in GOLDEN_PANES), s, '%s sits in %d mastery trees: %s'
-                % (_tail(s), len(lst), ', '.join('pane %d %s slot %d' % (pn, _tail(t), i)
-                                                   for pn, t, i in lst))))
+                pn for pn in pns if pn not in GOLDEN_PANES), s,
+                '%s sits in %d player trees: %s (a record may be listed in ONE tree only)'
+                % (s, len(lst), ', '.join('skillTree%d %s slot %d (pane %d)'
+                                          % (k, _tail(t), i, pn) for pn, k, t, i in lst))))
     return F, panes
 
 
@@ -612,8 +609,9 @@ def base_control(game_dir):
 
 
 # build105 `8317da99`: the three dead skills, splash's lock and Hamstring's cross-chain lock.
-# B6 PATHS adds nothing here: build105's 12 tree path sets and skillTree slots equal the pin
-# (measured 2026-12-15, and the control run proves it on every run).
+# B6 PATHS added nothing here until build110: build105's 12 tree path sets and skillTree slots
+# equalled the pin (measured 2026-12-15); since the build110 dream lane the pin's Spirit tree
+# lacks the five Dream paths build105 still lists there (pinned below).
 CONTROL_SIGNATURE = {
     ('PIN', r'records\skills\warfare\drxhamstring.dbr'),
     ('PIN', r'records\skills\warfare\drx_ancestralmod.dbr'),
@@ -625,13 +623,27 @@ CONTROL_SIGNATURE = {
     ('DEP_CHAIN', r'records\xpack4\skills\neidan\splash.dbr'),
     ('STALE', r'records\skills\warfare\drx_ancestralmod.dbr'),
     # build107 integration: build105 draws Ravages of Time / Necrosis in column 4 (b77; the
-    # layout lane's LAYOUT-1 finding, no longer excepted), and draws Chaotic Resonance /
-    # Psionic Immolation in Distortion Wave's column 3, so their new cell-pinned exceptions
-    # do not fire there (STALE).
+    # layout lane's LAYOUT-1 finding, no longer excepted).
     ('COLUMN', r'records\skills\spirit\drxdeathchillaura_ravagesoftime.dbr'),
     ('COLUMN', r'records\skills\spirit\drxdeathchillaura_necrosis.dbr'),
-    ('STALE', r'records\xpack\skills\dream\drxdistortionwave_chaoticresonance.dbr'),
-    ('STALE', r'records\xpack\skills\dream\drxdistortionwave_psionicimmolation.dbr'),
+    # build110 dream lane: build105 lists the five Dream records in the Spirit tree too, and
+    # B5 SHARED has no exception any more (Will 2026-12-17: yes take the five dream skills out
+    # of spirit), so all five FAIL there. (The two STALE LAYOUT-1 COLUMN exceptions are gone.)
+    # The B6 pin no longer lists them in the Spirit tree (PATHS, five unknown paths) and the
+    # B1 pin no longer binds the three Dream modifiers in the Spirit tree (PIN, three).
+    ('SHARED', r'records\xpack\skills\dream\drxsandsofsleep.dbr'),
+    ('SHARED', r'records\xpack\skills\dream\drxsandsofsleep_troubleddreams.dbr'),
+    ('SHARED', r'records\xpack\skills\dream\drxdistortionwave.dbr'),
+    ('SHARED', r'records\xpack\skills\dream\drxdistortionwave_chaoticresonance.dbr'),
+    ('SHARED', r'records\xpack\skills\dream\drxdistortionwave_psionicimmolation.dbr'),
+    ('PATHS', r'records\xpack\skills\dream\drxsandsofsleep.dbr'),
+    ('PATHS', r'records\xpack\skills\dream\drxsandsofsleep_troubleddreams.dbr'),
+    ('PATHS', r'records\xpack\skills\dream\drxdistortionwave.dbr'),
+    ('PATHS', r'records\xpack\skills\dream\drxdistortionwave_chaoticresonance.dbr'),
+    ('PATHS', r'records\xpack\skills\dream\drxdistortionwave_psionicimmolation.dbr'),
+    ('PIN', r'records\xpack\skills\dream\drxsandsofsleep_troubleddreams.dbr'),
+    ('PIN', r'records\xpack\skills\dream\drxdistortionwave_chaoticresonance.dbr'),
+    ('PIN', r'records\xpack\skills\dream\drxdistortionwave_psionicimmolation.dbr'),
 }
 
 
@@ -725,6 +737,8 @@ def negtest(arz_path, game_dir):
     WARHORN2 = r'records\skills\warfare\drxwarhorn_renamed.dbr'
     QRT = r'records\quests\rewards\questrewardskilltree.dbr'
     UNKNOWN = r'records\skills\nature\drx_negtest_unknown.dbr'
+    SPI = r'records\skills\spirit\drxspiritskilltree.dbr'
+    SANDS = r'records\xpack\skills\dream\drxsandsofsleep.dbr'
 
     def pf(rec):
         f = ov.fields(rec)
@@ -856,6 +870,8 @@ def negtest(arz_path, game_dir):
         ('Onslaught record shared into the Defense tree (skillName40)',
          m_field(DEF, 'skillName40', r'records\skills\warfare\drxonslaught.dbr'),
          {('SHARED', r'records\skills\warfare\drxonslaught.dbr')}, {}),
+        ('Sands of Sleep planted back into the Spirit tree (skillName26)',
+         m_field(SPI, 'skillName26', SANDS), {('SHARED', norm(SANDS))}, {}),
         ('Occult tree order changed (golden tree: PIN still fails)', m_ocount, {('PIN', None)}, {}),
         ('a planted stale exception', lambda p: None, {('STALE', None)},
          {('COLUMN', r'records\skills\warfare\drxwarhorn_doomhorn.dbr'): ('BL-NEGTEST', 'stale')}),
@@ -896,6 +912,24 @@ def negtest(arz_path, game_dir):
             not _chance_pos(n10.get('specialAttack3Chance')):
         raise SystemExit('negtest: sylvannymph_10 slot 3 is no longer the root wave at a chance '
                          'above 0; re-measure the WIRING-5 plant')
+    # build110 dream lane: the B5 plant must go RED on the SHARED arm ALONE (exactly that key)
+    # once the B6 pin also lists the planted path, and its message must name the record and
+    # both trees with their slots. Will 2026-12-17: yes take the five dream skills out of spirit
+    spi_slot = next(i for i, (t, _s) in tpin.items() if t == norm(SPI))
+    tpin_plant = dict(tpin)
+    tpin_plant[spi_slot] = (tpin[spi_slot][0], tpin[spi_slot][1] | {norm(SANDS)})
+    patch = {}
+    m_field(SPI, 'skillName26', SANDS)(patch)
+    fs, _ = run(ov.with_patch(patch), pin, tpin_plant)
+    failing, _, _, stale = classify(fs, EXCEPTIONS)
+    got = {f.key() for f in failing} | {('STALE', k[1]) for k in stale}
+    msgs = [f.msg for f in failing if f.key() == ('SHARED', norm(SANDS))]
+    words = (norm(SANDS), 'drxspiritskilltree.dbr slot 26', 'drxdreamskilltree.dbr slot')
+    hit = got == {('SHARED', norm(SANDS))} and any(all(w in m_ for w in words) for m_ in msgs)
+    results.append(hit)
+    print('  NEG %-66s %s  %s' % ('B5: Sands of Sleep in Spirit slot 26, SHARED arm alone',
+                                  'RED (as required)' if hit else 'MISSED',
+                                  msgs[0] if msgs else sorted(got)[:4]))
     msg_plants = [
         ('WIRING-5: sylvannymph_10 specialAttack3Chance 0 (the root wave trigger never fires)',
          m_field(NYMPH10, 'specialAttack3Chance', 0), ('PET_CARRY', norm(RW)),
@@ -953,7 +987,7 @@ def negtest(arz_path, game_dir):
             results.append(hit)
             print('  NEG %-66s %s  %s' % (label, 'RED (as required)' if hit else 'MISSED',
                                           m_[:150]))
-    n_all = len(plants) + len(msg_plants) + len(pin_plants)
+    n_all = len(plants) + 1 + len(msg_plants) + len(pin_plants)
     Fr, _ = run(ov, pin, tpin)
     rcr = 0 if not any(classify(Fr, EXCEPTIONS)[i] for i in (0, 3)) else 1
     n = sum(results)

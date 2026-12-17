@@ -168,8 +168,6 @@ VANILLA_ONLY_CONVENTIONS = {
 }
 
 _CONV = 'VANILLA_CONVENTION (plan build107, accepted; same shape as vanilla Neidan): '
-_SHARED = ('the five Spirit / Dream shared records (STRUCTURE-4) force Spirit and Dream to '
-           'share one line geometry; correct in the Dream pane')
 
 LAYOUT_EXCEPTIONS = dict(VANILLA_CONVENTIONS)
 LAYOUT_EXCEPTIONS.update({
@@ -185,34 +183,12 @@ LAYOUT_EXCEPTIONS.update({
                                      'records\\skills\\storm\\drxfrostnova.dbr')):
         ('STRUCTURE-8', _CONV + 'Flash Freeze\'s line to Ice Burst runs behind the grafted Frost '
          'Nova (row 5); no clean free row-5 cell.'),
-    (P7, 'BAR_BEHIND', _hook_subject(_DRM + 'drxsandsofsleep.dbr', _SPI + 'drxternion.dbr')):
-        ('STRUCTURE-9', _CONV + 'Sands of Sleep\'s shared line runs behind Ternion Attack; '
-         + _SHARED + '.'),
-    (P7, 'BAR_BEHIND', _hook_subject(_SPI + 'drxternion.dbr', _DRM + 'drxsandsofsleep_troubleddreams.dbr')):
-        ('STRUCTURE-9', _CONV + 'Ternion\'s line to Arcane Lore runs behind Troubled Dreams; '
-         + _SHARED + '.'),
-    (P7, 'BAR_BEHIND', _hook_subject(_DRM + 'drxdistortionwave.dbr', _SPI + 'drxspiritward.dbr')):
-        ('STRUCTURE-9', _CONV + 'Distortion Wave\'s shared line runs behind Insidious Miasma; '
-         + _SHARED + '.'),
-    # --- LAYOUT-1 named default (Spirit: Miasma's upgrades back on SV 0.98i's cells) ---------
-    (P7, 'BAR_HOOK', _hook_subject(_DRM + 'drxdistortionwave.dbr', _SPI + 'drxdeathchillaura_ravagesoftime.dbr')):
-        ('LAYOUT-1', 'NAMED DEFAULT (R-266): Ravages of Time is back on SV 0.98i\'s cell (328,279), '
-         'where Insidious Miasma\'s own line puts its junction; Distortion Wave\'s line (a '
-         'shared Dream record, correct in the Dream pane) has its junction on the same cell. '
-         + _SHARED + '. Will may overrule (way back: the four b77 button cells).'),
-    (P7, 'BAR_HOOK', _hook_subject(_DRM + 'drxdistortionwave.dbr', _SPI + 'drxdeathchillaura_necrosis.dbr')):
-        ('LAYOUT-1', 'NAMED DEFAULT (R-266): Necrosis is back on SV 0.98i\'s cell (328,155), where '
-         'Insidious Miasma\'s own line ends; Distortion Wave\'s shared line ends on the same cell. '
-         + _SHARED + '.'),
-    (P7, 'MOD_COLUMN', _DRM + 'drxdistortionwave_chaoticresonance.dbr'):
-        ('LAYOUT-1', 'NAMED DEFAULT (R-266): the Spirit-pane copy of the shared Dream modifier '
-         'Chaotic Resonance sits on (428,279), the only free tier-3 cell, beside Distortion Wave\'s '
-         'column, so Insidious Miasma\'s upgrades can return to SV 0.98i\'s cells. It binds to '
-         'Distortion Wave by tree order as before.'),
-    (P7, 'MOD_COLUMN', _DRM + 'drxdistortionwave_psionicimmolation.dbr'):
-        ('LAYOUT-1', 'NAMED DEFAULT (R-266): the Spirit-pane copy of Psionic Immolation sits on '
-         '(228,155), a free tier-5 cell off every line beside Distortion Wave\'s column. It binds '
-         'to Distortion Wave by tree order as before.'),
+    # --- build110 dream lane: the three STRUCTURE-9 exceptions (Sands of Sleep, Troubled
+    # Dreams and Distortion Wave lines in the Spirit pane) and the four LAYOUT-1 exceptions
+    # (Distortion Wave's line hooking Ravages of Time / Necrosis, the Spirit-pane copies of
+    # Chaotic Resonance / Psionic Immolation off column) are DELETED: the five Dream records
+    # left the Spirit pane (Will 2026-12-17: yes take the five dream skills out of spirit).
+    # Ravages of Time and Necrosis stay on SV 0.98i's cells (pinned below).
     # --- needs an in-game look (plan NOT FIXING, STRUCTURE-10) -------------------------------
     (P7, 'BAR_HOOK', _hook_subject(_SPI + 'drxlifedrain.dbr', _SPI + 'drxbonepetsummons.dbr')):
         ('STRUCTURE-10', 'NEEDS_IN_GAME_LOOK: Relentless Evil\'s SV 2-tile gutter line lives on '
@@ -240,14 +216,14 @@ LAYOUT_EXCEPTIONS.update({
          'cell is Will\'s call. Cell-pinned below (same pin as gate_mastery_binding).'),
 })
 
-# CELL_PIN: the LAYOUT-1 named-default cells. The LAYOUT-1 exceptions above hold only while
-# these four Spirit buttons sit exactly here (vet round 1: an exception keyed by skill alone
-# let Psionic Immolation drift to another off-column cell, (128,155), and stay GREEN).
+# CELL_PIN: the LAYOUT-1 named-default cells (vet round 1: an exception keyed by skill alone
+# let a button drift to another off-column cell and stay GREEN). build110 dream lane: the
+# Chaotic Resonance / Psionic Immolation Spirit-pane pins are gone with their buttons (Will
+# 2026-12-17: yes take the five dream skills out of spirit); Ravages of Time and Necrosis
+# stay pinned on SV 0.98i's cells.
 PINNED_CELLS = {
     (P7, _SPI + 'drxdeathchillaura_ravagesoftime.dbr'): (328, 279),
     (P7, _SPI + 'drxdeathchillaura_necrosis.dbr'): (328, 155),
-    (P7, _DRM + 'drxdistortionwave_chaoticresonance.dbr'): (428, 279),
-    (P7, _DRM + 'drxdistortionwave_psionicimmolation.dbr'): (228, 155),
     # build107 integration: the wiring lane's Lasting Legacy named default (BL-R265-WIRING-1).
     (P1, _WAR + 'drx_ancestralmod.dbr'): (328, 31),
 }
@@ -287,15 +263,14 @@ CONTROL_BUILD105 = {
     ('3', 'DUP_ICON', r'ingameui\icons\skills\earth\barrageup01.tex'),
     ('4', 'DUP_ICON', r'ingameui\icons\skills\storm\freezeup01.tex'),
     # vet round 1: the down halves of the same four LAYOUT-4 pictures (DUP_ICON now compares
-    # down pictures too) and the four LAYOUT-1 buttons off their pinned cells (CELL_PIN)
+    # down pictures too) and the LAYOUT-1 buttons off their pinned cells (CELL_PIN; the
+    # Chaotic Resonance / Psionic Immolation pins went with their Spirit buttons in build110)
     ('1', 'DUP_ICON', r'ingameui\icons\skills\warfare\onslaughtdown01.tex'),
     ('3', 'DUP_ICON', r'ingameui\icons\skills\earth\flamearchdown01.tex'),
     ('3', 'DUP_ICON', r'ingameui\icons\skills\earth\barragedown01.tex'),
     ('4', 'DUP_ICON', r'ingameui\icons\skills\storm\freezedown01.tex'),
     ('7', 'CELL_PIN', _SPI + 'drxdeathchillaura_ravagesoftime.dbr'),
     ('7', 'CELL_PIN', _SPI + 'drxdeathchillaura_necrosis.dbr'),
-    ('7', 'CELL_PIN', _DRM + 'drxdistortionwave_chaoticresonance.dbr'),
-    ('7', 'CELL_PIN', _DRM + 'drxdistortionwave_psionicimmolation.dbr'),
     # build107 integration: the six wiring findings build105 shows, no longer excepted (their
     # DELETE-ON-MERGE exceptions were deleted when fix/b107-wiring merged).
     ('1', 'MOD_COLUMN', _WAR + 'drxhamstring.dbr'),                                    # WIRING-1
@@ -304,6 +279,12 @@ CONTROL_BUILD105 = {
     ('8', 'BAR_BEHIND', _hook_subject(_NAT + 'drxbriarward.dbr', _NAT + 'drx_nymph_petmodifier_rootwave.dbr')),
     ('8', 'DUP_ICON', r'ingameui\icons\skills\nature\silvannymphup01.tex'),
     ('8', 'DUP_ICON', r'ingameui\icons\skills\nature\silvannymphdown01.tex'),
+    # build110 dream lane: build105 still draws the five Dream records in the Spirit pane, and
+    # their three STRUCTURE-9 exceptions are deleted (Will 2026-12-17: yes take the five dream
+    # skills out of spirit), so the three lines behind other buttons FAIL there.
+    ('7', 'BAR_BEHIND', _hook_subject(_DRM + 'drxsandsofsleep.dbr', _SPI + 'drxternion.dbr')),
+    ('7', 'BAR_BEHIND', _hook_subject(_SPI + 'drxternion.dbr', _DRM + 'drxsandsofsleep_troubleddreams.dbr')),
+    ('7', 'BAR_BEHIND', _hook_subject(_DRM + 'drxdistortionwave.dbr', _SPI + 'drxspiritward.dbr')),
 }
 
 
@@ -742,9 +723,11 @@ def negtest(arz_path, game_dir, mod_resources=None):
     plants = [
         ('L10: Necrosis button to (128,155), away from Miasma\'s column',
          m_fields(UI7 % 'skill08', bitmapPositionX=128), {(7, 'MOD_COLUMN')}, {}),
-        ('L10/V2: the build105 Spirit cells (Ravages c4 r3, Chaotic Resonance c3 r3)',
-         both(m_fields(UI7 % 'skill07', bitmapPositionX=428), m_fields(UI7 % 'skill28', bitmapPositionX=328)),
-         {(7, 'MOD_COLUMN'), (7, 'BAR_HOOK')}, {}),
+        # build110 dream lane: the Spirit-pane copies of Chaotic Resonance / Psionic Immolation
+        # (skill28 / skill29) are gone (Will 2026-12-17: yes take the five dream skills out of
+        # spirit); their three plants are re-aimed at the Spirit buttons that stay.
+        ('L10: the build105 Ravages of Time cell (c4 r3), off Miasma\'s column',
+         m_fields(UI7 % 'skill07', bitmapPositionX=428), {(7, 'MOD_COLUMN'), (7, 'CELL_PIN')}, {}),
         ('L11 CHILD_PLAIN: Flame Surge line back to [Bottom, Middle, Top]',
          m_fields(RUP, skillConnectionOn=bar('Bottom', 'Middle', 'Top')[0],
                   skillConnectionOff=bar('Bottom', 'Middle', 'Top')[1]), {(3, 'BAR_CHILD_PLAIN')}, {}),
@@ -769,8 +752,8 @@ def negtest(arz_path, game_dir, mod_resources=None):
          {(2, 'BAR_PARITY')}, {}),
         ('L11 PARITY: Flame Surge Off tile kind differs from On',
          m_fields(RUP, skillConnectionOff=bar('Bottom', 'Middle', 'Top')[1]), {(3, 'BAR_PARITY')}, {}),
-        ('L11 BEHIND: Psionic Immolation onto Dark Covenant\'s line (428,155)',
-         m_fields(UI7 % 'skill29', bitmapPositionX=428), {(7, 'BAR_BEHIND')}, {}),
+        ('L11 BEHIND: Necrosis onto Dark Covenant\'s line (428,155), the build105 V3 cell',
+         m_fields(UI7 % 'skill08', bitmapPositionX=428), {(7, 'BAR_BEHIND')}, {}),
         ('L13 DUP_ICON: Fissure back on Onslaught\'s picture',
          m_fields(_WAR + 'drx_clubslam_fissure.dbr',
                   skillUpBitmapName='InGameUI\\Icons\\Skills\\Warfare\\OnslaughtUp01.tex'),
@@ -787,8 +770,8 @@ def negtest(arz_path, game_dir, mod_resources=None):
         ('BAR_TWICE: Death Chill Aura gets its own [Bottom, Top] beside its buff line',
          m_fields(_SPI + 'drxdeathchillaura.dbr', skillConnectionOn=bar('Bottom', 'Top')[0],
                   skillConnectionOff=bar('Bottom', 'Top')[1]), {(7, 'BAR_TWICE')}, {}),
-        ('CELL_PIN: Psionic Immolation to another off-column cell (128,155)',
-         m_fields(UI7 % 'skill29', bitmapPositionX=128), {(7, 'CELL_PIN')}, {}),
+        ('CELL_PIN: Ravages of Time to another cell on its row (128,279)',
+         m_fields(UI7 % 'skill07', bitmapPositionX=128), {(7, 'CELL_PIN')}, {}),
         ('BAR_TILE: Flame Surge junction tile in a wrong folder (SkillBar\\ for SkillBars\\)',
          m_fields(RUP, skillConnectionOn=[BAR % ('Bottom', 'On'),
                                           'InGameUI\\Icons\\Skills\\SkillBar\\SkillBarConnectOn01.tex',
