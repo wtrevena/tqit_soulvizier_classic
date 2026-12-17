@@ -33,7 +33,7 @@
 > - We infer that a character already above 40 picks up the growth when loaded. Please check one.
 > - Runemaster and Neidan are unchanged; they stop at 40 by design.
 >
-> Everything above is untested in game. The build107 and build108 defaults stay live for your test, as you said ("lets keep them and then i can test"); none is approved. Record: `docs/BACKLOG.md` BUILD109 INTEGRATION block (`BL-R268-INGAME-1`, `BL-R269-EARTH-1`); `docs/WILL_RULINGS.md` R-268 and R-269.
+> Everything above is untested in game. The build107 and build108 defaults stay live for your test, as you said ("lets keep them and then i can test"); none is approved. Record: `docs/BACKLOG.md` BUILD109 INTEGRATION block (`BL-R268-INGAME-1`) and the block "BUILD109: R-269 THE EARTH MASTERY SPEED FIX AND THE DEFECTS WILL REPORTED ON 2026-12-17" (`BL-R269-EARTH-1`); `docs/WILL_RULINGS.md` R-268 and R-269.
 > # BUILD108 - TWO EARTH TOOLTIP FIXES (R-267; 2026-12-16: vetted, merged to main, ON DEV (Custom Quest SoulvizierClassicDEV) AND ON STEAM)
 >
 > **Where it stands:** build108 is **ON DEV and ON STEAM** (uploaded 2026-12-16 in the evening, Pacific time; Steam ManifestID `1651942742113199338`). You said "is it ready? ship it to steam if so"; I judged it ready because it passed every check: an independent check of the combined build (GO), an independent check right before the upload (GO three times, rounds 0, 1 and 2), and the four automatic checks the upload script runs before it sends anything (all PASS). Nothing in build108 has been seen in game by anyone. If either text below reads badly, tell me and I put build107's text back with one upload. [At the ship-prep this line said: on DEV, not yet on Steam.]
