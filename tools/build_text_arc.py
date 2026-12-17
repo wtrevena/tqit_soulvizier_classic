@@ -232,6 +232,22 @@ TEXT_FIX_TAGS = {
                              "impact. ^y(Staff or Bow)"),
     'tagSVCFlameArchDESC': ("Increases fire damage on staff and bow attacks, turning "
                             "the caster's weapon into an instrument of destruction."),
+    # build108 BL-R266-TEXT-6 (BUILD108 NAMED DEFAULT wording): SV's Flare
+    # (records\skills\earth\drxflamesurge_flamearch.dbr, used by SV's Rupture
+    # drxflamesurge: Staff=1 + RangedOneHand=1, no Bow) said "staff attacks" and
+    # "the caster's staff". Mirrors tagSVCFlameArchDESC with the weapons the parent
+    # record accepts. Guarded by the B100 CONTRACT (weapon_gate_truth, clause
+    # 'staff and thrown attacks'). Way back: delete this entry (SV's text returns).
+    'tagFlareDESC': ("Increases fire damage on staff and thrown attacks, turning the "
+                     "caster's weapon into an instrument of destruction."),
+    # build108 BL-R266-TEXT-13 (BUILD108 NAMED DEFAULT wording): SV's Barrage text
+    # promised "Reduces the cost of Rupture"; the record
+    # (records\skills\earth\drxflamesurge_barrage.dbr, Staff=1 + RangedOneHand=1)
+    # carries skillManaCostReduction 0 and adds burn (offensiveSlowFire*) and
+    # projectilePiercing. Text now says what the record does; SVAERA's cost cut is
+    # NOT added (a balance change, offered to Will). Way back: delete this entry.
+    'tagBarrageDESC': ("Adds burn damage and a chance to pass through enemies to "
+                       "Rupture's staff and thrown attacks."),
     # TEXT-LANE-7: the parent displays as War Dance (tagWarDanceNAME); SV's texts
     # named it War Wind. Only the name changes (SVAERA's naming); the rest is SV's
     # own text, which still matches the records (bleed + pierce + more targets,
@@ -929,6 +945,103 @@ def create_single_file_arc(data: bytes, filename: str) -> ArcArchive:
     return arc
 
 
+SV098I_TEXT_KEY = 'sv098i_text_arc'
+
+
+def _file_md5(path: Path) -> str:
+    import hashlib
+    h = hashlib.md5()
+    with open(path, 'rb') as f:
+        for chunk in iter(lambda: f.read(1 << 20), b''):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def resolve_sv_text_arc(given, require_gates: bool) -> Path:
+    """build108 BL-R266-LAYOUT-9 (b): the UPSTREAM SV 0.98i Text_EN.arc (argv[1]).
+
+    Resolved through tools/check_build_inputs.resolve('sv098i_text_arc'): an
+    existing explicit path is used as given; otherwise the md5-pinned ladder
+    ($SVC_SV098I_TEXT_ARC, the in-repo cache, the main checkout's cache, then the
+    candidates), so a worktree with an empty upstream/ still builds. resolve()
+    hashes only the ladder, so under SVC_REQUIRE_GATES=1 an explicit path is
+    md5-checked against the pin as well (critic m4): a wrong file named on the
+    command line is refused rather than used. Prints the path used."""
+    import check_build_inputs as cbi
+    try:
+        p = Path(cbi.resolve(SV098I_TEXT_KEY, given=given))
+    except cbi.MissingInput as exc:
+        raise SystemExit(f"SV 0.98i Text_EN.arc (argv[1]) does not resolve:\n{exc}")
+    want = cbi.EXPECTED_MD5[SV098I_TEXT_KEY]
+    if require_gates:
+        got = _file_md5(p)
+        if got != want:
+            raise SystemExit(
+                f"SV 0.98i Text_EN.arc (argv[1]) md5 MISMATCH under "
+                f"SVC_REQUIRE_GATES=1: {p} has md5 {got}, the pinned SV 0.98i "
+                f"Text_EN.arc is {want}. Refusing to build Text.arc from a "
+                f"different source (pass the real SV 0.98i Text_EN.arc, or "
+                f"leave argv[1] absent to use the md5-pinned ladder).")
+    print(f"  SV 0.98i Text_EN.arc (argv[1]) used: {p}"
+          f"{' (md5 ' + want + ' checked)' if require_gates else ''}")
+    return p
+
+
+def resolve_base_text_en(given, sv_path: Path, require_gates: bool):
+    """build108 BL-R266-TEXT-11: the player's BASE-GAME Text_EN.arc.
+
+    Precedence (unchanged): argv[4], then $SVC_BASE_TEXT_EN, then
+    discover_base_text_en(). The FIRST of these that is supplied decides: an
+    explicit argv[4] or $SVC_BASE_TEXT_EN naming a missing file is UNRESOLVED
+    (it does not fall through to discovery, as before). Discovery runs only
+    when neither is supplied.
+      (1) no existing file resolves: with SVC_REQUIRE_GATES=1 the build stops
+          with the named failure 'BASE TEXT_EN UNRESOLVED'; otherwise the old
+          warning (the i18n de-clobber and the base checks are skipped).
+      (2) the resolved file is never the SV 0.98i Text_EN (md5 29505ac2, or the
+          same file as the resolved argv[1]): stops with the named failure
+          'BASE TEXT_EN IS SV 0.98i TEXT_EN, never SV Text_EN'.
+    Prints the path used. Returns a Path or None."""
+    import check_build_inputs as cbi
+    if given is not None:
+        source, path = 'argv[4]', Path(given)
+    elif os.environ.get('SVC_BASE_TEXT_EN'):
+        source, path = '$SVC_BASE_TEXT_EN', Path(os.environ['SVC_BASE_TEXT_EN'])
+    else:
+        source, path = 'discovery', discover_base_text_en()
+    if path is None or not path.is_file():
+        what = ('discovery found no base-game Text_EN.arc ($SVC_TQAE_ROOT, the '
+                'default Steam library, libraryfolders.vdf)' if path is None
+                else f'{source} names a file that does not exist: {path}')
+        if require_gates:
+            raise SystemExit(
+                f"BASE TEXT_EN UNRESOLVED under SVC_REQUIRE_GATES=1: {what}. The "
+                f"i18n de-clobber, the TEXT_BASE_RESTORE_TAGS check, the class-title "
+                f"gate and the B100 text gate all need the base-game Text_EN.arc. "
+                f"Pass it as argv[4] or set SVC_BASE_TEXT_EN.")
+        print(f"  WARNING: base-game Text_EN.arc not resolved ({what}); the i18n "
+              f"de-clobber will be SKIPPED (modStrings.txt will override non-English "
+              f"base text). Set SVC_BASE_TEXT_EN to the base Text_EN.arc to enable it.")
+        return None
+    sv_pin = cbi.EXPECTED_MD5[SV098I_TEXT_KEY]
+    same_file = False
+    try:
+        same_file = sv_path is not None and path.resolve() == Path(sv_path).resolve()
+    except OSError:
+        pass
+    if same_file or _file_md5(path) == sv_pin:
+        raise SystemExit(
+            f"BASE TEXT_EN IS SV 0.98i TEXT_EN, never SV Text_EN: {source} resolved "
+            f"to {path} (md5 pin {sv_pin} / the argv[1] file). The base must be the "
+            f"player's own TQAE Text\\Text_EN.arc; SV's text as the base would make "
+            f"the i18n de-clobber drop SV's own tags.")
+    if source == 'discovery':
+        print("  NOTE: no SVC_BASE_TEXT_EN / 4th arg given; auto-resolved base-game "
+              "Text_EN.arc from the game install.")
+    print(f"  base-game Text_EN.arc used ({source}): {path}")
+    return path
+
+
 if __name__ == '__main__':
     # Reproducible builds: pin PYTHONHASHSEED=0 (see build_svc_database._pin_hashseed).
     # PYTHONHASHSEED must be fixed BEFORE interpreter startup, so re-exec once with
@@ -947,36 +1060,11 @@ if __name__ == '__main__':
               "i18n de-clobber (see build_text_arc docstring).")
         sys.exit(1)
 
-    sv_path = Path(sys.argv[1])
+    require_gates = os.environ.get('SVC_REQUIRE_GATES') == '1'
+    sv_path = resolve_sv_text_arc(sys.argv[1], require_gates)
     out_path = Path(sys.argv[2])
     uber_path = Path(sys.argv[3]) if len(sys.argv) > 3 else None
-    # Base-game Text_EN.arc for the i18n de-clobber: 4th positional arg, else
-    # the SVC_BASE_TEXT_EN env var (bootstrap sets the env var). Optional - the
-    # build degrades to the old behavior with a loud warning if absent.
-    base_en_path = None
-    if len(sys.argv) > 4:
-        base_en_path = Path(sys.argv[4])
-    elif os.environ.get('SVC_BASE_TEXT_EN'):
-        base_en_path = Path(os.environ['SVC_BASE_TEXT_EN'])
-
-    # Direct-run safety net (B38 vet MEDIUM): neither the 4th arg nor SVC_BASE_TEXT_EN
-    # was given, so the de-clobber would silently no-op and modStrings.txt would
-    # override non-English base text. Self-resolve the base Text_EN.arc from the game
-    # install (same discovery the bootstrap uses) and warn LOUDLY. Skipped when the
-    # kill switch is set; only falls back to old behavior if the file truly is absent.
-    if base_en_path is None and os.environ.get('SVC_NO_I18N_DECLOBBER') != '1':
-        discovered = discover_base_text_en()
-        if discovered is not None:
-            base_en_path = discovered
-            print("  NOTE: no SVC_BASE_TEXT_EN / 4th arg given; auto-resolved base-game "
-                  f"Text_EN.arc from the game install for the i18n de-clobber:\n"
-                  f"        {discovered}\n"
-                  "        (set SVC_BASE_TEXT_EN to override, or SVC_NO_I18N_DECLOBBER=1 "
-                  "to disable the de-clobber).")
-        else:
-            print("  WARNING: no SVC_BASE_TEXT_EN / 4th arg AND could not auto-locate the "
-                  "base-game Text_EN.arc in the Steam install; the i18n de-clobber will be "
-                  "SKIPPED (modStrings.txt will override non-English base text). Set "
-                  "SVC_BASE_TEXT_EN to the base Text_EN.arc to enable it.")
+    base_en_path = resolve_base_text_en(sys.argv[4] if len(sys.argv) > 4 else None,
+                                        sv_path, require_gates)
 
     build_text_arc(sv_path, out_path, uber_path, base_en_path)
