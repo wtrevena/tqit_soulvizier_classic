@@ -220,6 +220,15 @@ def negtest(arz_path):
          etree, setter(etree, 'skillName12', r'records\skills\skills\earth\drxheatshield.dbr'),
          restorer(etree, 'skillName12', e12)),
     )
+    # Law 8: each planted defect's message must name the defect. Matched case-insensitively.
+    expect = {
+        'P1': 'drxheatshieldbuff',
+        'P2': 'drxenergyshieldbuff',
+        'P3': 'drxdarkcovenantbuff',
+        'P4': 'buffSkillName',
+        'P5': 'drxheatshield.dbr carries its own skillCooldownTime',
+        'P6': 'not among skillName1..N',
+    }
     for pid, label, arm, rec, mutate, restore in plants:
         s0 = snap(rec)
         mutate()
@@ -228,9 +237,10 @@ def negtest(arz_path):
         msg = '; '.join(find[arm])
         restore()
         restored = snap(rec) == s0
-        ok = red == [arm] and restored
-        rows.append(('%s %s: RED on %s only' % (pid, label, arm), ok,
-                     'red=%s restored=%s msg=%s' % (red, restored, msg)))
+        named = expect[pid].lower() in msg.lower()
+        ok = red == [arm] and restored and named
+        rows.append(('%s %s: RED on %s only, message names %r' % (pid, label, arm, expect[pid]),
+                     ok, 'red=%s restored=%s named=%s msg=%s' % (red, restored, named, msg)))
 
     find, _v = check(db)
     rows.append(('unplanted run after restores: GREEN', not red_arms(find),
