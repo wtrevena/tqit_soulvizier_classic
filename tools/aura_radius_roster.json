@@ -23575,5 +23575,2036 @@
    "hunting_occult": false,
    "proposal": "no change (enemy/dead record)"
   }
- ]
+ ],
+ "nat1_splits": {
+  "_doc": "NAT-1 player/monster splits; see tools/patches/aura_radius.py docstring.",
+  "copy_dir": "records\\skills\\svc_player_auras",
+  "splits": [
+   {
+    "buff": "records\\skills\\monster skills\\auras\\bloodpact_buff.dbr",
+    "sv_radius": 4.0,
+    "deliveries_all": [
+     "records\\skills\\monster skills\\auras\\bloodpact.dbr",
+     "records\\skills\\skills\\monster skills\\auras\\bloodpact.dbr"
+    ],
+    "player_deliveries": [
+     "records\\skills\\monster skills\\auras\\bloodpact.dbr"
+    ],
+    "player_casters": [
+     [
+      "records\\skills\\soulskills\\pets\\bloodmistressneith_1.dbr",
+      "buffSelfSkillName",
+      "records\\skills\\monster skills\\auras\\bloodpact.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\bloodmistressneith_1.dbr",
+      "skillName4",
+      "records\\skills\\monster skills\\auras\\bloodpact.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\bloodmistressneith_2.dbr",
+      "buffSelfSkillName",
+      "records\\skills\\monster skills\\auras\\bloodpact.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\bloodmistressneith_2.dbr",
+      "skillName4",
+      "records\\skills\\monster skills\\auras\\bloodpact.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\bloodmistressneith_24.dbr",
+      "buffSelfSkillName",
+      "records\\skills\\monster skills\\auras\\bloodpact.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\bloodmistressneith_24.dbr",
+      "skillName4",
+      "records\\skills\\monster skills\\auras\\bloodpact.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\bloodmistressneith_3.dbr",
+      "buffSelfSkillName",
+      "records\\skills\\monster skills\\auras\\bloodpact.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\bloodmistressneith_3.dbr",
+      "skillName4",
+      "records\\skills\\monster skills\\auras\\bloodpact.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\lillued_1.dbr",
+      "buffSelfSkillName",
+      "records\\skills\\monster skills\\auras\\bloodpact.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\lillued_1.dbr",
+      "skillName5",
+      "records\\skills\\monster skills\\auras\\bloodpact.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\lillued_2.dbr",
+      "buffSelfSkillName",
+      "records\\skills\\monster skills\\auras\\bloodpact.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\lillued_2.dbr",
+      "skillName5",
+      "records\\skills\\monster skills\\auras\\bloodpact.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\lillued_3.dbr",
+      "buffSelfSkillName",
+      "records\\skills\\monster skills\\auras\\bloodpact.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\lillued_3.dbr",
+      "skillName5",
+      "records\\skills\\monster skills\\auras\\bloodpact.dbr"
+     ]
+    ],
+    "monster_pets": []
+   },
+   {
+    "buff": "records\\skills\\monster skills\\auras\\character_speedallbuff.dbr",
+    "sv_radius": 8.0,
+    "deliveries_all": [
+     "records\\skills\\monster skills\\auras\\character_speedall.dbr",
+     "records\\skills\\skills\\monster skills\\auras\\character_speedall.dbr"
+    ],
+    "player_deliveries": [
+     "records\\skills\\monster skills\\auras\\character_speedall.dbr"
+    ],
+    "player_casters": [
+     [
+      "records\\skills\\item skills\\pets\\signet_ravager_17.dbr",
+      "initialSkillName",
+      "records\\skills\\monster skills\\auras\\character_speedall.dbr"
+     ],
+     [
+      "records\\skills\\item skills\\pets\\signet_ravager_17.dbr",
+      "skillName2",
+      "records\\skills\\monster skills\\auras\\character_speedall.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\kravmoloch_warden_1.dbr",
+      "skillName5",
+      "records\\skills\\monster skills\\auras\\character_speedall.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\kravmoloch_warden_2.dbr",
+      "skillName5",
+      "records\\skills\\monster skills\\auras\\character_speedall.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\kravmoloch_warden_3.dbr",
+      "skillName5",
+      "records\\skills\\monster skills\\auras\\character_speedall.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\lillued_1.dbr",
+      "buffSelf2SkillName",
+      "records\\skills\\monster skills\\auras\\character_speedall.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\lillued_1.dbr",
+      "skillName6",
+      "records\\skills\\monster skills\\auras\\character_speedall.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\lillued_2.dbr",
+      "buffSelf2SkillName",
+      "records\\skills\\monster skills\\auras\\character_speedall.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\lillued_2.dbr",
+      "skillName6",
+      "records\\skills\\monster skills\\auras\\character_speedall.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\lillued_3.dbr",
+      "buffSelf2SkillName",
+      "records\\skills\\monster skills\\auras\\character_speedall.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\lillued_3.dbr",
+      "skillName6",
+      "records\\skills\\monster skills\\auras\\character_speedall.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\toxeus_enslaver_1.dbr",
+      "skillName7",
+      "records\\skills\\monster skills\\auras\\character_speedall.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\toxeus_enslaver_2.dbr",
+      "skillName7",
+      "records\\skills\\monster skills\\auras\\character_speedall.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\toxeus_enslaver_3.dbr",
+      "skillName7",
+      "records\\skills\\monster skills\\auras\\character_speedall.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\toxeus_hunt_1.dbr",
+      "skillName5",
+      "records\\skills\\monster skills\\auras\\character_speedall.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\toxeus_hunt_2.dbr",
+      "skillName5",
+      "records\\skills\\monster skills\\auras\\character_speedall.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\toxeus_hunt_3.dbr",
+      "skillName5",
+      "records\\skills\\monster skills\\auras\\character_speedall.dbr"
+     ]
+    ],
+    "monster_pets": []
+   },
+   {
+    "buff": "records\\skills\\monster skills\\auras\\damage_firebonusbuff.dbr",
+    "sv_radius": 4.0,
+    "deliveries_all": [
+     "records\\skills\\monster skills\\auras\\damage_firebonus.dbr",
+     "records\\skills\\skills\\monster skills\\auras\\damage_firebonus.dbr"
+    ],
+    "player_deliveries": [
+     "records\\skills\\monster skills\\auras\\damage_firebonus.dbr"
+    ],
+    "player_casters": [
+     [
+      "records\\skills\\soulskills\\pets\\boneash_1.dbr",
+      "skillName3",
+      "records\\skills\\monster skills\\auras\\damage_firebonus.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\boneash_2.dbr",
+      "skillName3",
+      "records\\skills\\monster skills\\auras\\damage_firebonus.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\boneash_3.dbr",
+      "skillName3",
+      "records\\skills\\monster skills\\auras\\damage_firebonus.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\mountainblade_1.dbr",
+      "skillName7",
+      "records\\skills\\monster skills\\auras\\damage_firebonus.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\mountainblade_2.dbr",
+      "skillName7",
+      "records\\skills\\monster skills\\auras\\damage_firebonus.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\mountainblade_3.dbr",
+      "skillName7",
+      "records\\skills\\monster skills\\auras\\damage_firebonus.dbr"
+     ]
+    ],
+    "monster_pets": []
+   },
+   {
+    "buff": "records\\skills\\monster skills\\auras\\damage_lightningbonusbuff.dbr",
+    "sv_radius": 6.0,
+    "deliveries_all": [
+     "records\\skills\\monster skills\\auras\\damage_lightningbonus.dbr",
+     "records\\skills\\skills\\monster skills\\auras\\damage_lightningbonus.dbr"
+    ],
+    "player_deliveries": [
+     "records\\skills\\monster skills\\auras\\damage_lightningbonus.dbr"
+    ],
+    "player_casters": [
+     [
+      "records\\skills\\nature\\drxpet\\sprite01.dbr",
+      "skillName1",
+      "records\\skills\\monster skills\\auras\\damage_lightningbonus.dbr"
+     ],
+     [
+      "records\\skills\\nature\\drxpet\\sprite02.dbr",
+      "skillName1",
+      "records\\skills\\monster skills\\auras\\damage_lightningbonus.dbr"
+     ],
+     [
+      "records\\skills\\nature\\drxpet\\sprite03.dbr",
+      "skillName1",
+      "records\\skills\\monster skills\\auras\\damage_lightningbonus.dbr"
+     ],
+     [
+      "records\\skills\\nature\\drxpet\\sprite04.dbr",
+      "skillName1",
+      "records\\skills\\monster skills\\auras\\damage_lightningbonus.dbr"
+     ],
+     [
+      "records\\skills\\nature\\drxpet\\sprite05.dbr",
+      "skillName1",
+      "records\\skills\\monster skills\\auras\\damage_lightningbonus.dbr"
+     ],
+     [
+      "records\\skills\\nature\\drxpet\\sprite06.dbr",
+      "skillName1",
+      "records\\skills\\monster skills\\auras\\damage_lightningbonus.dbr"
+     ],
+     [
+      "records\\skills\\nature\\drxpet\\sprite07.dbr",
+      "skillName1",
+      "records\\skills\\monster skills\\auras\\damage_lightningbonus.dbr"
+     ],
+     [
+      "records\\skills\\nature\\drxpet\\sprite08.dbr",
+      "skillName1",
+      "records\\skills\\monster skills\\auras\\damage_lightningbonus.dbr"
+     ],
+     [
+      "records\\skills\\nature\\drxpet\\sprite09.dbr",
+      "skillName1",
+      "records\\skills\\monster skills\\auras\\damage_lightningbonus.dbr"
+     ],
+     [
+      "records\\skills\\nature\\drxpet\\sprite10.dbr",
+      "skillName1",
+      "records\\skills\\monster skills\\auras\\damage_lightningbonus.dbr"
+     ],
+     [
+      "records\\skills\\nature\\drxpet\\sprite11.dbr",
+      "skillName1",
+      "records\\skills\\monster skills\\auras\\damage_lightningbonus.dbr"
+     ],
+     [
+      "records\\skills\\nature\\drxpet\\sprite12.dbr",
+      "skillName1",
+      "records\\skills\\monster skills\\auras\\damage_lightningbonus.dbr"
+     ],
+     [
+      "records\\skills\\nature\\drxpet\\sprite13.dbr",
+      "skillName1",
+      "records\\skills\\monster skills\\auras\\damage_lightningbonus.dbr"
+     ],
+     [
+      "records\\skills\\nature\\drxpet\\sprite14.dbr",
+      "skillName1",
+      "records\\skills\\monster skills\\auras\\damage_lightningbonus.dbr"
+     ],
+     [
+      "records\\skills\\nature\\drxpet\\sprite15.dbr",
+      "skillName1",
+      "records\\skills\\monster skills\\auras\\damage_lightningbonus.dbr"
+     ],
+     [
+      "records\\skills\\nature\\drxpet\\sprite16.dbr",
+      "skillName1",
+      "records\\skills\\monster skills\\auras\\damage_lightningbonus.dbr"
+     ],
+     [
+      "records\\skills\\nature\\drxpet\\sprite17.dbr",
+      "skillName1",
+      "records\\skills\\monster skills\\auras\\damage_lightningbonus.dbr"
+     ],
+     [
+      "records\\skills\\nature\\drxpet\\sprite18.dbr",
+      "skillName1",
+      "records\\skills\\monster skills\\auras\\damage_lightningbonus.dbr"
+     ],
+     [
+      "records\\skills\\nature\\drxpet\\sprite19.dbr",
+      "skillName1",
+      "records\\skills\\monster skills\\auras\\damage_lightningbonus.dbr"
+     ],
+     [
+      "records\\skills\\nature\\drxpet\\sprite20.dbr",
+      "skillName1",
+      "records\\skills\\monster skills\\auras\\damage_lightningbonus.dbr"
+     ],
+     [
+      "records\\skills\\skills\\nature\\drxpet\\sprite01.dbr",
+      "skillName1",
+      "records\\skills\\monster skills\\auras\\damage_lightningbonus.dbr"
+     ],
+     [
+      "records\\skills\\skills\\nature\\drxpet\\sprite02.dbr",
+      "skillName1",
+      "records\\skills\\monster skills\\auras\\damage_lightningbonus.dbr"
+     ],
+     [
+      "records\\skills\\skills\\nature\\drxpet\\sprite03.dbr",
+      "skillName1",
+      "records\\skills\\monster skills\\auras\\damage_lightningbonus.dbr"
+     ],
+     [
+      "records\\skills\\skills\\nature\\drxpet\\sprite04.dbr",
+      "skillName1",
+      "records\\skills\\monster skills\\auras\\damage_lightningbonus.dbr"
+     ],
+     [
+      "records\\skills\\skills\\nature\\drxpet\\sprite05.dbr",
+      "skillName1",
+      "records\\skills\\monster skills\\auras\\damage_lightningbonus.dbr"
+     ],
+     [
+      "records\\skills\\skills\\nature\\drxpet\\sprite06.dbr",
+      "skillName1",
+      "records\\skills\\monster skills\\auras\\damage_lightningbonus.dbr"
+     ],
+     [
+      "records\\skills\\skills\\nature\\drxpet\\sprite07.dbr",
+      "skillName1",
+      "records\\skills\\monster skills\\auras\\damage_lightningbonus.dbr"
+     ],
+     [
+      "records\\skills\\skills\\nature\\drxpet\\sprite08.dbr",
+      "skillName1",
+      "records\\skills\\monster skills\\auras\\damage_lightningbonus.dbr"
+     ],
+     [
+      "records\\skills\\skills\\nature\\drxpet\\sprite09.dbr",
+      "skillName1",
+      "records\\skills\\monster skills\\auras\\damage_lightningbonus.dbr"
+     ],
+     [
+      "records\\skills\\skills\\nature\\drxpet\\sprite10.dbr",
+      "skillName1",
+      "records\\skills\\monster skills\\auras\\damage_lightningbonus.dbr"
+     ],
+     [
+      "records\\skills\\skills\\nature\\drxpet\\sprite11.dbr",
+      "skillName1",
+      "records\\skills\\monster skills\\auras\\damage_lightningbonus.dbr"
+     ],
+     [
+      "records\\skills\\skills\\nature\\drxpet\\sprite12.dbr",
+      "skillName1",
+      "records\\skills\\monster skills\\auras\\damage_lightningbonus.dbr"
+     ],
+     [
+      "records\\skills\\skills\\nature\\drxpet\\sprite13.dbr",
+      "skillName1",
+      "records\\skills\\monster skills\\auras\\damage_lightningbonus.dbr"
+     ],
+     [
+      "records\\skills\\skills\\nature\\drxpet\\sprite14.dbr",
+      "skillName1",
+      "records\\skills\\monster skills\\auras\\damage_lightningbonus.dbr"
+     ],
+     [
+      "records\\skills\\skills\\nature\\drxpet\\sprite15.dbr",
+      "skillName1",
+      "records\\skills\\monster skills\\auras\\damage_lightningbonus.dbr"
+     ],
+     [
+      "records\\skills\\skills\\nature\\drxpet\\sprite16.dbr",
+      "skillName1",
+      "records\\skills\\monster skills\\auras\\damage_lightningbonus.dbr"
+     ],
+     [
+      "records\\skills\\skills\\nature\\drxpet\\sprite17.dbr",
+      "skillName1",
+      "records\\skills\\monster skills\\auras\\damage_lightningbonus.dbr"
+     ],
+     [
+      "records\\skills\\skills\\nature\\drxpet\\sprite18.dbr",
+      "skillName1",
+      "records\\skills\\monster skills\\auras\\damage_lightningbonus.dbr"
+     ],
+     [
+      "records\\skills\\skills\\nature\\drxpet\\sprite19.dbr",
+      "skillName1",
+      "records\\skills\\monster skills\\auras\\damage_lightningbonus.dbr"
+     ],
+     [
+      "records\\skills\\skills\\nature\\drxpet\\sprite20.dbr",
+      "skillName1",
+      "records\\skills\\monster skills\\auras\\damage_lightningbonus.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\sargoth_1.dbr",
+      "skillName6",
+      "records\\skills\\monster skills\\auras\\damage_lightningbonus.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\sargoth_2.dbr",
+      "skillName6",
+      "records\\skills\\monster skills\\auras\\damage_lightningbonus.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\sargoth_3.dbr",
+      "skillName6",
+      "records\\skills\\monster skills\\auras\\damage_lightningbonus.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\vort_1.dbr",
+      "skillName6",
+      "records\\skills\\monster skills\\auras\\damage_lightningbonus.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\vort_2.dbr",
+      "skillName6",
+      "records\\skills\\monster skills\\auras\\damage_lightningbonus.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\vort_3.dbr",
+      "skillName6",
+      "records\\skills\\monster skills\\auras\\damage_lightningbonus.dbr"
+     ]
+    ],
+    "monster_pets": []
+   },
+   {
+    "buff": "records\\skills\\monster skills\\buff_other\\drxenergyshieldbuff_aoe.dbr",
+    "sv_radius": 8.0,
+    "deliveries_all": [
+     "records\\skills\\monster skills\\buff_other\\drxenergyshield_aoe.dbr"
+    ],
+    "player_deliveries": [
+     "records\\skills\\monster skills\\buff_other\\drxenergyshield_aoe.dbr"
+    ],
+    "player_casters": [
+     [
+      "records\\skills\\soulskills\\pets\\sargoth_1.dbr",
+      "buffSelfSkillName",
+      "records\\skills\\monster skills\\buff_other\\drxenergyshield_aoe.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\sargoth_1.dbr",
+      "skillName7",
+      "records\\skills\\monster skills\\buff_other\\drxenergyshield_aoe.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\sargoth_2.dbr",
+      "buffSelfSkillName",
+      "records\\skills\\monster skills\\buff_other\\drxenergyshield_aoe.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\sargoth_2.dbr",
+      "skillName7",
+      "records\\skills\\monster skills\\buff_other\\drxenergyshield_aoe.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\sargoth_3.dbr",
+      "buffSelfSkillName",
+      "records\\skills\\monster skills\\buff_other\\drxenergyshield_aoe.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\sargoth_3.dbr",
+      "skillName7",
+      "records\\skills\\monster skills\\buff_other\\drxenergyshield_aoe.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\vort_1.dbr",
+      "buffSelfSkillName",
+      "records\\skills\\monster skills\\buff_other\\drxenergyshield_aoe.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\vort_1.dbr",
+      "skillName7",
+      "records\\skills\\monster skills\\buff_other\\drxenergyshield_aoe.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\vort_2.dbr",
+      "buffSelfSkillName",
+      "records\\skills\\monster skills\\buff_other\\drxenergyshield_aoe.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\vort_2.dbr",
+      "skillName7",
+      "records\\skills\\monster skills\\buff_other\\drxenergyshield_aoe.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\vort_3.dbr",
+      "buffSelfSkillName",
+      "records\\skills\\monster skills\\buff_other\\drxenergyshield_aoe.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\vort_3.dbr",
+      "skillName7",
+      "records\\skills\\monster skills\\buff_other\\drxenergyshield_aoe.dbr"
+     ]
+    ],
+    "monster_pets": []
+   },
+   {
+    "buff": "records\\skills\\monster skills\\buff_other\\drxrallybuff.dbr",
+    "sv_radius": 10.0,
+    "deliveries_all": [
+     "records\\skills\\monster skills\\buff_other\\drxrally.dbr"
+    ],
+    "player_deliveries": [
+     "records\\skills\\monster skills\\buff_other\\drxrally.dbr"
+    ],
+    "player_casters": [
+     [
+      "records\\skills\\soulskills\\pets\\pygmalion_1.dbr",
+      "skillName8",
+      "records\\skills\\monster skills\\buff_other\\drxrally.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\pygmalion_1.dbr",
+      "specialAttack2SkillName",
+      "records\\skills\\monster skills\\buff_other\\drxrally.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\pygmalion_2.dbr",
+      "skillName8",
+      "records\\skills\\monster skills\\buff_other\\drxrally.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\pygmalion_2.dbr",
+      "specialAttack2SkillName",
+      "records\\skills\\monster skills\\buff_other\\drxrally.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\pygmalion_3.dbr",
+      "skillName8",
+      "records\\skills\\monster skills\\buff_other\\drxrally.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\pygmalion_3.dbr",
+      "specialAttack2SkillName",
+      "records\\skills\\monster skills\\buff_other\\drxrally.dbr"
+     ]
+    ],
+    "monster_pets": []
+   },
+   {
+    "buff": "records\\skills\\monster skills\\buffradiustoggled_speedbuff.dbr",
+    "sv_radius": 10.0,
+    "deliveries_all": [
+     "records\\skills\\monster skills\\buffradiustoggled_speed.dbr",
+     "records\\skills\\skills\\monster skills\\buffradiustoggled_speed.dbr"
+    ],
+    "player_deliveries": [
+     "records\\skills\\monster skills\\buffradiustoggled_speed.dbr"
+    ],
+    "player_casters": [
+     [
+      "records\\skills\\soulskills\\pets\\deathwalker.dbr",
+      "buffSelfSkillName",
+      "records\\skills\\monster skills\\buffradiustoggled_speed.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\deathwalker.dbr",
+      "skillName1",
+      "records\\skills\\monster skills\\buffradiustoggled_speed.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\deathwalker_1.dbr",
+      "buffSelfSkillName",
+      "records\\skills\\monster skills\\buffradiustoggled_speed.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\deathwalker_1.dbr",
+      "skillName1",
+      "records\\skills\\monster skills\\buffradiustoggled_speed.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\deathwalker_2.dbr",
+      "buffSelfSkillName",
+      "records\\skills\\monster skills\\buffradiustoggled_speed.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\deathwalker_2.dbr",
+      "skillName1",
+      "records\\skills\\monster skills\\buffradiustoggled_speed.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\deathwalker_3.dbr",
+      "buffSelfSkillName",
+      "records\\skills\\monster skills\\buffradiustoggled_speed.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\deathwalker_3.dbr",
+      "skillName1",
+      "records\\skills\\monster skills\\buffradiustoggled_speed.dbr"
+     ]
+    ],
+    "monster_pets": []
+   },
+   {
+    "buff": "records\\skills\\monster skills\\buffself_frenzyaurabuff.dbr",
+    "sv_radius": 6.0,
+    "deliveries_all": [
+     "records\\skills\\monster skills\\buffself_frenzyaura.dbr",
+     "records\\skills\\monster skills\\reptillian_shout.dbr",
+     "records\\skills\\skills\\monster skills\\buffself_frenzyaura.dbr",
+     "records\\skills\\skills\\monster skills\\reptillian_shout.dbr"
+    ],
+    "player_deliveries": [
+     "records\\skills\\monster skills\\reptillian_shout.dbr"
+    ],
+    "player_casters": [
+     [
+      "records\\skills\\soulskills\\pets\\barroc_1.dbr",
+      "buffSelfSkillName",
+      "records\\skills\\monster skills\\reptillian_shout.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\barroc_1.dbr",
+      "skillName1",
+      "records\\skills\\monster skills\\reptillian_shout.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\barroc_2.dbr",
+      "buffSelfSkillName",
+      "records\\skills\\monster skills\\reptillian_shout.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\barroc_2.dbr",
+      "skillName1",
+      "records\\skills\\monster skills\\reptillian_shout.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\barroc_28.dbr",
+      "buffSelfSkillName",
+      "records\\skills\\monster skills\\reptillian_shout.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\barroc_28.dbr",
+      "skillName1",
+      "records\\skills\\monster skills\\reptillian_shout.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\barroc_3.dbr",
+      "buffSelfSkillName",
+      "records\\skills\\monster skills\\reptillian_shout.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\barroc_3.dbr",
+      "skillName1",
+      "records\\skills\\monster skills\\reptillian_shout.dbr"
+     ]
+    ],
+    "monster_pets": []
+   },
+   {
+    "buff": "records\\skills\\nature\\briarward_sanctuarybuff.dbr",
+    "sv_radius": 3.0,
+    "deliveries_all": [
+     "records\\skills\\nature\\briarward_sanctuary.dbr",
+     "records\\skills\\nature\\old\\briarward_sanctuary.dbr",
+     "records\\skills\\skills\\nature\\briarward_sanctuary.dbr",
+     "records\\skills\\skills\\nature\\old\\briarward_sanctuary.dbr"
+    ],
+    "player_deliveries": [
+     "records\\skills\\nature\\briarward_sanctuary.dbr"
+    ],
+    "player_casters": [
+     [
+      "records\\skills\\item skills\\pets\\moss_elemental_1.dbr",
+      "skillName4",
+      "records\\skills\\nature\\briarward_sanctuary.dbr"
+     ],
+     [
+      "records\\skills\\item skills\\pets\\moss_elemental_2.dbr",
+      "skillName4",
+      "records\\skills\\nature\\briarward_sanctuary.dbr"
+     ],
+     [
+      "records\\skills\\item skills\\pets\\moss_elemental_3.dbr",
+      "skillName4",
+      "records\\skills\\nature\\briarward_sanctuary.dbr"
+     ],
+     [
+      "records\\skills\\item skills\\pets\\moss_elemental_35.dbr",
+      "skillName4",
+      "records\\skills\\nature\\briarward_sanctuary.dbr"
+     ]
+    ],
+    "monster_pets": []
+   },
+   {
+    "buff": "records\\skills\\nature\\heartofoakbuff.dbr",
+    "sv_radius": 18.0,
+    "deliveries_all": [
+     "records\\skills\\nature\\heartofoak.dbr",
+     "records\\skills\\skills\\nature\\heartofoak.dbr"
+    ],
+    "player_deliveries": [
+     "records\\skills\\nature\\heartofoak.dbr"
+    ],
+    "player_casters": [
+     [
+      "records\\skills\\soulskills\\pets\\bloodtoxeus_1.dbr",
+      "buffSelf2SkillName",
+      "records\\skills\\nature\\heartofoak.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\bloodtoxeus_2.dbr",
+      "buffSelf2SkillName",
+      "records\\skills\\nature\\heartofoak.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\bloodtoxeus_3.dbr",
+      "buffSelf2SkillName",
+      "records\\skills\\nature\\heartofoak.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\boneash_1.dbr",
+      "buffSelf2SkillName",
+      "records\\skills\\nature\\heartofoak.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\boneash_2.dbr",
+      "buffSelf2SkillName",
+      "records\\skills\\nature\\heartofoak.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\boneash_3.dbr",
+      "buffSelf2SkillName",
+      "records\\skills\\nature\\heartofoak.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\broodmother_wyrmling_1.dbr",
+      "skillName3",
+      "records\\skills\\nature\\heartofoak.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\broodmother_wyrmling_2.dbr",
+      "skillName3",
+      "records\\skills\\nature\\heartofoak.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\broodmother_wyrmling_3.dbr",
+      "skillName3",
+      "records\\skills\\nature\\heartofoak.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\bwpriest_attendant_1.dbr",
+      "skillName3",
+      "records\\skills\\nature\\heartofoak.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\bwpriest_attendant_2.dbr",
+      "skillName3",
+      "records\\skills\\nature\\heartofoak.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\bwpriest_attendant_3.dbr",
+      "skillName3",
+      "records\\skills\\nature\\heartofoak.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\lyialeafsong_1.dbr",
+      "buffSelf2SkillName",
+      "records\\skills\\nature\\heartofoak.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\lyialeafsong_1.dbr",
+      "skillName3",
+      "records\\skills\\nature\\heartofoak.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\lyialeafsong_18.dbr",
+      "initialSkillName",
+      "records\\skills\\nature\\heartofoak.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\lyialeafsong_18.dbr",
+      "skillName3",
+      "records\\skills\\nature\\heartofoak.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\lyialeafsong_2.dbr",
+      "buffSelf2SkillName",
+      "records\\skills\\nature\\heartofoak.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\lyialeafsong_2.dbr",
+      "skillName3",
+      "records\\skills\\nature\\heartofoak.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\lyialeafsong_3.dbr",
+      "buffSelf2SkillName",
+      "records\\skills\\nature\\heartofoak.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\lyialeafsong_3.dbr",
+      "skillName3",
+      "records\\skills\\nature\\heartofoak.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\narok_1.dbr",
+      "buffSelf2SkillName",
+      "records\\skills\\nature\\heartofoak.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\narok_2.dbr",
+      "buffSelf2SkillName",
+      "records\\skills\\nature\\heartofoak.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\narok_3.dbr",
+      "buffSelf2SkillName",
+      "records\\skills\\nature\\heartofoak.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\pharaohguard_1.dbr",
+      "buffSelf2SkillName",
+      "records\\skills\\nature\\heartofoak.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\pharaohguard_1.dbr",
+      "skillName3",
+      "records\\skills\\nature\\heartofoak.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\pharaohguard_2.dbr",
+      "buffSelf2SkillName",
+      "records\\skills\\nature\\heartofoak.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\pharaohguard_2.dbr",
+      "skillName3",
+      "records\\skills\\nature\\heartofoak.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\pharaohguard_3.dbr",
+      "buffSelf2SkillName",
+      "records\\skills\\nature\\heartofoak.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\pharaohguard_3.dbr",
+      "skillName3",
+      "records\\skills\\nature\\heartofoak.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\voranthys_1.dbr",
+      "skillName3",
+      "records\\skills\\nature\\heartofoak.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\voranthys_2.dbr",
+      "skillName3",
+      "records\\skills\\nature\\heartofoak.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\voranthys_3.dbr",
+      "skillName3",
+      "records\\skills\\nature\\heartofoak.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\vort_1.dbr",
+      "buffSelf2SkillName",
+      "records\\skills\\nature\\heartofoak.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\vort_2.dbr",
+      "buffSelf2SkillName",
+      "records\\skills\\nature\\heartofoak.dbr"
+     ],
+     [
+      "records\\skills\\soulskills\\pets\\vort_3.dbr",
+      "buffSelf2SkillName",
+      "records\\skills\\nature\\heartofoak.dbr"
+     ]
+    ],
+    "monster_pets": []
+   },
+   {
+    "buff": "records\\skills\\sv\\shodema\\shodema_healbuff.dbr",
+    "sv_radius": 4.0,
+    "deliveries_all": [
+     "records\\skills\\sv\\shodema\\shodema_heal.dbr"
+    ],
+    "player_deliveries": [
+     "records\\skills\\sv\\shodema\\shodema_heal.dbr"
+    ],
+    "player_casters": [
+     [
+      "records\\skills\\sv\\shodema\\shodema_healcaster_1_soul.dbr",
+      "initialSkillName",
+      "records\\skills\\sv\\shodema\\shodema_heal.dbr"
+     ],
+     [
+      "records\\skills\\sv\\shodema\\shodema_healcaster_1_soul.dbr",
+      "specialAttackSkillName",
+      "records\\skills\\sv\\shodema\\shodema_heal.dbr"
+     ],
+     [
+      "records\\skills\\sv\\shodema\\shodema_healcaster_2_soul.dbr",
+      "initialSkillName",
+      "records\\skills\\sv\\shodema\\shodema_heal.dbr"
+     ],
+     [
+      "records\\skills\\sv\\shodema\\shodema_healcaster_2_soul.dbr",
+      "specialAttackSkillName",
+      "records\\skills\\sv\\shodema\\shodema_heal.dbr"
+     ],
+     [
+      "records\\skills\\sv\\shodema\\shodema_healcaster_3_soul.dbr",
+      "initialSkillName",
+      "records\\skills\\sv\\shodema\\shodema_heal.dbr"
+     ],
+     [
+      "records\\skills\\sv\\shodema\\shodema_healcaster_3_soul.dbr",
+      "specialAttackSkillName",
+      "records\\skills\\sv\\shodema\\shodema_heal.dbr"
+     ]
+    ],
+    "monster_pets": [
+     [
+      "records\\skills\\monster skills\\summoning_pets\\pets\\shodema_healcaster.dbr",
+      "initialSkillName",
+      "records\\skills\\sv\\shodema\\shodema_heal.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\summoning_pets\\pets\\shodema_healcaster.dbr",
+      "skillName2",
+      "records\\skills\\sv\\shodema\\shodema_heal.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\summoning_pets\\pets\\shodema_healcaster.dbr",
+      "specialAttackSkillName",
+      "records\\skills\\sv\\shodema\\shodema_heal.dbr"
+     ],
+     [
+      "records\\skills\\sv\\shodema\\shodema_healcaster.dbr",
+      "initialSkillName",
+      "records\\skills\\sv\\shodema\\shodema_heal.dbr"
+     ],
+     [
+      "records\\skills\\sv\\shodema\\shodema_healcaster.dbr",
+      "skillName2",
+      "records\\skills\\sv\\shodema\\shodema_heal.dbr"
+     ],
+     [
+      "records\\skills\\sv\\shodema\\shodema_healcaster.dbr",
+      "specialAttackSkillName",
+      "records\\skills\\sv\\shodema\\shodema_heal.dbr"
+     ],
+     [
+      "records\\skills\\sv\\shodema\\shodema_healcaster_old.dbr",
+      "chainInitialSkill",
+      "records\\skills\\sv\\shodema\\shodema_heal.dbr"
+     ],
+     [
+      "records\\skills\\sv\\shodema\\shodema_healcaster_old.dbr",
+      "initialSkillName",
+      "records\\skills\\sv\\shodema\\shodema_heal.dbr"
+     ],
+     [
+      "records\\skills\\sv\\shodema\\shodema_healcaster_old.dbr",
+      "skillName2",
+      "records\\skills\\sv\\shodema\\shodema_heal.dbr"
+     ]
+    ]
+   },
+   {
+    "buff": "records\\skills\\warfare\\battlestandard_petskill_defaultbuff.dbr",
+    "sv_radius": 12.0,
+    "deliveries_all": [
+     "records\\skills\\skills\\warfare\\battlestandard_petskill_default.dbr",
+     "records\\skills\\skills\\warfare\\old\\battlestandard_petskill_default.dbr",
+     "records\\skills\\warfare\\battlestandard_petskill_default.dbr",
+     "records\\skills\\warfare\\old\\battlestandard_petskill_default.dbr"
+    ],
+    "player_deliveries": [
+     "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+    ],
+    "player_casters": [
+     [
+      "records\\skills\\skills\\warfare\\pets\\battlestandard_01.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\warfare\\pets\\battlestandard_01.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\warfare\\pets\\battlestandard_02.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\warfare\\pets\\battlestandard_02.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\warfare\\pets\\battlestandard_03.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\warfare\\pets\\battlestandard_03.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\warfare\\pets\\battlestandard_04.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\warfare\\pets\\battlestandard_04.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\warfare\\pets\\battlestandard_05.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\warfare\\pets\\battlestandard_05.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\warfare\\pets\\battlestandard_06.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\warfare\\pets\\battlestandard_06.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\warfare\\pets\\battlestandard_07.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\warfare\\pets\\battlestandard_07.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\warfare\\pets\\battlestandard_08.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\warfare\\pets\\battlestandard_08.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\warfare\\pets\\battlestandard_09.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\warfare\\pets\\battlestandard_09.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\warfare\\pets\\battlestandard_10.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\warfare\\pets\\battlestandard_10.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\warfare\\pets\\battlestandard_11.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\warfare\\pets\\battlestandard_11.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\warfare\\pets\\battlestandard_12.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\warfare\\pets\\battlestandard_12.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\warfare\\pets\\battlestandard_13.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\warfare\\pets\\battlestandard_13.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\warfare\\pets\\battlestandard_14.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\warfare\\pets\\battlestandard_14.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\warfare\\pets\\battlestandard_01.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\warfare\\pets\\battlestandard_01.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\warfare\\pets\\battlestandard_02.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\warfare\\pets\\battlestandard_02.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\warfare\\pets\\battlestandard_03.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\warfare\\pets\\battlestandard_03.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\warfare\\pets\\battlestandard_04.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\warfare\\pets\\battlestandard_04.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\warfare\\pets\\battlestandard_05.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\warfare\\pets\\battlestandard_05.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\warfare\\pets\\battlestandard_06.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\warfare\\pets\\battlestandard_06.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\warfare\\pets\\battlestandard_07.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\warfare\\pets\\battlestandard_07.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\warfare\\pets\\battlestandard_08.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\warfare\\pets\\battlestandard_08.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\warfare\\pets\\battlestandard_09.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\warfare\\pets\\battlestandard_09.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\warfare\\pets\\battlestandard_10.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\warfare\\pets\\battlestandard_10.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\warfare\\pets\\battlestandard_11.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\warfare\\pets\\battlestandard_11.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\warfare\\pets\\battlestandard_12.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\warfare\\pets\\battlestandard_12.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\warfare\\pets\\battlestandard_13.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\warfare\\pets\\battlestandard_13.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\warfare\\pets\\battlestandard_14.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\warfare\\pets\\battlestandard_14.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ]
+    ],
+    "monster_pets": [
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_01.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_01.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_02.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_02.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_03.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_03.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_04.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_04.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_05.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_05.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_06.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_06.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_07.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_07.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_08.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_08.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_09.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_09.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_10.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_10.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_11.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_11.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_12.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_12.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_13.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_13.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_14.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_14.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_01.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_01.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_02.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_02.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_03.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_03.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_04.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_04.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_05.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_05.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_06.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_06.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_07.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_07.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_08.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_08.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_09.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_09.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_10.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_10.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_11.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_11.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_12.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_12.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_13.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_13.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_14.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_14.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_01.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_01.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_02.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_02.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_03.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_03.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_04.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_04.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_05.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_05.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_06.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_06.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_07.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_07.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_08.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_08.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_09.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_09.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_10.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_10.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_11.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_11.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_12.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_12.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_13.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_13.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_14.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\centar_battlestandard_14.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_01.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_01.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_02.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_02.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_03.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_03.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_04.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_04.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_05.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_05.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_06.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_06.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_07.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_07.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_08.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_08.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_09.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_09.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_10.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_10.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_11.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_11.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_12.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_12.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_13.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_13.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_14.dbr",
+      "initialSkillName",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ],
+     [
+      "records\\skills\\skills\\monster skills\\drxbattlestandards\\tiger_battlestandard_14.dbr",
+      "skillName1",
+      "records\\skills\\warfare\\battlestandard_petskill_default.dbr"
+     ]
+    ]
+   },
+   {
+    "buff": "records\\xpack\\skills\\dream\\nightmare_petskill_mastermindbuff.dbr",
+    "sv_radius": 15.0,
+    "deliveries_all": [
+     "records\\xpack\\skills\\dream\\11-15-06\\nightmare_petskill_mastermind.dbr",
+     "records\\xpack\\skills\\dream\\nightmare_petskill_mastermind.dbr"
+    ],
+    "player_deliveries": [
+     "records\\xpack\\skills\\dream\\nightmare_petskill_mastermind.dbr"
+    ],
+    "player_casters": [
+     [
+      "records\\xpack\\skills\\dream\\pet\\nightmare_01.dbr",
+      "skillName1",
+      "records\\xpack\\skills\\dream\\nightmare_petskill_mastermind.dbr"
+     ],
+     [
+      "records\\xpack\\skills\\dream\\pet\\nightmare_02.dbr",
+      "skillName1",
+      "records\\xpack\\skills\\dream\\nightmare_petskill_mastermind.dbr"
+     ],
+     [
+      "records\\xpack\\skills\\dream\\pet\\nightmare_03.dbr",
+      "skillName1",
+      "records\\xpack\\skills\\dream\\nightmare_petskill_mastermind.dbr"
+     ],
+     [
+      "records\\xpack\\skills\\dream\\pet\\nightmare_04.dbr",
+      "skillName1",
+      "records\\xpack\\skills\\dream\\nightmare_petskill_mastermind.dbr"
+     ],
+     [
+      "records\\xpack\\skills\\dream\\pet\\nightmare_05.dbr",
+      "skillName1",
+      "records\\xpack\\skills\\dream\\nightmare_petskill_mastermind.dbr"
+     ],
+     [
+      "records\\xpack\\skills\\dream\\pet\\nightmare_06.dbr",
+      "skillName1",
+      "records\\xpack\\skills\\dream\\nightmare_petskill_mastermind.dbr"
+     ],
+     [
+      "records\\xpack\\skills\\dream\\pet\\nightmare_07.dbr",
+      "skillName1",
+      "records\\xpack\\skills\\dream\\nightmare_petskill_mastermind.dbr"
+     ],
+     [
+      "records\\xpack\\skills\\dream\\pet\\nightmare_08.dbr",
+      "skillName1",
+      "records\\xpack\\skills\\dream\\nightmare_petskill_mastermind.dbr"
+     ],
+     [
+      "records\\xpack\\skills\\dream\\pet\\nightmare_09.dbr",
+      "skillName1",
+      "records\\xpack\\skills\\dream\\nightmare_petskill_mastermind.dbr"
+     ],
+     [
+      "records\\xpack\\skills\\dream\\pet\\nightmare_10.dbr",
+      "skillName1",
+      "records\\xpack\\skills\\dream\\nightmare_petskill_mastermind.dbr"
+     ],
+     [
+      "records\\xpack\\skills\\dream\\pet\\nightmare_11.dbr",
+      "skillName1",
+      "records\\xpack\\skills\\dream\\nightmare_petskill_mastermind.dbr"
+     ],
+     [
+      "records\\xpack\\skills\\dream\\pet\\nightmare_12.dbr",
+      "skillName1",
+      "records\\xpack\\skills\\dream\\nightmare_petskill_mastermind.dbr"
+     ],
+     [
+      "records\\xpack\\skills\\dream\\pet\\nightmare_13.dbr",
+      "skillName1",
+      "records\\xpack\\skills\\dream\\nightmare_petskill_mastermind.dbr"
+     ],
+     [
+      "records\\xpack\\skills\\dream\\pet\\nightmare_14.dbr",
+      "skillName1",
+      "records\\xpack\\skills\\dream\\nightmare_petskill_mastermind.dbr"
+     ],
+     [
+      "records\\xpack\\skills\\dream\\pet\\nightmare_15.dbr",
+      "skillName1",
+      "records\\xpack\\skills\\dream\\nightmare_petskill_mastermind.dbr"
+     ],
+     [
+      "records\\xpack\\skills\\dream\\pet\\nightmare_16.dbr",
+      "skillName1",
+      "records\\xpack\\skills\\dream\\nightmare_petskill_mastermind.dbr"
+     ],
+     [
+      "records\\xpack\\skills\\dream\\pet\\nightmare_17.dbr",
+      "skillName1",
+      "records\\xpack\\skills\\dream\\nightmare_petskill_mastermind.dbr"
+     ],
+     [
+      "records\\xpack\\skills\\dream\\pet\\nightmare_18.dbr",
+      "skillName1",
+      "records\\xpack\\skills\\dream\\nightmare_petskill_mastermind.dbr"
+     ],
+     [
+      "records\\xpack\\skills\\dream\\pet\\nightmare_19.dbr",
+      "skillName1",
+      "records\\xpack\\skills\\dream\\nightmare_petskill_mastermind.dbr"
+     ],
+     [
+      "records\\xpack\\skills\\dream\\pet\\nightmare_20.dbr",
+      "skillName1",
+      "records\\xpack\\skills\\dream\\nightmare_petskill_mastermind.dbr"
+     ]
+    ],
+    "monster_pets": []
+   }
+  ]
+ },
+ "nat1_held_for_will": {
+  "_doc": "NAT-1 sweep 2026-12-17 (build109 candidate 79a1717c): widened records that a spawnable enemy also casts, but where the player/monster split is NOT clear-cut. Left as they are; Will decides. Exempt from the A-AURA-MON arm by name only.",
+  "records\\skills\\defensive\\battleawarenessbuff.dbr": "player side: soul rings (itemSkillName) + base-game item us_n_brennus; 25 spawnable enemy casters incl. Odin, valkyries, heroes. Repointing soul/base items is not clear-cut.",
+  "records\\skills\\defensive\\drxbattleawarenessbuff.dbr": "Defense mastery Battle Awareness (tree slot + augmentSkillName on items/souls); 2 spawnable enemies (um_hetzu_28, um_otimosstonecrusher_17). A tree slot cannot be repointed (R-26).",
+  "records\\skills\\defensive\\drxrallybuff.dbr": "Defense mastery Rally (tree slot + augments + soul itemSkillName + Shodema soul pets); 3 enemies (um_behemoth_39, um_hadronicus_44, shodema_healcaster).",
+  "records\\skills\\defensive\\rallybuff.dbr": "old Rally: base-game artifacts/items (itemSkillName, augments) + base-game pets; 21 spawnable enemies.",
+  "records\\skills\\earth\\drxfireenchantmentbuff.dbr": "Earth mastery Flame Surge/Enchantment (tree slot + 82 soul augments); 7 spawnable enemies.",
+  "records\\skills\\earth\\fireenchantmentbuff.dbr": "old Fire Enchantment: base-game items, souls, pets; about 70 spawnable enemies.",
+  "records\\skills\\hunting\\artofthehuntbuff.dbr": "Hunting data (Will hand tuning): not touched.",
+  "records\\skills\\hunting\\callofthehuntbuff.dbr": "Hunting data (Will hand tuning): not touched.",
+  "records\\skills\\hunting\\drxartofthehuntbuff.dbr": "Hunting data (Will hand tuning): not touched.",
+  "records\\skills\\monster skills\\buff_self\\monster_callofthehuntbuff.dbr": "player side is a base-game pet (xpack4 summonerstrinket_mummyguardian_19); a split needs an override clone of a base record. 5 spawnable enemies (pharaoh honor guard mummies).",
+  "records\\skills\\nature\\drxwolf_petskill_strengthofthepackbuff.dbr": "Nature mastery wolf pet skill (tree slot); the only enemy casters are monster-summoned wolves (Pet class, e.g. kartones/dayria wolves).",
+  "records\\skills\\spirit\\darkcovenantbuff.dbr": "old Dark Covenant: base-game item (augment); 3 spawnable enemies (base-game records).",
+  "records\\skills\\stealth\\bladehoningbuff.dbr": "Occult data (Will hand tuning): not touched.",
+  "records\\skills\\stealth\\drxbladehoningbuff.dbr": "Occult Shadow Link (Will-mandated widening); Occult data: not touched.",
+  "records\\skills\\stealth\\drxpet\\drx_stalker_skills\\skill_shadowformbuff.dbr": "Occult pet data: not touched; enemy side is a monster-summoned shadow stalker (Pet class).",
+  "records\\xpack\\skills\\dream\\drxtranceofconvalescencebuff.dbr": "Dream mastery Trance of Convalescence (tree slot + augments); 1 spawnable enemy.",
+  "records\\xpack\\skills\\dream\\tranceofempathybuff.dbr": "old Trance of Empathy: base-game item (augment); 2 spawnable enemies.",
+  "records\\drxcreatures\\bloodwitch\\skills\\disciple_aura_buff.dbr": "no real player caster found (only via the Pandora box monster generator); 4 spawnable enemies (c_disciple_39/41/42, svc_leinth_guard_disciple). Widened for nobody on the player side.",
+  "records\\drxcreatures\\drxdishonorguard\\skills\\gigantes_healthregenaurabuff.dbr": "no real player caster found (only via the Pandora box monster generator); 1 spawnable enemy (anapaest_45).",
+  "records\\xpack\\skills\\monsterskills\\buffs and healing\\ascacophus_roarbuff.dbr": "no real player caster found (only via the Pandora box monster generator); 9 spawnable enemies (ascacophus, bramblehorn, Medea sentinels)."
+ },
+ "nat1_unspawned_monster_casters": {
+  "_doc": "Monster/Boss-class casters of a widened record that no map, quest or proxy spawns (reference scan of Levels.arc + Quests.arc + the proxy/pool/summon chain, build109 candidate). The A-AURA-MON arm accepts exactly these; any other Monster caster of a widened record not held for Will fails the build.",
+  "records\\skills\\nature\\drxheartofoakbuff.dbr": [
+   "records\\xpack\\creatures\\monster\\epiales\\epiales_overlord_45.dbr"
+  ],
+  "records\\skills\\stealth\\drxpet\\drx_demon_regen_buff.dbr": [
+   "records\\skills\\skills\\stealth\\drxbackup\\copy of drx_shadowdemon_01.dbr",
+   "records\\skills\\skills\\stealth\\drxbackup\\copy of drx_shadowdemon_02.dbr",
+   "records\\skills\\skills\\stealth\\drxbackup\\copy of drx_shadowdemon_03.dbr",
+   "records\\skills\\skills\\stealth\\drxbackup\\copy of drx_shadowdemon_04.dbr",
+   "records\\skills\\skills\\stealth\\drxbackup\\copy of drx_shadowdemon_05.dbr",
+   "records\\skills\\skills\\stealth\\drxbackup\\copy of drx_shadowdemon_06.dbr",
+   "records\\skills\\stealth\\drxbackup\\copy of drx_shadowdemon_01.dbr",
+   "records\\skills\\stealth\\drxbackup\\copy of drx_shadowdemon_02.dbr",
+   "records\\skills\\stealth\\drxbackup\\copy of drx_shadowdemon_03.dbr",
+   "records\\skills\\stealth\\drxbackup\\copy of drx_shadowdemon_04.dbr",
+   "records\\skills\\stealth\\drxbackup\\copy of drx_shadowdemon_05.dbr",
+   "records\\skills\\stealth\\drxbackup\\copy of drx_shadowdemon_06.dbr"
+  ]
+ }
 }
