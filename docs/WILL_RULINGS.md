@@ -10552,7 +10552,7 @@ Nothing in build108 was seen in game. Until the orchestrator uploads it, build10
 
 ## R-268 [2026-12-16] PENDING (build109; planned, nothing built) - WILL'S FOUR ANSWERS OF 2026-12-16: HEAT SHIELD AND ENERGY SHIELD RECHARGE 90 TO 60 SECONDS AND DARK COVENANT 100 TO 80; THE DARKLINGS LINK ATTACK TURNED ON, 3 TO 5 CASTS PER DEMON; MASTERY LEVELS 41 TO 72 ADD ATTRIBUTES, LIFE AND MANA AT THE LEVEL 1 TO 40 RATE; THE BUILD107 AND BUILD108 NAMED DEFAULTS STAY LIVE FOR HIS TEST, NOT APPROVED
 
-**STATUS (2026-12-16): PENDING; PLANNED FOR BUILD109, NOTHING BUILT.** Work runs on branch `feat/b109-will-1216` (manual worktree `.claude/worktrees/wt-b109`, cut from `main` `6b6f5b0` = build108 as shipped, tag `build108-ship` = `origin/main`). The commit that adds this ruling is docs only: no record changed, no arz or Text.arc built, nothing vetted, nothing on DEV or Steam, nothing seen in game. Record: `docs/BACKLOG.md` BUILD109 PLAN block (`BL-R268-RECHARGE-1`, `BL-R268-LINK-1`, `BL-R268-GROWTH-1`). The heading above is to be kept byte-for-byte once on `origin/main` (`tools/gate_ruling_ids.py` A2); later status goes on this line.
+**STATUS (2026-12-17): INTEGRATED ON `feat/b109-will-1216`, BEING BUILT, NOT SHIPPED (this label read PENDING; PLANNED FOR BUILD109, NOTHING BUILT until the integration).** [**2026-12-17: BUILD109 INTEGRATED ON THE BRANCH, BEING BUILT, NOT SHIPPED.** The three vetted lanes are merged with `--no-ff` (recharge `238300d`, link `ab9d6cd`, growth `0de835c`) plus the integrator wiring (`398b910` registry, `faae453` golden, `781b2e0` gate runner and build call, `af69b4c` push gate 5/5). No cold build of `af69b4c` finished; build109 also takes the Earth mastery speed fix (R-269, branch `feat/b109-earthspeed`, being built and vetted), and its cold builds are the build109 builds. The integrator's fast pre-proof (the three modules applied to the build108 arz, `local/b109/i/pre.arz`) gave 0 added, 0 removed, 27 records, 67 fields against build108 (section AS IMPLEMENTED below). Link attack: 3 to 4 casts from a full pool at cost 21 (the orchestrator's NAMED DEFAULT, which Will let stand for testing); the demons' own Overflow aura refills mana, so it recurs about every 12 s (Will's pick of 2026-12-17, "Every 12 s (Recommended)"); tier 20 range now any range (Will's pick of 2026-12-17, "Any range (Recommended)"). Hunting mana extended to 288 at mastery level 72 (Will's pick of 2026-12-17, "Extend to 288 (Recommended)"). NOT vetted as an integration yet (nor are the two amendment commits `cfe3cde` and `e43497f`), NOT on `main`, NOT on DEV, NOT on Steam; nothing seen in game. Record: `docs/BACKLOG.md` BUILD109 INTEGRATION block. The STATUS text that follows was true when written.] Work runs on branch `feat/b109-will-1216` (manual worktree `.claude/worktrees/wt-b109`, cut from `main` `6b6f5b0` = build108 as shipped, tag `build108-ship` = `origin/main`). The commit that adds this ruling is docs only: no record changed, no arz or Text.arc built, nothing vetted, nothing on DEV or Steam, nothing seen in game. Record: `docs/BACKLOG.md` BUILD109 PLAN block (`BL-R268-RECHARGE-1`, `BL-R268-LINK-1`, `BL-R268-GROWTH-1`). The heading above is to be kept byte-for-byte once on `origin/main` (`tools/gate_ruling_ids.py` A2); later status goes on this line.
 
 **ORIGIN (Will, verbatim):** his four answers in the question dialog on 2026-12-16 (evening, Pacific), right after build108 shipped. The questions and the options below are the orchestrator's words, exactly as put to him; the answers are Will's, verbatim, typos included. An option label he picked is his answer; free text he typed is quoted exactly. Source: `local/b109/WILL_ANSWERS_1216.md` (gitignored).
 
@@ -10621,3 +10621,79 @@ Will's answer (free text, verbatim):
   4. How a recharge is written if the record holds a per-level array rather than one value.
   5. The tooltip and display side of all three changes (for example `tools/patches/recharge_display.py`, and any text that states a recharge, the link attack cost or the growth), and the gate that covers each newly live behaviour (the link attack becomes castable: a player-visible surface).
 - **WHAT THIS RULING DOES NOT DECIDE:** any other recharge (the other 22 stay); any other balance number; the Darklings lineage quirks (QUESTIONS FOR WILL question 12) or any other of the 14 questions not named above; approval of any named default of R-264 to R-267; when build109 ships.
+
+**ORIGIN ADDITION (2026-12-17, Will, verbatim):** three questions put to him in the question dialog after the build109 research corrected what he had been told on 2026-12-16 (asked the night of 2026-12-16, answered 2026-12-17), and his chat message of 2026-12-17. The questions and options are the orchestrator's words exactly as put to him; the picks and the message are Will's, verbatim. Source: `local/b109/WILL_ANSWERS_1217.md` (gitignored).
+
+**Question 1 (header: Link attack), as asked:** "Correction: Darklings refill their own mana (I told you they don't), so a mana cost cannot stop the link attack after 3 to 5 casts. As built it costs 21 mana and fires about every 12 seconds while a demon lives. How often should it fire?"
+
+Options offered:
+- "Every 12 s (Recommended)": "Ship it as built so you can test it. Changing it later is one number."
+- "Rarer: every 30 s": "About 2 casts a minute per demon."
+- "Rarer: every 60 s": "About 1 cast a minute per demon."
+
+Will's answer (he picked the option):
+
+> (2026-12-17) "Every 12 s (Recommended)"
+
+**Question 2 (header: Lvl 20 range), as asked:** "At Darklings skill level 20, Soulvizier set the link attack to fire only at enemies 8 to 15 meters away, so a demon fighting in melee may rarely use it. Skill levels 7 to 19 do not have that setting. Change level 20?"
+
+Options offered:
+- "Any range (Recommended)": "At skill level 20 the demon can fire it at any distance, like the lower levels."
+- "Leave long range only": "Keep Soulvizier's setting: only at 8 to 15 meters."
+
+Will's answer (he picked the option):
+
+> (2026-12-17) "Any range (Recommended)"
+
+**Question 3 (header: Hunting mana), as asked:** "In July you gave Hunting a small mana pool 'capping at 160'. Extending mastery levels 41 to 72 at the same rate takes Hunting mana to 288 at level 72. Which do you want?"
+
+Options offered:
+- "Extend to 288 (Recommended)": "Hunting mana keeps growing like every other stat on the nine masteries."
+- "Keep the 160 cap": "Hunting mana stops at 160; its Strength, Dexterity and Life still grow."
+
+Will's answer (he picked the option):
+
+> (2026-12-17) "Extend to 288 (Recommended)"
+
+**Will's chat message of 2026-12-17 (verbatim):**
+
+> (2026-12-17) "im about to play get the game built and shipped to steam"
+
+- **DECIDED BY WILL on 2026-12-17:** the link attack's cadence of about every 12 seconds (question 1); skill level 20 of Darklings fires the link attack at any range (question 2); Hunting mana extended to 288 at mastery level 72, 160 at level 40 unchanged (question 3); build109 is to be built and shipped to Steam (the message).
+- **THE ORCHESTRATOR'S READING (not Will's words):** the mana cost of 21 was stated in question 1 and he let it stand for testing; the number itself stays the orchestrator's NAMED DEFAULT (ND-B1). Question 2 sets tier 20 `specialAttackRange` from `LongRange` to the template's any-range value `AnyRange`; tiers 7 to 19 keep no such field (what an absent field means in the engine is read from the template picklist, not checked in game). Question 3 updates his July wording "capping at 160" for levels above 40 only. The message is his order to build and ship build109; it does not approve any named default, and the ship under ND-S1 (the standing order) does not apply.
+
+**AS IMPLEMENTED (build109, integrated 2026-12-17 on `feat/b109-will-1216` at `af69b4c`; being built, not yet vetted as an integration, not shipped, nothing seen in game):** record diff against build108 `6c2f73e13582644d92e2a84ce3156c85` on the integrator's fast pre-proof arz (`local/b109/i/pre.arz`, the three modules applied in REGISTRY order): 0 added, 0 removed, 27 records modified, 67 fields. With the Earth fix (R-269) the expected build109 diff is 27 records and 71 fields (four more fields on `drxearthmastery`, already one of the 27); no cold build has confirmed it yet. Text.arc unchanged (`c280c57db1c47ff21744eb0b16912a5c`).
+- **A. Recharges (question 1 of 2026-12-16), 3 records, 3 fields, module `tools/patches/recharge_r268.py`, gate `tools/gate_recharge_r268.py` (R1..R4):** `records\skills\earth\drxheatshieldbuff.dbr` and `records\skills\storm\drxenergyshieldbuff.dbr` `skillCooldownTime` [90.0] -> [60.0]; `records\skills\spirit\drxdarkcovenantbuff.dbr` [100.0] -> [80.0]. One value each, the same at every skill level (ND-A1). Items and souls that grant these same records get the same recharge (ND-A2: 16 grants on live items and souls plus 2 test-folder soul copies).
+- **B. Darklings link attack (question 2 of 2026-12-16, questions 1 and 2 of 2026-12-17), 15 records, 29 fields, module `tools/patches/darklings_link_r268.py`, gate `tools/gate_darklings_link.py` (K1..K5):** `records\skills\stealth\drxpet\drx_demon_link_attack.dbr` `skillManaCost` [80000.0] -> [21.0] (ND-B1); `drx_shadowdemon_07..19` `skillName9` and `specialAttackSkillName` repointed from SV's switched-off `xxxdrx_demon_link_attack.dbr` to the real `drx_demon_link_attack.dbr` (ND-B3); `drx_shadowdemon_20` `skillName9` repointed the same way and `specialAttackRange` ['LongRange'] -> ['AnyRange'] (Will, question 2 of 2026-12-17). From full mana a demon affords 3 casts at skill levels 7 to 13 and 4 at 14 to 20 (pools 63 to 102 mana); with Dark Covenant's 15 percent cost cut 4 at 10 to 13 and 5 at 16 to 20. The demons' own Overflow aura refills about 3.7 to 9.8 mana per second, so in a long fight the attack recurs about every 12 seconds (its existing 12 s recharge, unchanged; Will's pick). Recharge 12 s, delay 6, chance 100, damage, decay, the 3 s sleep and Overflow are unchanged (ND-B6). Tiers 1 to 6 get no link attack (ND-B4). The behaviour gate's stale B4 exception is deleted; B5 stays (ND-B7).
+- **C. Mastery growth (question 3 of 2026-12-16 and question 3 of 2026-12-17), 9 records, 35 fields, module `tools/patches/mastery_growth_r268.py`, gate `tools/gate_mastery_growth.py` (G0..G5):** the 35 non-zero Strength, Dexterity, Intelligence, Life and Mana ladders of the nine Soulvizier masteries go from 40 values (39 for Nature Dexterity) to 72 by rule P (value at 40+k = value at 40 + value at k, float32; ND-C1). Examples at level 72: Warfare 144 Strength, 144 Dexterity, 2880 Life; Defense 3600 Life; Storm 1584 Mana. Nature Dexterity is held at 60 at level 40 and reaches 108 at 72 (ND-C2). Hunting Mana is 160 at level 40 (unchanged) and 288 at 72 (Will, question 3 of 2026-12-17). Runemaster and Neidan are unchanged (ND-C5).
+- **Golden (`tools/occult_hunting_golden.json`):** 28 link objects (the 27 repoints and tier 20 `specialAttackRange`, basis WILL), 8 new growth objects and 1 replaced (Hunting `characterMana`, basis WILL, now 72 values); values generated with `value_at(capture(...))`; the rest of the file byte-identical by the round-trip proof.
+- **Gates wired:** `tools/gate_r268.py` runs the three gates; `tools/build_svc_database.py` calls it unconditionally after the A9/A9b/B107 block and before A7 (K5 only when the game dir and the mod Resources exist; `R-268 K5 link assets` is named under `SVC_REQUIRE_GATES=1`); `scripts/upload_workshop.ps1` push gate 5/5 runs it against the DIST pair.
+- **Question 4 of 2026-12-16:** the build107 and build108 named defaults stay live for Will's test; NOT approved; still NAMED DEFAULTS; the orchestrator explained each in chat on 2026-12-16. Build109 changes none of them.
+
+**NAMED DEFAULTS TAKEN (the orchestrator's, PLAN ids, each with its way back; Will's picks marked as his):**
+- ND-A1, flat recharge values (60.0, 60.0, 80.0, one value at every level): the orchestrator's. Way back: change the three values in `tools/patches/recharge_r268.py` and the pins in `tools/gate_recharge_r268.py`.
+- ND-A2, items and souls share the buff records and get the shorter recharge: the orchestrator's. Way back: clone the three buffs for the tree only and repoint the three wrappers (adds records; needs a ruling).
+- ND-A3, placement after `recharge_display` and a standalone gate: the orchestrator's. Way back: fold the gate into `gate_mastery_behaviour` as B8.
+- ND-B1, link attack cost 21: the orchestrator's number; the question of 2026-12-17 stated it and Will let it stand for testing. Way back: one module constant plus the K2 pins.
+- ND-B2, cadence: about every 12 s is WILL'S PICK of 2026-12-17 ("Every 12 s (Recommended)"). The reading of "3-5 times max" as casts from a full pool stays the orchestrator's. Way back: raise `drx_demon_link_attack` `skillCooldownTime` (one constant plus the K3 pin).
+- ND-B3, switch on by repointing to the real record, no record created or renamed: the orchestrator's. Way back: set the 27 fields back to the xxx path.
+- ND-B4, tiers 1 to 6 keep no link attack: the orchestrator's. Way back: add the fields on 1 to 6 later.
+- ND-B5, tier 20 range: withdrawn by the plan, then decided by WILL on 2026-12-17 ("Any range (Recommended)"): `AnyRange`. `BL-R268-LINK-2` is not opened. Way back: `RANGE20_NEW` back to `LongRange` in the module and the K4 pin.
+- ND-B6, all other link attack values unchanged: the orchestrator's. Way back: one module constant each.
+- ND-B7, the stale B4 exception deleted, B5 and SV's xxx sound switch-offs kept: the orchestrator's. Way back: repoint the three sound fields and delete B5 in the same commit.
+- ND-B8 / ND-G1, no Text.arc change: the orchestrator's. Way back: a text clause with its own golden tag override.
+- ND-B9, the dead duplicate tree under `records\skills\skills\stealth\drxpet\` untouched: the orchestrator's.
+- ND-C1, rule P for "same rate": the orchestrator's. Way back: rule L, one function in the module and the gate.
+- ND-C2, the Nature Dexterity level 40 hold at 60: the orchestrator's. Way back: repair SV's missing 50 at level 33 instead.
+- ND-C3, scope (the 35 non-zero flat ladders, to 72, no new attributes): the orchestrator's. Way back: a module constant.
+- ND-C4, Hunting mana past 160: WILL'S PICK of 2026-12-17 ("Extend to 288 (Recommended)"). Way back: exclude `drxhuntingmastery` `characterMana` from the module SPEC and the gate and restore the 40-value golden override.
+- ND-C5, Runemaster and Neidan not extended: the orchestrator's.
+- ND-G2, golden admission by override objects only: the orchestrator's. Way back: delete the objects.
+- ND-G3, one runner `tools/gate_r268.py` in the build and as push gate 5/5: the orchestrator's. Way back: remove the runner call; each module's verify() still runs in the build.
+- ND-S1, shipping with open questions under the standing order: does NOT apply; Will's message of 2026-12-17 orders the ship and Q-LINK and Q-HUNTMANA are answered.
+
+**CORRECTIONS TO WHAT WILL WAS TOLD ON 2026-12-16 (checked against build108 `6c2f73e1` by the build109 research; the first was put to him in question 1 of 2026-12-17):**
+1. Link attack: "no regeneration" was wrong. Every Darkling switches on its own Overflow aura on summon (+1.0 to +4.0 mana per second and +31 to +145 percent mana regeneration; about 3.7 mana per second at tier 7 and 9.8 at tier 20), so no mana cost can stop the attack after 3 to 5 casts. Only skill levels 7 to 20 have the attack, so the pool is 63 to 102 mana, not 45 to 102. Each hit also puts the target to sleep for 3 s. The "0 regen" claim came from the pet record's own regeneration field, which the aura adds to.
+2. Recharges: the base game's 60 s belongs to a different kind of shield (100 s duration, percentage absorption); ours are Soulvizier's flat damage pools with no duration, so 60 s matches the base game's recharge time, not how the shield plays. Dark Covenant's 80 s is a like-for-like match. 16 item and soul grants share the records and recharge faster too. SVAERA ramps both shields per level from 90 at level 1 to 60 at level 16.
+3. Mastery levels 41 to 72: Nature Dexterity has 39 values, not 40 (Soulvizier skipped the 50 at level 33). 11 of the 35 ladders rise in alternating steps; "same rate" repeats the exact steps. At level 72 every affected stat is 1.8 times its level 40 value (for example Defense Life 2000 -> 3600). Not known: whether +mastery items can push a mastery past 72.
+4. Not changed: the mod's game-engine records do not set the player recharge-reduction cap (80 in the base game), so the effective cap in the mod is unknown (registered as a debt).

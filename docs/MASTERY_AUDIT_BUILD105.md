@@ -338,6 +338,7 @@ Fields per issue: mastery and skill; what is wrong; what the player sees (inferr
 - **Verdict / severity:** CONFIRMED, P3.
 - **Options for Will (a design call):** leave SV's design as it is (no change), or extend the ladders past 40. Example record: `drxwarfaremastery.dbr` `skillMaxLevel` 72, `characterStrength` 40 values (2..80).
 - **Sources:** BEHAVIOUR-20. **Related:** `BL-AUDIT105-37` (the golden half).
+- **2026-12-17 (build109, integrated, not shipped):** Will answered "Extend at same rate" (R-268 C, 2026-12-16): the ladders of these seven masteries now run to 72 by rule P (the orchestrator's NAMED DEFAULT ND-C1); Nature Dexterity is held at 60 at level 40 (ND-C2). Not seen in game.
 
 ### 4C. GOLDEN REPORT ONLY (14) - Occult and Hunting, Will's hand tuning; nothing here is to be changed without his word
 
@@ -364,9 +365,11 @@ Fields per issue: mastery and skill; what is wrong; what the player sees (inferr
 
 #### BL-AUDIT105-36 (C, P3) Occult - Darklings from level 7 never use their link attack
 - `drx_shadowdemon_07..20` `skillName9` (07-20) and `specialAttackSkillName` (07-19, chance 100) point at `records\skills\stealth\drxpet\xxxdrx_demon_link_attack.dbr` ("xxx" is SV's switch-off prefix; that record does not exist); the real `drx_demon_link_attack.dbr` (`Skill_AttackSpellChaos`) exists. Same in SV 0.98i, 0.9 and 0.4.1. **Player sees:** demons summoned at skill level 7 or higher never use their link attack. **Verdict:** the verifier's own finding, P3. **If Will wants it:** R-26 (4) encourages re-enabling disabled original content (as Wave 2 did for the Liche King "xxx" summons), but in Occult it is his call. **Sources:** LINEAGE-V3.
+- **2026-12-17 (build109, integrated, not shipped):** Will turned it on (R-268 B, 2026-12-16): tiers 07..20 now name the real `drx_demon_link_attack.dbr`, cost 80000 -> 21 (the orchestrator's NAMED DEFAULT), tier 20 any range (Will 2026-12-17). **Correction:** the "no regeneration" (0 regen) statement made about the Darklings in `BL-R266-GOLDEN-1`, the build107 QUESTIONS FOR WILL item 11 and the 2026-12-16 dialog was wrong: it read only the pet record's own regeneration field. Every Darkling switches on its own Overflow aura on summon (+1.0 to +4.0 mana per second, +31 to +145 percent regeneration; about 3.7 to 9.8 mana per second), and the attack exists only from tier 7 (pools 63 to 102 mana, not 45 to 102). Not seen in game.
 
 #### BL-AUDIT105-37 (C, P3) Occult and Hunting - mastery points 41 to 72 add no attributes, life or mana
 - `drxstealthmastery.dbr`, `drxhuntingmastery.dbr`: `skillMaxLevel` 72, attribute / life / mana ladders 40 values (Occult identical to SV; Hunting's `characterMana` edited by the mod, kept at 40). **Player sees:** as `BL-AUDIT105-28`. **Verdict:** CONFIRMED, P3. **Sources:** BEHAVIOUR-21.
+- **2026-12-17 (build109, integrated, not shipped):** Will answered "Extend at same rate" (R-268 C): the Occult and Hunting ladders now run to 72 by rule P; Hunting `characterMana` 160 at 40 and 288 at 72 by his pick of 2026-12-17, "Extend to 288 (Recommended)". Golden overrides moved in the same build. Not seen in game.
 
 #### BL-AUDIT105-38 (C, P3) Hunting - Rapid Construction and Art of the Hunt show no recharge number
 - `records\skills\hunting\drxmonsterlure_rapidconstruction.dbr` `skillCooldownTime` -3.6 .. -19.8 (cuts Lay Trap's recharge) and `drxartofthehuntbuff.dbr` cooldown 4, neither with a stand-in. **Player sees:** Rapid Construction's tooltip cannot say how much recharge it removes. **Verdict:** the verifier's own finding, P3 (the text auditor had listed Hunting as clean). **If Will wants it:** `BL-AUDIT105-26` option 2 or 3 covers it without touching a Hunting record. **Sources:** TEXT-V3.
