@@ -12,7 +12,7 @@
     Three phases (BL-b97-DEBT-1):
       PHASE A  validation, no side effects: the change note (and the same-note guard),
                the publishedId / -Update resolution, the description, the preview.
-      PHASE B  push gates 1/4 .. 4/4 against what will ACTUALLY be uploaded.
+      PHASE B  push gates 1/5 .. 5/5 against what will ACTUALLY be uploaded.
       PHASE C  the VDF, built from the same variables, then SteamCMD (or, with
                -GatesOnly, the VDF goes to local\workshop_gatesonly.vdf and the script
                stops before SteamCMD).
@@ -98,7 +98,7 @@ function Get-NoteMd5([string]$text) {
 
 # ======================================================================================
 # PHASE A: validation, no side effects (BL-b97-DEBT-1). Everything here runs BEFORE push
-# gate 1/4, so a bad note, description or preview fails in seconds, not after the gates.
+# gate 1/5, so a bad note, description or preview fails in seconds, not after the gates.
 # ======================================================================================
 
 # A0: mode checks.
@@ -297,12 +297,15 @@ Write-Host 'Phase A (validation) PASS.' -ForegroundColor Green
 #   (4) build107 mastery behaviour gate against the DIST pair (R-265/R-266): Frost
 #       Nova's _DRX_Effects.arc, Dream Image's run clips in _DRX_Meshes.arc and the
 #       other behaviour arms must hold on what we actually upload, not only on work/.
+#   (5) build109 R-268 gates against the DIST pair (tools/gate_r268.py): the three
+#       recharges (A), the mastery growth ladders to 72 (C) and the Darklings link
+#       attack K1..K5 (B), K5 resolving the link assets from the arcs we upload.
 # ======================================================================================
 $pyExe = Join-Path $env:LOCALAPPDATA 'Programs\Python\Python312\python.exe'
 if (-not (Test-Path $pyExe)) { $pyExe = 'py' }
 $env:PYTHONIOENCODING = 'utf-8'
 
-Write-Host '=== Push-gate 1/4: dist == work for EVERY packaged file (F9, BL-R266-SHIP-2) ===' -ForegroundColor Cyan
+Write-Host '=== Push-gate 1/5: dist == work for EVERY packaged file (F9, BL-R266-SHIP-2) ===' -ForegroundColor Cyan
 $workMod = Join-Path $RepoRoot 'work\SoulvizierClassic'
 & $pyExe (Join-Path $RepoRoot 'tools\check_dist_coupling.py') --work $workMod --dist $wrapperDir
 if ($LASTEXITCODE -ne 0) {
@@ -310,7 +313,7 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
-Write-Host '=== Push-gate 2/4: contract suite against the DIST payload (F7) ===' -ForegroundColor Cyan
+Write-Host '=== Push-gate 2/5: contract suite against the DIST payload (F7) ===' -ForegroundColor Cyan
 & $pyExe (Join-Path $RepoRoot 'tools\contracts\run_contracts.py') `
     --arz (Join-Path $wrapperDir 'database\SoulvizierClassic.arz') `
     --text-arc (Join-Path $wrapperDir 'resources\Text.arc') `
@@ -323,7 +326,7 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
-Write-Host '=== Push-gate 3/4: Rune Golem render chain against the DIST pair (R-263) ===' -ForegroundColor Cyan
+Write-Host '=== Push-gate 3/5: Rune Golem render chain against the DIST pair (R-263) ===' -ForegroundColor Cyan
 $gameRoot = Require-Config 'TQAE_ROOT'
 & $pyExe (Join-Path $RepoRoot 'tools\validate_render_chain_golem.py') `
     (Join-Path $wrapperDir 'database\SoulvizierClassic.arz') `
@@ -335,7 +338,7 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
-Write-Host '=== Push-gate 4/4: mastery behaviour gate against the DIST pair (build107) ===' -ForegroundColor Cyan
+Write-Host '=== Push-gate 4/5: mastery behaviour gate against the DIST pair (build107) ===' -ForegroundColor Cyan
 & $pyExe (Join-Path $RepoRoot 'tools\gate_mastery_behaviour.py') `
     (Join-Path $wrapperDir 'database\SoulvizierClassic.arz') `
     (Join-Path $wrapperDir 'resources') `
@@ -345,7 +348,17 @@ if ($LASTEXITCODE -ne 0) {
     Write-Host 'The dist payload is missing behaviour art (_DRX_Effects.arc / _DRX_Meshes.arc) or a gate arm regressed. Re-run package_workshop.ps1.' -ForegroundColor Yellow
     exit 1
 }
-Write-Host 'Push-gates PASS (dist == work, contracts clean on dist, golem renders from dist, behaviour gate clean on dist).' -ForegroundColor Green
+Write-Host '=== Push-gate 5/5: R-268 gates against the DIST pair (build109) ===' -ForegroundColor Cyan
+& $pyExe (Join-Path $RepoRoot 'tools\gate_r268.py') `
+    (Join-Path $wrapperDir 'database\SoulvizierClassic.arz') `
+    (Join-Path $wrapperDir 'resources') `
+    $gameRoot
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "ERROR: R-268 gates FAILED against dist (exit $LASTEXITCODE), upload ABORTED." -ForegroundColor Red
+    Write-Host 'A recharge, growth or Darklings link arm regressed, or a link asset is missing from the dist arcs. Re-run package_workshop.ps1.' -ForegroundColor Yellow
+    exit 1
+}
+Write-Host 'Push-gates PASS (dist == work, contracts clean on dist, golem renders from dist, behaviour gate clean on dist, R-268 gates clean on dist).' -ForegroundColor Green
 
 # ======================================================================================
 # PHASE C: the VDF manifest, built from the variables phase A resolved.
