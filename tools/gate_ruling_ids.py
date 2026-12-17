@@ -27,9 +27,15 @@ the only place a lane ever looks. So it is checked here instead, mechanically.
 THE INVARIANT
 -------------
   A1 UNIQUE IN FILE : no ruling number appears twice as a `## R-<n>` heading.
-  A2 NO BASE CLASH  : (--vs <ref>) every ruling this branch ADDS is absent from <ref>.
+  A2 NO BASE CLASH  : (--vs <ref>) every ruling this branch ADDS is absent from <ref>,
+                      and a number both ledgers define names the SAME ruling there.
                       Renumbering after the fact is cheap; discovering the clash after
-                      the merge is not.
+                      the merge is not. Identity = the ruling number + its [date] + the
+                      heading text up to the first status word (BL-R264-DEBT-13), so a
+                      status edit (PENDING -> IMPLEMENTED) is not read as a reused
+                      number, while a different date or a different title still is.
+                      By practice the status still moves on a STATUS line under the
+                      heading, and the heading stays byte-identical.
   A3 NO LANE CLASH  : (--branches) no OTHER branch claims a number this branch adds.
                       Claims are read from both the ledger headings and the `R-<n>`
                       stamps in `tools/`, because a lane often stamps its number all
@@ -61,6 +67,17 @@ LEDGER = 'docs/WILL_RULINGS.md'
 HEADING_RE = re.compile(r'^##\s+R-(\d+)\s+\[', re.M)
 STAMP_RE = re.compile(r'\bR-(\d{3})\b')
 
+# A2 identity (BL-R264-DEBT-13). The ledger writes a ruling's status straight after its
+# date (`## R-264 [2026-12-13] PENDING (...)`, later `IMPLEMENTED (...)`), so comparing
+# the WHOLE line read every legitimate status edit as a reused number. The identity is the
+# number, the [date], and the heading text up to the first status word; when a heading
+# carries no status word at all, its whole remaining text is the title and is compared.
+PRIMARY_RE = re.compile(r'^##\s+R-(\d+)\s+\[([^\]]*)\]\s*(.*)$')
+STATUS_WORD_RE = re.compile(
+    r'\b(?:PENDING|IMPLEMENTED|IMPLEMENTATION|IN PROGRESS|IN FLIGHT|SUPERSEDED|SHIPPED|'
+    r'REOPENED|PARTIAL|PARTIALLY|DEFERRED|OPEN|CLOSED|DONE|WITHDRAWN|DISCHARGED|RETIRED|'
+    r'RESOLVED|FIXED|NOT_FIXED|REVERTED|LIVE|APPROVED|REJECTED)\b')
+
 
 # ── pure cores (negtestable without git or the filesystem) ───────────────────────────
 def duplicate_ids(text):
@@ -78,6 +95,32 @@ def heading_ids(text):
 def _added(mine, base):
     """The ruling numbers this ledger defines that the base ledger does not."""
     return heading_ids(mine) - heading_ids(base)
+
+
+def ruling_identity(heading):
+    """(number, date, title-before-status) of a primary heading line, or None."""
+    m = PRIMARY_RE.match(heading.strip())
+    if not m:
+        return None
+    rest = m.group(3)
+    s = STATUS_WORD_RE.search(rest)
+    title = rest[:s.start()] if s else rest
+    return (int(m.group(1)), m.group(2).strip(), ' '.join(title.split()))
+
+
+def identity_clashes(mine, base):
+    """A2 pure core: [(id, here-heading, base-heading)] for every number both ledgers
+    define as a primary heading whose identity differs."""
+    out = []
+    for rid in sorted(heading_ids(mine) & heading_ids(base)):
+        a = _section(mine, rid)
+        b = _section(base, rid)
+        if not (a and b):
+            continue
+        ha, hb = a.split('\n', 1)[0], b.split('\n', 1)[0]
+        if ruling_identity(ha) != ruling_identity(hb):
+            out.append((rid, ha, hb))
+    return out
 
 
 def lane_clashes(added, claims_by_branch, me):
@@ -149,16 +192,14 @@ def run(vs=None, branches=False, verbose=True):
             base_ids = heading_ids(base)
             added = ids - base_ids
             # an id "added" here that ALSO exists there is impossible by set algebra;
-            # the real clash is a heading whose TEXT differs for the same number.
-            for rid in sorted(ids & base_ids):
-                a = _section(mine, rid)
-                b = _section(base, rid)
-                if a and b and a.split('\n', 1)[0] != b.split('\n', 1)[0]:
-                    problems.append(
-                        f'A2: R-{rid} exists in {vs} with a DIFFERENT title - this '
-                        f'branch reused a number that was already taken.\n'
-                        f'       here: {a.splitlines()[0][:110]}\n'
-                        f'       {vs}: {b.splitlines()[0][:110]}')
+            # the real clash is a heading whose IDENTITY (number + date + title before
+            # the first status word) differs for the same number.
+            for rid, ha, hb in identity_clashes(mine, base):
+                problems.append(
+                    f'A2: R-{rid} exists in {vs} with a DIFFERENT date or title - this '
+                    f'branch reused a number that was already taken.\n'
+                    f'       here: {ha[:110]}\n'
+                    f'       {vs}: {hb[:110]}')
 
     if branches:
         claims = branch_claims()
@@ -225,6 +266,20 @@ def negtest():
                            'fix/toxeus-boss-equipment-and-soul': {250, 251},
                            'fix/toxeus-shroud': {250}},
                           'fix/boss-arena-spawn-and-polish')[250]) == 3),
+    ]
+    # BL-R264-DEBT-13: A2 identity plants (pure core, no git).
+    base2 = ('## R-264 [2026-12-13] PENDING (recon running) - golem re-class\ntext\n\n'
+             '## R-130 [2026-07-30] The Den of Tantalus is a CAVE\ntext\n')
+    cases += [
+        ('N4 a reused number with a DIFFERENT DATE is RED',
+         bool(identity_clashes(base2.replace('[2026-12-13]', '[2026-12-16]'), base2))),
+        ('N4b a reused number with a DIFFERENT TITLE (same date) is RED',
+         bool(identity_clashes(base2.replace('The Den of Tantalus is a CAVE',
+                                             'Something else entirely'), base2))),
+        ('N4c PENDING -> IMPLEMENTED, same number and date, is GREEN',
+         not identity_clashes(base2.replace('PENDING (recon running)',
+                                            'IMPLEMENTED (branch x)'), base2)),
+        ('N4d an unchanged ledger is GREEN', not identity_clashes(base2, base2)),
     ]
     ok = True
     for label, caught in cases:
