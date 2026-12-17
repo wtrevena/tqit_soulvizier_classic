@@ -148,8 +148,15 @@ SCOPE_PINS = {
         '044861c2f8055ff00b987f99afdfed493dc4ecb0574b5734858de8505c284798',
     'records\\skills\\defensive\\drxdefensivemastery.dbr':
         '2dfce4409a9e463c5f7200308c44eaa36b493c9879d2f6f43be24288880bd690',
+    # build109 lane earth (Will's report of 2026-12-17): re-pinned because the Earth fix
+    # moves the run and cast speed ladders from the flat characterRunSpeed /
+    # characterSpellCastSpeed (back to [0.0]) to characterRunSpeedModifier /
+    # characterSpellCastSpeedModifier, all four outside the in-scope ladders. Taken from
+    # local/b109/lane_earth/s2.arz (build108 6c2f73e1 + the Earth fix + the three R-268
+    # modules; s1.arz without the modules gives the same hash). Old build108 pin:
+    # dd3ccf223b9d6b24032b4300de0619258b0a68ee149a6df681a8ad433a6a9cc0.
     'records\\skills\\earth\\drxearthmastery.dbr':
-        'dd3ccf223b9d6b24032b4300de0619258b0a68ee149a6df681a8ad433a6a9cc0',
+        '563ed65158a093b6671901f2d9d2581c2de4b30f0b8c8b9d4d77e99c2c964bdd',
     'records\\skills\\storm\\drxstormmastery.dbr':
         '5ff99c14a034cf4715962b156cc379264ab8cc0ad090ffe42e3c19839401bff0',
     'records\\skills\\stealth\\drxstealthmastery.dbr':
