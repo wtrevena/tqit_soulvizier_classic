@@ -27,9 +27,15 @@ import_runemaster_tree on that db:
             PERMANENT golem, petBurstSpawn above petLimit, pet tier 1's controller
             pointed at a non-controller record (V8), the golem controller's Class
             changed, pet tier 1's attackSkillName removed (V12) or unresolvable, and two
-            follower-leash values reverted to SVAERA's guard values. Each R-264 plant
-            must go RED on its INTENDED offender line (the printed OFFENDER text is
-            matched), not merely on any SystemExit (BL-R263-DEBT-10 (b), for these).
+            follower-leash values reverted to SVAERA's guard values.
+            build108 plants (BL-R264-DEBT-14..17): the leash PursuitTime stored as FLOAT
+            and TeleportToLeaderDistance stored as INT (same values), the base
+            coredweller_01 controller pointed at the golem controller (golem-only), the
+            summon's arz header back to Skill_DefensiveGround, skillCooldownTime removed
+            and set to 0.5.
+            EVERY plant (the 23 R-263 plants too, since build108) must go RED on its
+            INTENDED offender text (the printed OFFENDER lines and the SystemExit text
+            are matched), not merely on any SystemExit (BL-R263-DEBT-10 (b)).
   TEMPORARY the switch flipped in memory (RUNE_GOLEM_PERMANENT = False): re-running
             _create_rune_golem yields the temporary config (20 positive time-to-live
             entries, petLimit = petBurstSpawn [1 x5, 2 x15], the controller back to the
@@ -109,12 +115,14 @@ def main(argv):
 
     def snap(rec):
         rec = real(rec)
-        return (rec, db._raw_records.get(rec), copy.deepcopy(db.get_fields(rec)))
+        return (rec, db._raw_records.get(rec), copy.deepcopy(db.get_fields(rec)),
+                db._record_types.get(rec))
 
     def restore(s):
-        rec, raw, fields = s
+        rec, raw, fields, rtype = s
         db._raw_records[rec] = raw
         db._decoded_cache[rec] = fields
+        db._record_types[rec] = rtype
 
     def gate():
         A._verify_runemaster_golem_button(db, tags)
@@ -212,44 +220,65 @@ def main(argv):
         B.import_runemaster_tree(db, None)
 
     T = A._RG_TREE
+    # every plant carries the offender text it must go RED on (BL-R263-DEBT-10 (b)): the
+    # printed OFFENDER lines and the SystemExit text are matched, case-insensitive
     plants = [
         # the gate (_verify_runemaster_golem_button)
-        ('gate: golem delisted (skillName26 removed)', [T], rm_(T, 'skillName26'), gate),
+        ('gate: golem delisted (skillName26 removed)', [T], rm_(T, 'skillName26'), gate,
+         'the golem is at slot(s) []'),
         ('gate: golem moved to slot 25 (renumber)', [T],
-         seq(set_(T, 'skillName25', A._RG_SUMMON), rm_(T, 'skillName26')), gate),
+         seq(set_(T, 'skillName25', A._RG_SUMMON), rm_(T, 'skillName26')), gate,
+         'the golem is at slot(s) [25]'),
         ('gate: existing slots 22/23 swapped (Menhir Wall renumbered)', [T],
          seq(set_(T, 'skillName22', A._RG_TREE_BASE_PIN[22]),
-             set_(T, 'skillName23', A._RG_TREE_BASE_PIN[21])), gate),
-        ('gate: the Runemaster tree record missing', [T], delete_rec(T), gate),
-        ('gate: Skill23 back on row 4 (y 217)', [A._RG_UI], set_(A._RG_UI, 'bitmapPositionY', 217), gate),
-        ('gate: golem skillTier 4 (off its row 5)', [A._RG_SUMMON], set_(A._RG_SUMMON, 'skillTier', 4), gate),
+             set_(T, 'skillName23', A._RG_TREE_BASE_PIN[21])), gate,
+         'skillName22 = '),
+        ('gate: the Runemaster tree record missing', [T], delete_rec(T), gate,
+         'import_runemaster_tree did not run'),
+        ('gate: Skill23 back on row 4 (y 217)', [A._RG_UI], set_(A._RG_UI, 'bitmapPositionY', 217),
+         gate, 'is drawn at (628,217)'),
+        ('gate: golem skillTier 4 (off its row 5)', [A._RG_SUMMON],
+         set_(A._RG_SUMMON, 'skillTier', 4), gate, 'golem skillTier=4 but its button row'),
         ('gate: spawnObjects truncated to 16 (< ultimate 20)', [A._RG_SUMMON],
-         trunc(A._RG_SUMMON, 'spawnObjects', 16), gate),
-        ('gate: skillManaCost truncated to 16', [A._RG_SUMMON], trunc(A._RG_SUMMON, 'skillManaCost', 16), gate),
-        ('gate: pet tier 1 Class Monster', [pet1], set_(pet1, 'Class', 'Monster'), gate),
-        ('gate: malepc01 skillTree11 -> SVAERA _drx tree', [MALE], set_(MALE, 'skillTree11', SVAERA_TREE), gate),
-        ('gate: Menhir Wall connector [2] reverted to middle', [A._RG_MENHIR_BASE], connector_middle, gate),
+         trunc(A._RG_SUMMON, 'spawnObjects', 16), gate, 'golem spawnObjects has 16 entries'),
+        ('gate: skillManaCost truncated to 16', [A._RG_SUMMON],
+         trunc(A._RG_SUMMON, 'skillManaCost', 16), gate, 'golem skillManaCost has 16 entries'),
+        ('gate: pet tier 1 Class Monster', [pet1], set_(pet1, 'Class', 'Monster'), gate,
+         "Class='Monster' != Pet"),
+        ('gate: malepc01 skillTree11 -> SVAERA _drx tree', [MALE],
+         set_(MALE, 'skillTree11', SVAERA_TREE), gate, MALE + ' skillTree11='),
+        ('gate: Menhir Wall connector [2] reverted to middle', [A._RG_MENHIR_BASE],
+         connector_middle, gate, 'menhirwall skillConnectionOn='),
         ('gate: Skill23 dropped from the xpack3 pane', [A._RG_PANE_XPACK3],
-         drop_from_pane(A._RG_PANE_XPACK3, A._RG_UI_BTN), gate),
-        ('gate: xpack2 pane deleted', [A._RG_PANE_XPACK2], delete_rec(A._RG_PANE_XPACK2), gate),
-        ('gate: Skill23 points elsewhere', [A._RG_UI], set_(A._RG_UI, 'skillName', r'records\bogus\wrong.dbr'), gate),
-        ('gate: golem description tag not authored', [], lambda: None, g_tagless),
+         drop_from_pane(A._RG_PANE_XPACK3, A._RG_UI_BTN), gate,
+         A._RG_PANE_XPACK3 + ': Skill23 not in tabSkillButtons'),
+        ('gate: xpack2 pane deleted', [A._RG_PANE_XPACK2], delete_rec(A._RG_PANE_XPACK2), gate,
+         A._RG_PANE_XPACK2 + ': panectrl override MISSING'),
+        ('gate: Skill23 points elsewhere', [A._RG_UI],
+         set_(A._RG_UI, 'skillName', r'records\bogus\wrong.dbr'), gate, '!= golem summon'),
+        ('gate: golem description tag not authored', [], lambda: None, g_tagless,
+         'tag x2tagNewSkillRunesDescription001 is not authored'),
         ('gate: summon anim token unbound', [A._RG_SUMMON],
-         set_(A._RG_SUMMON, 'skillSpecialAnimationName', 'NoSuchAnimR263'), gate),
+         set_(A._RG_SUMMON, 'skillSpecialAnimationName', 'NoSuchAnimR263'), gate,
+         "'NoSuchAnimR263' is bound in no weapon row"),
         # the builder guards (_create_rune_golem 3a / 3b, import_runemaster_tree)
         ('builder: slot 26 occupied by another skill', watch,
-         set_(T, 'skillName26', A._RG_TREE_BASE_PIN[21]), builder),
+         set_(T, 'skillName26', A._RG_TREE_BASE_PIN[21]), builder, 'skillName26 is already'),
         ('builder: a base slot drifted (skillName10 changed)', watch,
-         set_(T, 'skillName10', r'records\bogus\drift.dbr'), builder),
-        ('builder: Menhir Wall connector bar malformed (3 pieces)', watch, connector_short, builder),
-        ('builder: the tree missing at golem time', watch, delete_rec(T), builder),
-        ('import: base_db absent and the tree missing', [T], delete_rec(T), import_only),
+         set_(T, 'skillName10', r'records\bogus\drift.dbr'), builder, 'skillName10 = '),
+        ('builder: Menhir Wall connector bar malformed (3 pieces)', watch, connector_short,
+         builder, 'is not the vanilla [Bottom, middle, middle, Top] bar'),
+        ('builder: the tree missing at golem time', watch, delete_rec(T), builder,
+         'import_runemaster_tree did not run'),
+        ('import: base_db absent and the tree missing', [T], delete_rec(T), import_only,
+         'the base-game arz is REQUIRED'),
         ('import: a slot above 25 already present (golem at 27)', [T],
          seq(rm_(T, 'skillName26'), rm_(T, 'skillLevel26'),
-             set_(T, 'skillName27', A._RG_SUMMON)), import_only),
+             set_(T, 'skillName27', A._RG_SUMMON)), import_only,
+         'unexpected slot(s) above 25: [27]'),
         ('import: a base slot drifted (skillName3 emptied)', [T],
          seq(rm_(T, 'skillName26'), rm_(T, 'skillLevel26'), set_(T, 'skillName3', '')),
-         import_only),
+         import_only, 'skillName3 = None'),
     ]
     # ---- R-264 (Skill_SpawnPet) + BL-R263-DEBT-9 plants: (label, recs, mutate, check,
     #      expected offender text) - matched against the printed OFFENDER lines --------
@@ -273,6 +302,20 @@ def main(argv):
                     tf.dtype = A.DATA_TYPE_FLOAT
         return run
 
+    def dtype_int(rec, field):
+        def run():
+            for k, tf in db.get_fields(real(rec)).items():
+                if k.split('###')[0] == field:
+                    tf.dtype = A.DATA_TYPE_INT
+                    tf.values = [int(round(float(v))) for v in tf.values]
+        return run
+
+    def header(rec, rtype):
+        def run():
+            db._record_types[real(rec)] = rtype
+        return run
+
+    CD = r'records\skills\earth\pet\coredweller_01.dbr'      # base path, in the mod arz
     ttl20 = [round(19.0 + 6.0 * i / 19, 1) for i in range(20)]
     plants += [
         ('R-264 gate: summon Class back to Skill_DefensiveGround', [S],
@@ -312,6 +355,22 @@ def main(argv):
         ('DEBT-9 gate: pet tier 1 attackSkillName unresolvable', [pet1],
          set_(pet1, 'attackSkillName', r'records\bogus\noattack.dbr'), gate,
          'attackSkillName'),
+        # build108 buildgates: BL-R264-DEBT-14..17
+        ('DEBT-14 gate: controller PursuitTime stored as FLOAT (same value)', [C],
+         dtype_float(C, 'PursuitTime'), gate, 'PursuitTime dtype 1, want INT'),
+        ('DEBT-14 gate: controller TeleportToLeaderDistance stored as INT 26', [C],
+         dtype_int(C, 'TeleportToLeaderDistance'), gate,
+         'TeleportToLeaderDistance dtype 0, want FLOAT'),
+        ('DEBT-15 gate: base coredweller_01 controller -> the golem controller', [CD],
+         set_(CD, 'controller', A._RG_CONTROLLER), gate,
+         'named by non-golem record(s) [' + repr(CD + ' (controller)')),
+        ('DEBT-16 gate: summon record header back to Skill_DefensiveGround', [S],
+         header(S, 'Skill_DefensiveGround'), gate,
+         "golem summon record header='Skill_DefensiveGround'"),
+        ('DEBT-17 gate: summon skillCooldownTime removed', [S],
+         rm_(S, 'skillCooldownTime'), gate, 'golem skillCooldownTime missing'),
+        ('DEBT-17 gate: summon skillCooldownTime 0.5', [S],
+         set_(S, 'skillCooldownTime', 0.5), gate, 'golem skillCooldownTime=[0.5]'),
     ]
     # positive control for the import guard: the tree as imported (slots 1..25 only)
     s = snap(T)
@@ -326,17 +385,17 @@ def main(argv):
     for plant in plants:
         label, recs, mutate, check = plant[:4]
         expect = plant[4] if len(plant) > 4 else None
+        if expect is None:     # BL-R263-DEBT-10 (b): any SystemExit is not enough
+            fails.append(f"NEG NO OFFENDER TEXT: {label} names no expected offender")
+            continue
         saved = [snap(r) for r in recs]
         mutate()
-        if expect is None:
-            red, hit = _raises(check), True
-        else:
-            red, hit = _raises_matching(check, expect)
+        red, hit = _raises_matching(check, expect)
         for s in saved:
             restore(s)
         if red and hit:
-            print(f"NEG ok   {label} -> SystemExit (RED as required"
-                  f"{'' if expect is None else ', on its offender: ' + repr(expect)})")
+            print(f"NEG ok   {label} -> SystemExit (RED as required, on its offender: "
+                  f"{expect!r})")
         elif red:
             fails.append(f"NEG WRONG OFFENDER: {label} went RED but not on {expect!r}")
             print(f"NEG MISS {label} (RED on another offender, not {expect!r})")
