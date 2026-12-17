@@ -496,36 +496,36 @@ def _is_on_attack_controller(base):
 
 def _load_sv098():
     """Load + cache the pristine SV 0.98i design-bible arz (authorship oracle for the
-    summon-controller fix set). Resolution order: env SVC_SV098_ARZ, else the canonical
-    upstream/ path walking UP from this module's dir and from cwd (so it resolves from a
-    linked worktree whose own upstream/ is unpopulated). Fail-loud if absent - SV098 is
+    summon-controller fix set). Resolution order (BL-R262-DEBT-10): the legacy alias env
+    SVC_SV098_ARZ wins when set; otherwise the shared build-input ladder
+    check_build_inputs.resolve('sv098i_arz') ($SVC_SV098I_ARZ, the in-repo upstream/
+    cache, the MAIN checkout's cache for a linked worktree, each fallback md5-pinned), the
+    same ladder build_svc_database's own preflight uses. Fail-loud if absent - SV098 is
     a required build input (build_svc_database takes it as argv), so this never silently
     skips the roster-wide gate."""
     if 'db' in _sv098_cache:
         return _sv098_cache['db'], _sv098_cache['nm']
     from arz_patcher import ArzDatabase
     cand = None
-    env = os.environ.get('SVC_SV098_ARZ')
-    if env and os.path.isfile(env):
+    env = (os.environ.get('SVC_SV098_ARZ') or '').strip()
+    if env:
+        if not os.path.isfile(env):
+            raise SystemExit(
+                "souls_quality: SVC_SV098_ARZ is set but is not a file (%s). Unset it to use "
+                "the build-input ladder (check_build_inputs: $SVC_SV098I_ARZ, upstream/ cache, "
+                "main-checkout cache), or point it at SV 0.98i Database/database.arz." % env)
         cand = env
     else:
-        for base in (Path(__file__).resolve().parent, Path.cwd().resolve()):
-            d = base
-            for _ in range(10):
-                p = d / _SV098_REL
-                if p.is_file():
-                    cand = str(p)
-                    break
-                if d.parent == d:
-                    break
-                d = d.parent
-            if cand:
-                break
-    if cand is None:
-        raise SystemExit(
-            "souls_quality: cannot locate the SV 0.98i design-bible arz (%s) - needed to "
-            "roster-derive the mod-introduced on-attack summon-controller fix set. Set "
-            "SVC_SV098_ARZ or run from the repo tree." % _SV098_REL)
+        import check_build_inputs as _cbi
+        try:
+            cand = str(_cbi.resolve('sv098i_arz', verbose=False))
+        except _cbi.MissingInput as e:
+            raise SystemExit(
+                "souls_quality: cannot locate the SV 0.98i design-bible arz (%s) - needed to "
+                "roster-derive the mod-introduced on-attack summon-controller fix set. Set "
+                "SVC_SV098I_ARZ (or the legacy alias SVC_SV098_ARZ), or restore the cache.\n%s"
+                % (_SV098_REL, e))
+    print("  souls_quality: SV 0.98i design-bible arz = %s" % cand)
     sdb = ArzDatabase.from_arz(Path(cand))
     snm = {_norm(x): x for x in sdb.record_names()}
     _sv098_cache['db'] = sdb

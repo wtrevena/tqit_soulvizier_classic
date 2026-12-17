@@ -648,7 +648,9 @@ def _selftest_archives(root: Path, check):
     saved = {k: os.environ.get(k) for k in (CACHE_ROOT_ENV, THIRD_PARTY_ENV, SEVENZIP_ENV)}
     os.environ[CACHE_ROOT_ENV] = str(cache)
     os.environ[THIRD_PARTY_ENV] = str(tp)
-    os.environ.pop(SEVENZIP_ENV, None)
+    # $SVC_7Z is NOT popped here (BL-CBI7Z-DEBT-4 b): only ARC-6 overrides it, and it is
+    # restored to the operator's value right after, so ARC-7 sees the same 7-Zip the
+    # resolver would.
     keys = []
     try:
         # ARC-1: a nested top-level folder resolves by SUFFIX (the ModDB .7z layout), lands
@@ -744,12 +746,19 @@ def _selftest_archives(root: Path, check):
             (key, msg, ok), = extract_from_third_party([k4])
             check('ARC-6 .zip extraction does not need 7-Zip', ok, msg[:100])
         finally:
-            os.environ.pop(SEVENZIP_ENV, None)
+            # restore the operator's $SVC_7Z (or its absence) right after ARC-6
+            if saved[SEVENZIP_ENV] is None:
+                os.environ.pop(SEVENZIP_ENV, None)
+            else:
+                os.environ[SEVENZIP_ENV] = saved[SEVENZIP_ENV]
 
         # ARC-7: the real 7-Zip path - a .7z with ONE nested top-level folder, listed with
         # `7z l -slt -ba`, ONLY the needed member extracted, md5 == pin. 7-Zip missing on
         # this machine is a FAIL here: the resolver's contract now includes it.
         seven, why = find_7z()
+        if saved[SEVENZIP_ENV] and saved[SEVENZIP_ENV].strip():
+            check('ARC-7 uses the operator\'s $SVC_7Z (it is not popped before ARC-7)',
+                  why == f'${SEVENZIP_ENV}', f'found via {why}')
         if seven is None:
             check('ARC-7 real .7z round trip (7-Zip present)', False,
                   f'7-Zip NOT FOUND ({why}); {SEVENZIP_HINT}')
@@ -782,6 +791,15 @@ def _selftest_archives(root: Path, check):
             stray = [str(p) for p in staging.rglob('*')] if staging.exists() else []
             check('ARC-7 only the needed member landed; staging pruned (rmdir only)',
                   not stray, str(stray[:3]))
+            # BL-CBI7Z-DEBT-4 c: the extractor prunes <staging>\<stem> but leaves the empty
+            # .svc_extract_tmp parent behind; remove it here (rmdir only, never recursive).
+            if staging.is_dir():
+                try:
+                    staging.rmdir()
+                except OSError:
+                    pass
+            check('ARC-7 the empty .svc_extract_tmp parent is removed (rmdir only)',
+                  not staging.exists(), str(staging))
     finally:
         for k in keys:
             BY_KEY.pop(k, None)
@@ -870,10 +888,21 @@ def selftest(root=None):
 
     # the archive layer (BL-b102-DEBT-1), planted under the scratch root
     if root is not None:
-        r = Path(root) / 'selftest'
-        r.mkdir(parents=True, exist_ok=True)
+        # BL-CBI7Z-DEBT-4 a: plant into a fresh per-run subdir, so a REUSED --selftest-root
+        # never sees the previous run's planted cache files ('already present').
+        base = Path(root) / 'selftest'
+        base.mkdir(parents=True, exist_ok=True)
+        r = Path(tempfile.mkdtemp(prefix='run_', dir=str(base)))
         print(f'  archive cases planted under {r}')
+        before = len(fails)
         _selftest_archives(r, check)
+        # A clean run removes its own planted tree, so a reused root does not grow; a
+        # failing run keeps it for inspection.
+        if len(fails) == before:
+            shutil.rmtree(r, ignore_errors=True)
+            check('ARC-8 a clean run removes its own run_* tree', not r.exists(), str(r))
+        else:
+            print(f'  run tree KEPT for inspection (archive cases failed): {r}')
     else:
         with tempfile.TemporaryDirectory() as td:
             print(f'  archive cases planted under {td}')
@@ -903,7 +932,9 @@ def main():
                     help='run the planted negative tests for the resolver itself')
     ap.add_argument('--selftest-root', metavar='DIR',
                     help='with --selftest: the scratch dir the archive cases plant into '
-                         '(default: a temporary directory)')
+                         '(default: a temporary directory). Each run plants under its own '
+                         '<DIR>/selftest/run_*, removed when the run is clean, kept when '
+                         'it fails')
     args = ap.parse_args()
 
     if args.cache_root:

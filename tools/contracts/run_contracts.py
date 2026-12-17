@@ -35,7 +35,8 @@ USAGE
   # override individual artifacts (any subset):
   py tools/contracts/run_contracts.py --arz <path> --levels-arc <path> --text-arc <path> ...
 
-  # write the consolidated JSON to a specific path (default: <temp>/svc_contracts/contracts_violations_ALL.json):
+  # write the consolidated JSON to a specific path (default: a PER-RUN name,
+  # <temp>/svc_contracts/contracts_violations_ALL_<yyyymmdd-hhmmss>_<pid>.json, printed in the report):
   py tools/contracts/run_contracts.py --baseline --out C:/some/where/contracts_violations_ALL.json
 
   # run only some domains; list the contract inventory and exit:
@@ -54,8 +55,10 @@ import argparse
 import importlib.util
 import json
 import os
+import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from collections import Counter, OrderedDict
 from pathlib import Path
@@ -80,6 +83,30 @@ CFG_KEYS = ('arz', 'text_arc', 'levels_arc', 'quests_arc',
             'resource_arc_dir', 'base_game_dir', 'upstream_dir')
 
 SEV_RANK = {'P0': 0, 'P1': 1, 'P2': 2}
+
+
+def default_upstream_dir():
+    """The default cfg[upstream_dir] (BL-R263-DEBT-8). upstream/ is gitignored, so a
+    linked worktree's own upstream/ is EMPTY and the resources module then raised a false
+    C-RES-INPUT-1 P1. Resolution follows tools/check_build_inputs: the in-repo cache when
+    it holds SV 0.98i, else the MAIN checkout's cache (check_build_inputs.MAIN_CHECKOUT)
+    when REPO_ROOT is a linked worktree, else the in-repo path (whose absence the
+    resources module reports loudly). An explicit --upstream-dir always wins."""
+    local = REPO_ROOT / 'upstream'
+    probe = Path('soulvizier_098i') / 'Database' / 'database.arz'
+    if (local / probe).is_file():
+        return local
+    tools_dir = str(REPO_ROOT / 'tools')
+    if tools_dir not in sys.path:
+        sys.path.insert(0, tools_dir)
+    try:
+        import check_build_inputs as _cbi
+        main = _cbi.MAIN_CHECKOUT
+    except Exception:   # noqa: BLE001 - the in-repo default below stays loud downstream
+        main = None
+    if main is not None and (Path(main) / 'upstream' / probe).is_file():
+        return Path(main) / 'upstream'
+    return local
 
 
 # --------------------------------------------------------------------------- #
@@ -130,7 +157,7 @@ def build_cfg(args):
             'quests_arc':       str(base / 'Quests.arc'),
             'resource_arc_dir': str(base / 'Resources'),
             'base_game_dir':    str(_DEFAULT_BASE_GAME),
-            'upstream_dir':     str(REPO_ROOT / 'upstream'),
+            'upstream_dir':     str(default_upstream_dir()),
         }
         source = 'BASELINE (frozen build27 @ %s)' % base
     else:
@@ -149,7 +176,7 @@ def build_cfg(args):
             'quests_arc':       str(res / 'Quests.arc'),
             'resource_arc_dir': str(res),
             'base_game_dir':    str(_DEFAULT_BASE_GAME),
-            'upstream_dir':     str(REPO_ROOT / 'upstream'),
+            'upstream_dir':     str(default_upstream_dir()),
         }
         source = 'LIVE (work/ + local/)'
 
@@ -615,7 +642,8 @@ def parse_args(argv):
     ap.add_argument('--cache-dir', default=None,
                     help='cfg[cache_dir] for modules that cache (resources).')
     ap.add_argument('--out', default=None,
-                    help='consolidated JSON output path (default: <temp>/svc_contracts/contracts_violations_ALL.json).')
+                    help='consolidated JSON output path (default: a per-run name, '
+                         '<temp>/svc_contracts/contracts_violations_ALL_<stamp>_<pid>.json).')
     ap.add_argument('--only', default=None,
                     help='comma-separated domain names to run (e.g. souls,map).')
     ap.add_argument('--in-process', action='store_true',
@@ -671,16 +699,29 @@ def main(argv):
         sys.stderr.write('       (use --baseline, or pass --arz / --levels-arc / ... overrides)\n')
         return 2
 
-    # output path
+    # output path: a PER-RUN default name (BL-R262-DEBT-12), so two concurrent suites
+    # never overwrite each other's consolidated JSON; the report prints the path.
     if args.out:
         out_path = Path(args.out)
     else:
-        out_path = Path(os.environ.get('TEMP', '.')) / 'svc_contracts' / 'contracts_violations_ALL.json'
+        out_path = (Path(os.environ.get('TEMP', '.')) / 'svc_contracts'
+                    / ('contracts_violations_ALL_%s_%d.json'
+                       % (time.strftime('%Y%m%d-%H%M%S'), os.getpid())))
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
-    # temp dir for worker cfg/result files
-    tmpdir = Path(os.environ.get('TEMP', '.')) / 'svc_contracts' / 'run'
-    tmpdir.mkdir(parents=True, exist_ok=True)
+    # temp dir for worker cfg/result files: a fresh per-run dir (BL-R262-DEBT-12; the old
+    # fixed <temp>/svc_contracts/run let two concurrent suites read each other's cfg and
+    # result files), removed when the run ends.
+    tmpdir = Path(tempfile.mkdtemp(prefix='svc_contracts_'))
+    try:
+        return _run_suite(args, modules, cfg, source, present, out_path, tmpdir)
+    finally:
+        shutil.rmtree(tmpdir, ignore_errors=True)
+
+
+def _run_suite(args, modules, cfg, source, present, out_path, tmpdir):
+    """Run every module (worker files under the per-run `tmpdir`), write the JSON,
+    print the report. Returns the process exit code."""
 
     sys.stderr.write('[run_contracts] %s\n' % source)
     sys.stderr.write('[run_contracts] running %d module(s): %s\n'
