@@ -29,7 +29,10 @@ WHAT THIS MODULE CHANGES (every edit asserts the build105 value first, fail-loud
                 byte-identical through SV 0.4.1, 0.9, 0.98i and SVAERA);
             (b) NAMED DEFAULT tier 5 characterAttackSpeed 1.35 -> 1.39 (the midpoint of its
                 neighbours 1.38 / 1.40; the only dip in the ladder);
-            (c) WITHDRAWN (round 1 vet, MAJOR-1): the link attack is NOT repointed. Tiers 7..19
+            (c) SUPERSEDED BY R-268 B (build109): switched on by darklings_link_r268; the demons
+                regenerate mana through their Overflow aura; the 0 regen claim was the pet
+                record's own field. The build107 text follows as history:
+                WITHDRAWN (round 1 vet, MAJOR-1): the link attack is NOT repointed. Tiers 7..19
                 name SV's switched-off 'xxx' twin (no such record), but the real
                 drx_demon_link_attack.dbr costs 80000 mana in this build and in every lineage
                 (SV 0.4.1, 0.98i, SVAERA) while the demons carry 45..102 mana and 0 regen, so a
@@ -60,7 +63,9 @@ WHAT THIS MODULE CHANGES (every edit asserts the build105 value first, fail-loud
             0.9's own down icon for this record, the pair of the up icon it already uses, shipped
             in DRXtextures.arc. (SVAERA's _DRX_Textures speartempest pair ships in no mod arc.)
 
-NOT CHANGED HERE (see local/lane107/golden/REPORT.md): the Darklings link attack (2c above), the
+NOT CHANGED HERE (see local/lane107/golden/REPORT.md): the Darklings link attack (2c above;
+superseded by R-268 B (build109): switched on by darklings_link_r268; the demons regenerate mana
+through their Overflow aura; the 0 regen claim was the pet record's own field), the
 stalker's PlagueFX01 aura (no lineage
 record at that path), the lildude SpitFire clip (missing in every arc, vanilla's own fire
 sprites name the same clip), the Darklings / Dark Aperture icons (they ARE the SV 0.4.1 icons).
@@ -212,7 +217,7 @@ def _golden2(db, R):
         raise SystemExit('occult_hunting_r266 GOLDEN-2b: tiers 4/5/6 attack speed %r, expected '
                          '1.38/1.35/1.40 (drift)' % (cur,))
     db.set_field(demons[t], 'characterAttackSpeed', new)
-    # (c) the link attack: WITHDRAWN (see the docstring); no link field is touched.
+    # (c) link attack: not touched here; switched on by darklings_link_r268 (R-268 B)
     # (d) the damage curve (NAMED DEFAULT)
     _check_curve(DARKLINGS_HAND_DAMAGE)
     for i in range(1, 21):
@@ -226,7 +231,8 @@ def _golden2(db, R):
         db.set_field(rec, 'handHitDamageMin', float(nmin))   # existing FLOAT fields: no dtype
         db.set_field(rec, 'handHitDamageMax', float(nmax))
     print('  GOLDEN-2 Darklings: tier13 Int 161->61; tier5 attack speed 1.35->1.39; link attack '
-          'left as build105 (withdrawn); hand damage tier1 %d-%d (kept) .. tier16 %d-%d -> '
+          'not touched here (darklings_link_r268, R-268 B); hand damage tier1 %d-%d (kept) .. '
+          'tier16 %d-%d -> '
           '%d-%d .. tier20 %d-%d -> %d-%d' % (
               DARKLINGS_HAND_DAMAGE[0][0], DARKLINGS_HAND_DAMAGE[0][1],
               _DARKLINGS_HAND_DAMAGE_WAS[15][0], _DARKLINGS_HAND_DAMAGE_WAS[15][1],
