@@ -1,5 +1,18 @@
 # WILL'S TEST GUIDE - build40-dev bosses + SV areas (Helos traveler hub; deployed to DEV + DEV2 2026-07-14)
 
+> # BUILD108 - TWO EARTH TOOLTIP FIXES (R-267; 2026-12-16: integrated on branch `fix/mastery-b108`, NOT yet on DEV, NOT yet on Steam)
+>
+> **Where it stands:** build108 is put together and waits for one more independent check. **It is NOT on DEV and NOT on Steam yet**; this line will say so when it is. Nothing in build108 has been seen in game by anyone.
+>
+> **What changes for a player: two tooltip texts in the Earth mastery, nothing else.** The game database is byte for byte the build107 one, so no number, skill, item or monster changes. The rest of build108 is checking and shipping tools.
+>
+> **What to look at (once it is on DEV or Steam; fully quit the game and restart Steam first):**
+>
+> 1. **Flare** (the upgrade of Rupture in the Earth tree): hover it. It should now read: *Increases fire damage on staff and thrown attacks, turning the caster's weapon into an instrument of destruction.* It used to say staff attacks only, while Rupture itself works with a staff or a thrown weapon.
+> 2. **Barrage** (the other upgrade of Rupture): hover it. It should now read: *Adds burn damage and a chance to pass through enemies to Rupture's staff and thrown attacks.* It no longer promises a lower cost: the skill never had a cost cut. (SVAERA's version does cut the cost; adding that would be a balance change, so it waits for your word.)
+>
+> Both texts are my wording, not your decision; either goes back to Soulvizier's old text on your word. Your open questions (the 14 QUESTIONS FOR WILL) are unchanged, and build107 item 12 below (the lines under Bone Fiend and Phantasm) still stands. Record: `docs/BACKLOG.md` BUILD108 INTEGRATION block; `docs/WILL_RULINGS.md` R-267.
+
 > # 🛠️ BUILD107 - THE MASTERY FIXES (R-265 + R-266; 2026-12-15: vetted, merged to main, ON DEV (Custom Quest SoulvizierClassicDEV) AND ON STEAM)
 >
 > **build107 is on DEV and on Steam (uploaded 2026-12-15).** I sent it to Steam the same day it reached DEV, before anyone had played it, following your standing word to ship to Steam right after DEV; that was my call, not a new decision of yours. If anything below is badly broken, tell me and I put Steam back to build106 with one upload. **First step every time: fully quit the game and restart Steam**, so Steam loads build107.
