@@ -224,7 +224,7 @@ Audit diagnosis: **BELOW bar**; headline Meteor uncastable, ST throttled, mana-s
   mana ladder 8..320→12..480 + new `characterSpellCastSpeed` 0→+20%@ML40 + `characterRunSpeed`
   0→+12%@ML40; `drxeruption_moltenlava` add enemy total-resist shred 25..40%/3s (verified base field
   family); HYG: cleared SandBox `UnarmedProjectile_FX01` danglers on `drxvolcanicorb`/`drxflamesurge`
-  + Wildfire soundpak danglers on `eruption_aeprojectile`.
+  + Wildfire soundpak danglers on `eruption_aeprojectile`. [**2026-12-17 (R-269): these two were written into the FLAT fields by mistake (the approved numbers are percent); build109 moves them to `characterRunSpeedModifier` / `characterSpellCastSpeedModifier` (section 8, `BL-R269-EARTH-1`; in lane, not shipped).**]
 - **Core Dweller pet overhaul (D17, build31 Group 3 `ed552ea`, `_apply_group3_tunes`; Will: "make the
   volcano guy much stronger"):** the Earth summon's pet bodies
   `records\skills\earth\pet\coredweller_01..20.dbr` (×20) - `characterLife` **×1.75** (781→1367 @ tier 1,
