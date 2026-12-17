@@ -94,6 +94,22 @@ exist. Fail-loud on any unexpectedly-absent target (an upstream structural chang
 
 MODULE_NAME = "Cross-mastery skill-tree UI fix (graft icons, Earth Rupture de-dup + reflow, Dream bg)"
 
+import os
+
+# BL-R262-DEBT-9: a graft-off build (SVC_GRAFT_SVAERA off) lacks every build36 graft record
+# this module edits, so it used to die later on a generic 'expected record missing'. Refuse
+# at the module's entry instead, with a named message. The parse mirrors
+# build_svc_database's own read of SVC_GRAFT_SVAERA exactly (default '1'; the falsy words
+# '0', 'false', 'no', 'off' after strip().lower() turn the graft off), so this refusal
+# fires on exactly the builds that skipped the graft.
+GRAFT_OFF_MESSAGE = ("graft-off builds are not supported since build107; "
+                     "set SVC_GRAFT_SVAERA=1")
+
+
+def _graft_svaera_on():
+    return os.environ.get('SVC_GRAFT_SVAERA', '1').strip().lower() \
+        not in ('0', 'false', 'no', 'off')
+
 # ---------------------------------------------------------------------------
 # Path helpers
 _SK = "records\\skills\\%s"                                   # + mastery\\name.dbr
@@ -190,6 +206,9 @@ def apply(db, tags):
     background. Fail-loud if any target record/field is unexpectedly absent. `tags` is
     unused - every referenced text tag (tagSkillName113/103 + descriptions) is a
     base-game tag that resolves at runtime (validate_tags does not require base tags)."""
+    if not _graft_svaera_on():
+        raise SystemExit("mastery_ui_audit: " + GRAFT_OFF_MESSAGE + " (SVC_GRAFT_SVAERA=%r)"
+                         % os.environ.get('SVC_GRAFT_SVAERA'))
     print("\n=== mastery_ui_audit: cross-mastery skill-tree UI fix (build38) ===")
 
     def _resolve(rec):
