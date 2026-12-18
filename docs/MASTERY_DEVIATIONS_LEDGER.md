@@ -559,3 +559,14 @@ Arz only (Text.arc unchanged). Ordered by Will (R-268, 2026-12-16 and 2026-12-17
 - **Spirit (slot 8):** Dark Covenant buff `records\skills\spirit\drxdarkcovenantbuff.dbr` `skillCooldownTime` 100 -> 80 (Will, R-268 A).
 - **Occult (slot 5, golden):** Darklings link attack on: `drx_demon_link_attack.dbr` `skillManaCost` 80000 -> 21 (ND-B1); `drx_shadowdemon_07..20` `skillName9` and `_07..19` `specialAttackSkillName` repointed from SV's `xxx` switch-off to the real record (ND-B3); `drx_shadowdemon_20` `specialAttackRange` LongRange -> AnyRange (Will 2026-12-17). Golden: 28 override objects.
 - **All nine Soulvizier masteries (Warfare, Defense, Earth, Storm, Occult, Hunting, Nature, Spirit, Dream):** the 35 non-zero Strength, Dexterity, Intelligence, Life and Mana ladders 40 -> 72 values by rule P (Will "Extend at same rate", rule P = ND-C1); Nature Dexterity 39 -> 72 with level 40 held at 60 (ND-C2); Hunting Mana 160 at 40, 288 at 72 (Will 2026-12-17). Golden: 8 new objects and 1 replaced (Occult and Hunting). Runemaster and Neidan unchanged (ND-C5).
+
+## 9) BUILD110 (R-269 message 9 and R-270; integrated and built on `feat/b110-will-1217` 2026-12-17, arz `026bf823`; NOT on `main`, NOT on DEV, NOT shipped)
+
+Arz only (Text.arc unchanged). Nothing seen in game. Full record: `docs/BACKLOG.md` BUILD110 INTEGRATION and BUILD110 GATE blocks.
+
+- **Spirit (slot 8), R-269 message 9 (Will's decision):** `records\skills\spirit\drxspiritskilltree.dbr` loses skillName26..30 (Sands of Sleep, Troubled Dreams, Distortion Wave, Chaotic Resonance, Psionic Immolation); the three Spirit pane records (`records\xpack3\ui\skills\mastery 7\panectrl.dbr`, `records\ingameui\player skills\mastery 7\panectrl.dbr`, `records\xpack\ui\skills\mastery 7\panectrl.dbr`) drop their last five tabSkillButtons; the button records `records\ingameui\player skills\mastery 7\skill25..skill29.dbr` are removed (Will's narrow R-26 exception). The Spirit tree now equals SV 0.98i (25 slots). This removes our Patch 11.C deviation.
+- **Dream (slot 10):** unchanged; it keeps the five.
+- **Storm (slot 4), R-270 STORM-1:** the Storm Wisp resist passive `records\skills\storm\pet\stormwisp_resists_passive.dbr` (our Wave 1 addition; absent in SV 0.98i) keeps only the five resists at 35 plus its template fields; the borrowed bone-pet damage, pierce and mana fields and the borrowed display are removed; isPetDisplayable 0 (named default).
+- **Auras, R-270 NAT-1 (named default, built without Will's answer):** 13 buff records widened to 36 by BL-AURA-RADIUS go back to their SV 0.98i radius for enemies; player pets use copies at 36 under `records\skills\svc_player_auras\` (26 new records; 157 pet records repointed). 21 shared auras held for Will stay at 36.
+- **Occult (slot 5) and Hunting (slot 6), golden:** unchanged.
+

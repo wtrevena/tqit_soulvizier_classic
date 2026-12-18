@@ -1,5 +1,29 @@
 # WILL'S TEST GUIDE - build40-dev bosses + SV areas (Helos traveler hub; deployed to DEV + DEV2 2026-07-14)
 
+> # BUILD110: THE FIVE DREAM SKILLS OUT OF SPIRIT, THE STORM WISP PASSIVE, ENEMY AURAS BACK TO SOULVIZIER RANGE (R-269 and R-270; 2026-12-17: BUILT AND CHECKED BY OUR TOOLS, NOT YET ON DEV OR STEAM)
+>
+> **Where it stands:** build110 is built (arz `026bf823`) and passed our automatic checks; it is **not yet on DEV or on Steam**. Nothing in it has been seen in game by anyone. **First step every time: fully quit the game and restart Steam.**
+>
+> **Dream and Spirit (your answer "yes take the five dream skills out of spirit"):**
+> 1. With a Dream character (Dream only is best): on the bottom row of the Dream pane, Sands of Sleep and Distortion Wave should now take a point from Dream mastery level 1. Troubled Dreams and Chaotic Resonance open at mastery level 10. Psionic Immolation opens at 24 and also needs Chaotic Resonance.
+> 2. With a Spirit character: the Spirit pane no longer shows the five Dream buttons (Sands of Sleep, Troubled Dreams, Distortion Wave, Chaotic Resonance, Psionic Immolation). Troubled Dreams with its grey box is gone. Ravages of Time and Necrosis stay where they were, above Insidious Miasma.
+> 3. If you have a Spirit character that put points into any of those five through the Spirit pane, please check what happened to those points (kept, gone, or given back on respec). We could not test this.
+> 4. Souls and items that add levels to these five skills are unchanged. For a Dream character they now have a real target; for a Spirit-only character they no longer do.
+> 5. Icons at the wrong height (your message of this evening): our check of the records found every Dream button on the row of its unlock level, the same as Soulvizier 0.98i; the level number is drawn on the line above each row. Build110 does not move any Dream button. Please tell us if it still looks wrong.
+>
+> **Storm Wisp:** its hidden passive now gives only what you approved: 35 percent resistance to freeze, stun, fire, lightning and cold. It no longer gives the extra physical damage (about 7 to 17 per hit), the 35 percent pierce ratio or the extra mana regeneration. The pet panel no longer shows an 'Attributes' line with the Occult Shadow Lore icon. To check: summon wisps; they should still shrug off freeze and stun, and their zap should hit a little weaker than before.
+>
+> **Enemy auras back to Soulvizier size (my choice, not yet yours: see question 1):** harpy crones, Cenon Stormborn, Tarthon Na'arak, Slabskin, Lycantes, Trojax and the other enemies that carry these 13 auras no longer buff their allies from far away (for example lightning bonus 6, fire bonus 4, Blood Pact 4, speed aura 8, Heart of Oak 18, nightmare Mastermind 15). Your own pets keep the big party radius of 36: Thorn Sprites, the Vort, Sargoth, Boneash, Neith, Lyia, Barroc, Deathwalker, Pygmalion and Toxeus soul pets, the moss elementals, the Battle Standard pets and the Dream Nightmares. Some enemies summon the same pets you do (the satyr Kornelios Lifeweaver, the Aesir battleborn and the centaur elders, Seikios, Tyrnaios and the Alfr dark archers); their summoned pets still buff at 36, as in build109. To check: fight a harpy crone pack; their lightning buff should only reach crones standing close together.
+>
+> **Questions for you (my recommended answer first; nothing changes until you answer):**
+> 1. Enemy auras shared with your pets: keep enemies at the original Soulvizier range (recommended, built) or widen them again?
+> 2. 21 other shared auras are left as they are: split the clear ones later, case by case (recommended)?
+> 3. Molten Lava resist reduction: keep 3 s (recommended) or 30 s?
+> 4. Two Occult tooltips are not true (Channel still promises Shadow Strike; Overflow says small radius but reaches 36): may I correct both texts? (recommended yes)
+> 5. Shadow Stalker paralysis only from about Channel 15 or 16: leave it (recommended) or bring a cheap crowd-control skill back?
+>
+> **Your Toxeus character (your message of this evening):** not part of build110. We are tracing its history read-only first; nothing in your save folder has been changed (R-271).
+
 > # BUILD109: THE EARTH MASTERY SPEED FIX, THREE RECHARGES, THE DARKLINGS LINK ATTACK, MASTERY LEVELS 41 TO 72 (R-269 and R-268; 2026-12-17: ON DEV AND ON STEAM)
 >
 > **Where it stands:** build109 is **ON DEV and ON STEAM** (uploaded 2026-12-17 at 5:18 pm Pacific time; Steam ManifestID `9007984332029221965`). You wrote "ship a new version to steam fixing the earth movement fix asap , do it whenever it is ready here is my approval in advance". I judged it ready because it passed every check: an independent check of the combined build (GO, twice), an independent check right before the upload (GO, twice), and the five automatic checks the upload script runs before it sends anything (all PASS; the fifth checks the three recharges, the Darklings link attack, the mastery growth and the Earth speed fields). Nothing in build109 has been seen in game by anyone. If something below is badly broken, tell me and I put build108 back on Steam with one upload. [At the ship-prep this line said: on DEV, not yet on Steam; before that: built and checked by our tools, not yet on DEV or Steam.]
