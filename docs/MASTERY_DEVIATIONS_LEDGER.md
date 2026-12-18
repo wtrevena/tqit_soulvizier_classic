@@ -224,7 +224,7 @@ Audit diagnosis: **BELOW bar**; headline Meteor uncastable, ST throttled, mana-s
   mana ladder 8..320→12..480 + new `characterSpellCastSpeed` 0→+20%@ML40 + `characterRunSpeed`
   0→+12%@ML40; `drxeruption_moltenlava` add enemy total-resist shred 25..40%/3s (verified base field
   family); HYG: cleared SandBox `UnarmedProjectile_FX01` danglers on `drxvolcanicorb`/`drxflamesurge`
-  + Wildfire soundpak danglers on `eruption_aeprojectile`. [**2026-12-17 (R-269): these two were written into the FLAT fields by mistake (the approved numbers are percent); build109 moves them to `characterRunSpeedModifier` / `characterSpellCastSpeedModifier` (section 8, `BL-R269-EARTH-1`; merged and built, not shipped).**]
+  + Wildfire soundpak danglers on `eruption_aeprojectile`. [**2026-12-17 (R-269): these two were written into the FLAT fields by mistake (the approved numbers are percent); build109 moves them to `characterRunSpeedModifier` / `characterSpellCastSpeedModifier` (section 8, `BL-R269-EARTH-1`; merged and built, not shipped).**] [**2026-12-17 BUILD109-SHIP: shipped in build109 (ManifestID `9007984332029221965`); not seen in game.**]
 - **Core Dweller pet overhaul (D17, build31 Group 3 `ed552ea`, `_apply_group3_tunes`; Will: "make the
   volcano guy much stronger"):** the Earth summon's pet bodies
   `records\skills\earth\pet\coredweller_01..20.dbr` (×20) - `characterLife` **×1.75** (781→1367 @ tier 1,
@@ -548,6 +548,8 @@ Text only; the arz is build107's `6c2f73e1` byte for byte, so no record, slot, v
 - **Gate:** the Rupture family (both Rupture pairs, 5 records) joins the B100 weapon / text contract (`tools/patches/weapon_gate_truth.py` CONTRACT), so a weapon-flag change without the three texts, or the reverse, fails the build (`BL-b100-DEBT-1` contract half).
 
 ## 8) BUILD109 (R-268 and R-269; integrated and built on `feat/b109-will-1216` 2026-12-17, arz `79a1717c`; NOT on `main`, NOT on DEV, NOT shipped)
+
+[2026-12-17 BUILD109-SHIP: SHIPPED as build109. Final independent vet GO 2026-12-17 (at `77bae8c` and `0c324f6`, 0 blockers, 0 majors), merged to `main` (`a5a6081`), on DEV and ON STEAM (ManifestID `9007984332029221965`, 2026-12-18T01:18:28Z), after the pre-upload verifier's GO in rounds 0 and 1; nothing seen in game. The heading above was true when written. Record: `docs/BACKLOG.md` BUILD109 SHIP RECORD.]
 
 Arz only (Text.arc unchanged). Ordered by Will (R-268, 2026-12-16 and 2026-12-17); the named defaults are the orchestrator's (R-268 NAMED DEFAULTS TAKEN). Nothing seen in game. Full record: `docs/BACKLOG.md` BUILD109 INTEGRATION block.
 

@@ -311,7 +311,7 @@ powershell -ExecutionPolicy Bypass -File scripts/upload_workshop.ps1 -SteamUser 
     + Text tag definitions) must match tools/occult_hunting_golden.json; ANY drift requires
     Will's sign-off via owner_approved_overrides (tools/validate_mastery_golden.py, wired into
     the arz build [DB half] AND the Text build [full pair]).
-- **R-268 gates (build109, fail-loud):** `tools/gate_r268.py` runs `gate_recharge_r268` (R1..R4, the
+- **R-268 gates (build109, fail-loud) [2026-12-17: first run as push gate 5/5 in a real upload by the build109 ship (PASS: A R1..R4, C G0..G5, B K1..K5, D F1..F2; ManifestID `9007984332029221965`; `docs/BACKLOG.md` BUILD109 SHIP RECORD)]:** `tools/gate_r268.py` runs `gate_recharge_r268` (R1..R4, the
   three recharges), `gate_mastery_growth` (G0..G5, the nine mastery ladders to 72 by rule P) and
   `gate_darklings_link` (K1..K4 wiring, budget, regen and cadence, tier 20 range; K5 link assets
   when Resources and the TQAE dir are given). Called unconditionally in build_svc_database after
