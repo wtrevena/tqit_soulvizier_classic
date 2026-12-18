@@ -107,7 +107,9 @@ those enemies' allies at the party radius. For each of them (roster key
 `nat1_splits`, pinned from a reference scan of the build109 candidate arz):
   - the ORIGINAL payload is no longer widened, so every monster caster keeps the
     Soulvizier 0.98i radius (`sv_radius`);
-  - the player side gets its own copies at new paths under
+  - LATE (tools/patches/aura_radius_nat1.py, the registry slot just before
+    'visuals', so every pet builder has run and the copies clone FINAL records)
+    the player side gets its own copies at new paths under
     records\skills\svc_player_auras\ : one delivery copy per delivery the player
     pets use (its buffSkillName repointed at the payload copy) and one payload
     copy, widened exactly as the original was before (party radius);
@@ -413,7 +415,6 @@ def _apply_split(db, e, nat1):
 
 def apply(db, tags):
     plan = build_plan(db)
-    nat1 = _load_nat1()
     w = plan['widen']
     print("  [aura_radius] plan: widen %d, split %d (NAT-1), hold %d neg + %d off, "
           "defer %d base-only + %d field-add, skip %d non-player"
@@ -431,10 +432,22 @@ def apply(db, tags):
               % (e['edit'], e['field'], e['old'], e['target'],
                  '  [H/O]' if e['ho'] else '',
                  '  [NEG-aura widened per Will]' if e['negative'] else ''))
+    print("  [aura_radius] %d record(s) widened (radius field only), %d already>=target; "
+          "%d NAT-1 split payload(s) left at their Soulvizier radius here (the player "
+          "copies are made by the late module aura_radius_nat1)"
+          % (changed, kept, len(plan['split'])))
+
+
+def apply_nat1_split(db):
+    """NAT-1 split, run LATE by tools/patches/aura_radius_nat1.py (registry slot just
+    before 'visuals'): some player pets (e.g. toxeus_hunt_1..3, built by
+    r247_boss_forms) do not exist yet when this module runs, and the copies must clone
+    the FINAL original delivery and payload."""
+    plan = build_plan(db)
+    nat1 = _load_nat1()
     for e in sorted(plan['split'], key=lambda x: _norm(x['spec']['buff'])):
         _apply_split(db, e, nat1)
-    print("  [aura_radius] %d record(s) widened (radius field only), %d already>=target, "
-          "%d NAT-1 split(s)" % (changed, kept, len(plan['split'])))
+    print("  [aura_radius_nat1] %d NAT-1 split(s) done" % len(plan['split']))
 
 
 _CREATURE = {'monster', 'pet', 'questpet', 'boss', 'npc'}
