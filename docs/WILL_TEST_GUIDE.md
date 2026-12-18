@@ -1,8 +1,8 @@
 # WILL'S TEST GUIDE - build40-dev bosses + SV areas (Helos traveler hub; deployed to DEV + DEV2 2026-07-14)
 
-> # BUILD110: THE FIVE DREAM SKILLS OUT OF SPIRIT, THE STORM WISP PASSIVE, ENEMY AURAS BACK TO SOULVIZIER RANGE (R-269 and R-270; 2026-12-17: BUILT AND CHECKED BY OUR TOOLS, NOT YET ON DEV OR STEAM)
+> # BUILD110: THE FIVE DREAM SKILLS OUT OF SPIRIT, THE STORM WISP PASSIVE, ENEMY AURAS BACK TO SOULVIZIER RANGE (R-269 and R-270; 2026-12-17: ON DEV, NOT YET ON STEAM; this title read BUILT AND CHECKED BY OUR TOOLS, NOT YET ON DEV OR STEAM, which was true when written)
 >
-> **Where it stands:** build110 is built (arz `026bf823`) and passed our automatic checks; it is **not yet on DEV or on Steam**. Nothing in it has been seen in game by anyone. **First step every time: fully quit the game and restart Steam.**
+> **Where it stands:** [**2026-12-17, 8:46 pm Pacific: build110 is now ON DEV** (Custom Quest SoulvizierClassicDEV; arz `026bf823`; Titan Quest was closed when it was copied) and packaged for Steam, but **not yet on Steam**. Your DEV Levels and Quests (the TESTHUB pair) are unchanged. **Fully quit the game and restart Steam before any test.** The rest of this line was true when written.] build110 is built (arz `026bf823`) and passed our automatic checks; it is **not yet on DEV or on Steam**. Nothing in it has been seen in game by anyone. **First step every time: fully quit the game and restart Steam.**
 >
 > **Dream and Spirit (your answer "yes take the five dream skills out of spirit"):**
 > 1. With a Dream character (Dream only is best): on the bottom row of the Dream pane, Sands of Sleep and Distortion Wave should now take a point from Dream mastery level 1. Troubled Dreams and Chaotic Resonance open at mastery level 10. Psionic Immolation opens at 24 and also needs Chaotic Resonance.
