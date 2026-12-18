@@ -9,7 +9,7 @@
   {
    "ruling": "R-269",
    "date": "2026-12-17",
-   "what": "Will 2026-12-17: yes take the five dream skills out of spirit. The five Dream records drxsandsofsleep, drxsandsofsleep_troubleddreams, drxdistortionwave, drxdistortionwave_chaoticresonance and drxdistortionwave_psionicimmolation (records\\xpack\\skills\\dream\\) are removed from skillTree8 drxspiritskilltree (its slots 26..30); the Spirit tree keeps its 25 paths and ends at drxsoulsiphontotem as in SV 0.98i. skillTree10 drxdreamskilltree keeps all five. No other tree or path changed. Ruling number R-269 is the expected next number in docs/WILL_RULINGS.md (the integrator records the ruling there; correct this id if the number differs). Branch feat/b110-dream-spirit."
+   "what": "Will 2026-12-17: yes take the five dream skills out of spirit. The five Dream records drxsandsofsleep, drxsandsofsleep_troubleddreams, drxdistortionwave, drxdistortionwave_chaoticresonance and drxdistortionwave_psionicimmolation (records\\xpack\\skills\\dream\\) are removed from skillTree8 drxspiritskilltree (its slots 26..30); the Spirit tree keeps its 25 paths and ends at drxsoulsiphontotem as in SV 0.98i. skillTree10 drxdreamskilltree keeps all five. No other tree or path changed. Recorded as R-269 (docs/WILL_RULINGS.md, Will's message 9 of 2026-12-17). Branch feat/b110-dream-spirit."
   }
  ],
  "trees": [
