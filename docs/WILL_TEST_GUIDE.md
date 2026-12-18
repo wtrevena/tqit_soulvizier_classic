@@ -2,7 +2,7 @@
 
 > # BUILD109: THE EARTH MASTERY SPEED FIX, THREE RECHARGES, THE DARKLINGS LINK ATTACK, MASTERY LEVELS 41 TO 72 (R-269 and R-268; 2026-12-17: ON DEV, NOT YET ON STEAM)
 >
-> **Where it stands:** [2026-12-17, ship-prep: build109 is **on DEV** (the `SoulvizierClassicDEV` folder carries the new arz `79a1717c`) and packaged for Steam, but **not yet on Steam**; restart Steam before any test once it is.] build109 is **built and checked by our tools (2026-12-17); it is not yet on DEV and not yet on Steam**. Nothing of it was seen in game by us. When it is on Steam, **fully quit the game and restart Steam first**.
+> **Where it stands:** [2026-12-17, ship-prep: build109 is **on DEV** (the `SoulvizierClassicDEV` folder carries the new arz `79a1717c`) and packaged for Steam, but **not yet on Steam**; restart Steam before any test once it is. The sentence that follows was true when written.] build109 is **built and checked by our tools (2026-12-17); it is not yet on DEV and not yet on Steam**. Nothing of it was seen in game by us. When it is on Steam, **fully quit the game and restart Steam first**.
 >
 > **Check 0, the Earth mastery movement speed (your report of 2026-12-17, R-269):**
 > - What was wrong: the Earth mastery gave its run speed and cast speed bonus as flat amounts by mistake (our build script put the approved numbers into the wrong fields), so a few points gave +1 movement speed and doubled your run speed.
