@@ -2934,19 +2934,47 @@ def apply_mastery_wave1_boosts(db: ArzDatabase):
     print(f"  STORM wisps: characterLife -> 240 + 50/tier on {edited} tier(s) "
           f"(ult ~{240 + 50 * 19}, kept < Shadow Stalker ~1440)")
 
-    # wisp resist passive: pet-safe Skill_Passive clone wired into a free slot
+    # wisp resist passive: pet-safe Skill_Passive wired into a free slot.
+    # STORM-1 (build110 lane pets): the record is built from an ALLOWLIST. The donor
+    # (the Spirit bone-pet passive, shared by 40 bone-pet records and never edited here)
+    # only lends the Skill_Passive record shape; every donor field outside the allowlist
+    # is removed, so the wisps get the five approved resists and nothing else (no flat
+    # physical, pierce ratio, mana or mana regeneration, no borrowed Occult name or icon).
+    # Not displayable in the pet panel (no Storm text tag exists for it; none is added).
     donor = (r'records\skills\spirit\drxpet\drxpet_skills'
              r'\bonepet_passive_attributes.dbr')
     newp = r'records\skills\storm\pet\stormwisp_resists_passive.dbr'
     expect(db.has_record(donor), f"passive donor missing: {donor}")
     if not db.has_record(newp):
         db.clone_record(donor, newp)
-    for f_, val in [('characterLife', 0.0), ('characterLifeModifier', 0.0),
-                    ('defensiveFreeze', 35.0), ('defensiveStun', 35.0),
-                    ('defensiveFire', 35.0), ('defensiveLightning', 35.0),
-                    ('defensiveCold', 35.0)]:
-        db.set_field(newp, f_, val)
+    WISP_RESISTS = ('defensiveFreeze', 'defensiveStun', 'defensiveFire',
+                    'defensiveLightning', 'defensiveCold')
+    WISP_KEEP = {'templateName', 'Class', 'skillMaxLevel', 'skillUltimateLevel',
+                 'FileDescription', 'isPetDisplayable'} | set(WISP_RESISTS)
+    for key in list(db.get_fields(newp).keys()):
+        fname = key.split('###')[0]
+        if fname not in WISP_KEEP:
+            db.remove_field(newp, fname)
+    expect(db._record_types.get(newp) == 'Skill_Passive',
+           f"wisp passive is not Skill_Passive: {db._record_types.get(newp)}")
+    db.set_field(newp, 'FileDescription', 'Storm Wisp resists passive (Wave 1 Storm item 3)')
+    db.set_field(newp, 'isPetDisplayable', 0)
+    for f_ in WISP_RESISTS:
+        db.set_field(newp, f_, 35.0)
     db._modified.add(newp)
+    # allowlist assertion: nothing outside WISP_KEEP survives, nothing numeric outside
+    # the five resists is non-zero
+    for key, tf in db.get_fields(newp).items():
+        fname = key.split('###')[0]
+        expect(fname in WISP_KEEP, f"wisp passive carries a field outside the allowlist: {fname}")
+        if fname in WISP_RESISTS:
+            expect(tf.values == [35.0], f"wisp passive {fname} != [35.0]: {tf.values}")
+        elif fname in ('FileDescription', 'templateName', 'Class',
+                       'skillMaxLevel', 'skillUltimateLevel'):
+            continue
+        else:
+            expect(all(not v for v in tf.values),
+                   f"wisp passive {fname} is non-zero: {tf.values}")
     wired = 0
     for wp in wisp_paths:
         rec = namemap[wp.replace('/', '\\').lower()]
