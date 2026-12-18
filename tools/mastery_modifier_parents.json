@@ -1,5 +1,5 @@
 {
- "about": "R-265/R-266 pinned modifier -> parent bindings for tools/gate_mastery_binding.py (arm B1). Every row = the build105 (8317da99) binding derived by SkillTree order over the 11 live mastery trees (mod over base), EXCEPT the three R-265/R-266 moves: Hamstring -> Onslaught, Lasting Legacy -> Ancestral Horn, Sylvan Protection -> Sylvan Nymph. Occult and Hunting rows are pinned as they are (read only). Written BEFORE the build107 wiring build, which must derive exactly this table. Never regenerate to make a red build green.",
+ "about": "R-265/R-266 pinned modifier -> parent bindings for tools/gate_mastery_binding.py (arm B1). Every row = the build105 (8317da99) binding derived by SkillTree order over the 11 live mastery trees (mod over base), EXCEPT the three R-265/R-266 moves: Hamstring -> Onslaught, Lasting Legacy -> Ancestral Horn, Sylvan Protection -> Sylvan Nymph. Occult and Hunting rows are pinned as they are (read only). Written BEFORE the build107 wiring build, which must derive exactly this table. Never regenerate to make a red build green. build110 dream lane (Will 2026-12-17: yes take the five dream skills out of spirit): the three Spirit-tree rows of the Dream modifiers Troubled Dreams, Chaotic Resonance and Psionic Immolation are removed by hand with their tree slots; their Dream-tree rows are unchanged.",
  "bindings": [
   [
    "records\\skills\\defensive\\drxdefensiveskilltree.dbr",
@@ -305,21 +305,6 @@
    "records\\skills\\spirit\\drxspiritskilltree.dbr",
    "records\\skills\\spirit\\drxwraithlord_petmodifier_wraithshell.dbr",
    "records\\skills\\spirit\\drxwraithlordsummons.dbr"
-  ],
-  [
-   "records\\skills\\spirit\\drxspiritskilltree.dbr",
-   "records\\xpack\\skills\\dream\\drxdistortionwave_chaoticresonance.dbr",
-   "records\\xpack\\skills\\dream\\drxdistortionwave.dbr"
-  ],
-  [
-   "records\\skills\\spirit\\drxspiritskilltree.dbr",
-   "records\\xpack\\skills\\dream\\drxdistortionwave_psionicimmolation.dbr",
-   "records\\xpack\\skills\\dream\\drxdistortionwave.dbr"
-  ],
-  [
-   "records\\skills\\spirit\\drxspiritskilltree.dbr",
-   "records\\xpack\\skills\\dream\\drxsandsofsleep_troubleddreams.dbr",
-   "records\\xpack\\skills\\dream\\drxsandsofsleep.dbr"
   ],
   [
    "records\\skills\\stealth\\drxstealthskilltree.dbr",
