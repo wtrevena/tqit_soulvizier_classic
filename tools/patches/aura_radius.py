@@ -122,14 +122,19 @@ casters that are player pets) are left unchanged and listed in
 `nat1_held_for_will` with the facts.
 
 GATE ARM A-AURA-MON (verify): every record this module leaves widened (the
-widen plan plus the split payload copies) is scanned for Monster/Boss-class
-casters on the final db (creature -> skill chain up to 6 hops). Any caster not
+widen plan plus the split payload copies) is scanned for monster-side casters
+on the final db (creature -> skill chain up to 6 hops), read over the mod arz AND
+the base-game database.arz (mod overrides base; the base comes from SVC_BASE_ARZ /
+check_build_inputs, or --base-arz on the CLI, and is required). Monster side =
+Monster/Boss-class records (and their engine subclasses) in either arz, plus Pet
+records summoned ONLY through monster-side chains (no player tree, item, soul or
+player pet reaches them; the Pandora box generator is ignored). Any caster not
 pinned in `nat1_unspawned_monster_casters` (no map, quest or proxy spawns it, per
 the sweep) on a record not in `nat1_held_for_will` FAILS the build. The split
 pins are checked too: original payload at sv_radius, copies wired and widened,
 every player caster on its copy, and no Pet record outside `monster_pets` left on
 an original delivery. Run standalone: py tools/patches/aura_radius.py --verify <arz>;
-negative test: py tools/patches/aura_radius.py --negtest <arz>.
+negative test: py tools/patches/aura_radius.py --negtest <arz> [--base-arz <arz>].
 
 verify() (post-finalization, fail-loud): every roster aura that this module widens
 must be >= its target radius on the FINAL assembled db, else SystemExit lists every
@@ -759,23 +764,28 @@ def _negtest(path):
     soulaura = r'records\skills\soulskills\harpy_lightningaura.dbr'
     results = []
 
-    def check(label, expect_fail, rec, field, value):
-        old = db.get_field_value(rec, field)
+    def check(label, expect_fail, rec, field, value, on=None, needle=None):
+        """Plant value on rec.field of `on` (default: the mod db), run verify, restore.
+        With needle, a rejection counts only when the verify message names it (so the
+        plant is proven to trip the intended arm, not another pin)."""
+        d = db if on is None else on
+        old = d.get_field_value(rec, field)
         had = old is not None
         if value is None:
-            db.remove_field(rec, field)
+            d.remove_field(rec, field)
         else:
-            db.set_field(rec, field, value)
+            d.set_field(rec, field, value)
         try:
             verify(db, {})
             failed = False
         except SystemExit as e:
-            failed = True
-            print('      (verify said: %s)' % str(e).splitlines()[-1][:200])
+            msg = str(e)
+            failed = needle is None or all(x in msg for x in needle)
+            print('      (verify said: %s)' % msg.splitlines()[-1][:200])
         if had:
-            db.set_field(rec, field, old)
+            d.set_field(rec, field, old)
         else:
-            db.remove_field(rec, field)
+            d.remove_field(rec, field)
         results.append((label, expect_fail, failed))
 
     check('control: the built state passes', False, crone, 'FileDescription',
@@ -790,6 +800,20 @@ def _negtest(path):
           sp['player_deliveries'][0])
     check('player payload copy back at the Soulvizier radius', True,
           pbuff, 'skillTargetRadius', 6.0)
+    # m2 plants (A-AURA-MON over the base game and monster-only Pet minions).
+    base = _load_base_db()
+    bmon = sorted(n for n in base.record_names()
+                  if (base._record_types.get(n) or '') == 'Monster'
+                  and _norm(n) not in dbmap
+                  and _norm(n).startswith('records\\creature\\monster\\'))[0]
+    check('base-game Monster %s casts the widened player copy (new arm)'
+          % bmon.split('\\')[-1], True, bmon, 'buffSelfSkillName', pdel, on=base,
+          needle=('A-AURA-MON: widened', bmon.split('\\')[-1].lower()))
+    banner = dbmap[_norm(r'records\skills\monster skills\summoning_pets\pets'
+                         r'\battlestandard_01.dbr')]
+    check('monster-only summoned Pet battlestandard_01 casts the widened player copy '
+          '(new arm)', True, banner, 'buffSelfSkillName', pdel,
+          needle=('A-AURA-MON: widened', 'battlestandard_01.dbr'))
     print('\naura_radius _negtest:')
     ok = True
     for label, expect_fail, failed in results:
@@ -812,6 +836,13 @@ def _negtest(path):
 if __name__ == '__main__':
     import sys as _sys
     _args = _sys.argv[1:]
+    if '--base-arz' in _args:
+        _j = _args.index('--base-arz')
+        if len(_args) <= _j + 1:
+            print('usage: --base-arz <TQAE database.arz>')
+            raise SystemExit(2)
+        _BASE_DB['path'] = _args[_j + 1]
+        del _args[_j:_j + 2]
     for _flag, _fn in (('--verify', _cli_verify), ('--negtest', _negtest)):
         if _flag in _args:
             _i = _args.index(_flag)

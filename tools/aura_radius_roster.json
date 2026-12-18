@@ -25585,7 +25585,8 @@
   "records\\xpack\\skills\\dream\\tranceofempathybuff.dbr": "old Trance of Empathy: base-game item (augment); 2 spawnable enemies.",
   "records\\drxcreatures\\bloodwitch\\skills\\disciple_aura_buff.dbr": "no real player caster found (only via the Pandora box monster generator); 4 spawnable enemies (c_disciple_39/41/42, svc_leinth_guard_disciple). Widened for nobody on the player side.",
   "records\\drxcreatures\\drxdishonorguard\\skills\\gigantes_healthregenaurabuff.dbr": "no real player caster found (only via the Pandora box monster generator); 1 spawnable enemy (anapaest_45).",
-  "records\\xpack\\skills\\monsterskills\\buffs and healing\\ascacophus_roarbuff.dbr": "no real player caster found (only via the Pandora box monster generator); 9 spawnable enemies (ascacophus, bramblehorn, Medea sentinels)."
+  "records\\xpack\\skills\\monsterskills\\buffs and healing\\ascacophus_roarbuff.dbr": "no real player caster found (only via the Pandora box monster generator); 9 spawnable enemies (ascacophus, bramblehorn, Medea sentinels).",
+  "records\\skills\\monster skills\\auras\\battlestandard_petskill_defaultbuff.dbr": "widened 12 to 36 (Soulvizier 12); its only casters are the 14 monster-summoned Pet banners records\\skills\\monster skills\\summoning_pets\\pets\\battlestandard_01..14; no real player caster (only via the Pandora box monster generator). Widened for enemies only; left as it is until Will decides."
  },
  "nat1_unspawned_monster_casters": {
   "_doc": "Monster/Boss-class casters of a widened record that no map, quest or proxy spawns (reference scan of Levels.arc + Quests.arc + the proxy/pool/summon chain, build109 candidate). The A-AURA-MON arm accepts exactly these; any other Monster caster of a widened record not held for Will fails the build.",
