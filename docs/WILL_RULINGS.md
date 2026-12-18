@@ -10930,7 +10930,7 @@ Earlier the same day (recorded under R-268, ORIGIN ADDITION): "im about to play 
 
 **ORIGIN ADDITION (Will, verbatim):** two more messages of Will, character for character from `local/b111/WILL_MESSAGES_1217_NIGHT.md` (message 14) and `local/b111/WILL_MESSAGES_1218.md` (message 15), both gitignored. The brackets are the orchestrator's, not Will's.
 
-14. [2026-12-17 about 18:30 PST, while build110 was being integrated and the Toxeus forensics was running]
+14. [2026-12-17 about 18:30 PST, while build110 was being integrated and the Toxeus forensics was running] [**2026-12-18 round-2 correction: the time "about 18:30" is copied from `local/b111/WILL_MESSAGES_1217_NIGHT.md`, but that file, which already holds message 14 and the orchestrator's first reading, was last written at 2026-12-17 17:58:36 PST, so message 14 came before 17:58:36 PST (after 17:38:06 PST, when the EVENING file with messages 11 to 13 was last written); the exact time is not known.**]
 
 > (2026-12-17) "my friend was also complaining about issues with extended poison duration being worse so lets add that to our to do list. confinue fixing everything. find the change that changed the level reqs on those items since i was able to wear them before"
 
@@ -10940,7 +10940,7 @@ Earlier the same day (recorded under R-268, ORIGIN ADDITION): "im about to play 
 
 **THE ORCHESTRATOR'S READING (not Will's words and not his decision; he may correct any line):**
 - Message 14 holds three things: (a) a new to-do item, his friend's report that extended poison duration is worse (no skill, item or build named); it is not part of this ruling and is registered as `BL-W1217-POISON-1` in `docs/BACKLOG.md`; (b) keep going on everything already in flight; (c) find which change moved the level requirement of the items of message 13, because he could wear them before. The answer to (c) is below: no change of ours moved it.
-- The orchestrator's first reading of (c), written in `local/b111/WILL_MESSAGES_1217_NIGHT.md` at about 18:30 (a lost ring soul had given a level requirement reduction), came from the forensics item analyst before the cause analyst and the independent verifier had run. The verifier REFUTED it. It is superseded and must not be used.
+- The orchestrator's first reading of (c), written in `local/b111/WILL_MESSAGES_1217_NIGHT.md` at about 18:30 [**2026-12-18 round-2 correction: the file was last written at 2026-12-17 17:58:36 PST, so this reading was written by then, not at 18:30**] (a lost ring soul had given a level requirement reduction), came from the forensics item analyst before the cause analyst and the independent verifier had run. The verifier REFUTED it. It is superseded and must not be used.
 - Message 15 is a reaction, not an order. The orchestrator read it as: the loss of the level 72 character is on the orchestrator. It answered by reading the Windows restore-point snapshots without admin rights, which found the exact pre-damage save, and restored it under message 13's order "find the old version of toxeus that had my souls and rings and restore it".
 - Message 16 (his yes to an automatic save backup to the NAS) is R-272. Message 17 ("what have we finished give me a succinct itemized status update", 2026-12-18 about 13:33 PST) asked for a status list, was answered in chat and decides nothing.
 

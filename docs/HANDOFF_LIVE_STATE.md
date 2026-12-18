@@ -1317,7 +1317,7 @@ The full, current build/deploy/Workshop command reference is `docs/PLAYBOOK.md` 
 
 ## 8. WILL'S CHARACTER / SAVE FACTS
 
-[**2026-12-18: this section is old. `_Toxeus` is level 72, restored on 2026-12-17 from a Windows restore point after it was loaded under SVAERA_customquest (R-271); the automatic save backup is the scheduled task "TQ Save Backup to NAS" (R-272, zips in `Z:\Computer Backup\tqit_soulvizier_classic\characters\auto\`); see the 2026-12-18 OUTSIDE BUILD110 block at the top. Never load a Soulvizier Classic character under another custom quest; never write into the save folder without Will's word and a backup first.**] Character `_Toxeus` (~lvl 38 Stalker). Save backups: `local/save_backups/*.zip` (+ hash manifests).
+[**2026-12-18: this section is old. `_Toxeus` is level 72, restored on 2026-12-17 from a Windows restore point; the damage most likely (graded PROBABLE, not certain) came from loading it under SVAERA_customquest (R-271); the automatic save backup is the scheduled task "TQ Save Backup to NAS" (R-272, zips in `Z:\Computer Backup\tqit_soulvizier_classic\characters\auto\`); see the 2026-12-18 OUTSIDE BUILD110 block at the top. Never load a Soulvizier Classic character under another custom quest; never write into the save folder without Will's word and a backup first.**] Character `_Toxeus` (~lvl 38 Stalker). Save backups: `local/save_backups/*.zip` (+ hash manifests).
 The `_ToxeuQ` sandbox copy was DELETED (Steam Cloud quota). Steam Cloud sync errors = quota; never
 accept cloud-over-local. Quest adoption on existing characters WORKS (the engine auto-adopts newly
 loadable quests; hidden/controller quests never show in the journal - do not misdiagnose from journal
