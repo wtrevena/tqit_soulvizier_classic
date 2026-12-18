@@ -16,7 +16,7 @@ API   validate(arz, mod_resources=None, game_dir=None, require_assets=True) -> i
       Without both directories and require_assets=False, K5 is reported as SKIPPED.
 
 Wired into tools/build_svc_database.py (unconditional, after the A9/A9b/B107 if/else and
-before A7) and into scripts/upload_workshop.ps1 as push gate 5/5 on the DIST pair.
+before A7) and into scripts/upload_workshop.ps1 as push gate 5/6 on the DIST pair (5/5 until build110 added 6/6).
 
 usage:
   py tools/gate_r268.py <arz> <mod Resources dir> <TQAE dir>
