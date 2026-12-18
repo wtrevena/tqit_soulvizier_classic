@@ -38,7 +38,10 @@ G1..G5 read the records from the pinned path list, never through the trees. G2 a
 compare struct.pack('<f', float(x)) of the DECODED values, so a dtype flip alone trips
 G4 only.
 
-CONTROL: the unmodified build108 arz is RED on G1 only, with 35 findings.
+CONTROL: the unmodified build108 arz is RED on exactly G1 and G5: 35 G1 findings and
+one G5 finding, which names records\\skills\\earth\\drxearthmastery.dbr (its build108
+sha256 dd3ccf223b9d6b24032b4300de0619258b0a68ee149a6df681a8ad433a6a9cc0; the Earth
+speed fix of R-269 re-pinned that record in build109, BL-R269-DEBT-1).
 
 usage:
   validate : py tools/gate_mastery_growth.py <arz>
@@ -47,7 +50,8 @@ usage:
               deep copies of the planted records and restored; tmpdir is accepted
               and not needed)
   control  : py tools/gate_mastery_growth.py --control <build108 arz>
-             (exit 0 iff RED on G1 only, with 35 findings)
+             (exit 0 iff RED on exactly G1 and G5: 35 G1 findings and one G5
+              finding naming drxearthmastery.dbr with build108 sha256 dd3ccf22...)
 exit codes: 0 = PASS, 1 = FAIL, 2 = usage or load error.
 """
 import copy
@@ -420,14 +424,35 @@ def validate(arz_path, mod_resources=None, game_dir=None):
     return 0
 
 
+CONTROL_EARTH = 'records\\skills\\earth\\drxearthmastery.dbr'
+CONTROL_EARTH_B108 = 'dd3ccf223b9d6b24032b4300de0619258b0a68ee149a6df681a8ad433a6a9cc0'
+
+
+def control_verdict(res, earth_hash):
+    """BL-R269-DEBT-1: the build108 control is RED on exactly G1 (35 findings) and G5
+    (one finding, naming the Earth mastery record, whose sha256 over its non-ladder
+    fields is the build108 value). Pure, so the negative check can feed it plants."""
+    red = [a for a in ARMS if res[a]]
+    g5 = res['G5']
+    return (red == ['G1', 'G5'] and len(res['G1']) == 35 and len(g5) == 1
+            and g5[0].startswith(CONTROL_EARTH + ' changed:')
+            and earth_hash == CONTROL_EARTH_B108)
+
+
 def control(arz_path):
     db = _load(arz_path)
     res = check(db)
     _report(res)
     red = [a for a in ARMS if res[a]]
-    ok = red == ['G1'] and len(res['G1']) == 35
-    print('CONTROL RESULT: %s (RED arms %s, G1 findings %d; expected G1 only with 35)'
-          % ('PASS' if ok else 'FAIL', red, len(res['G1'])))
+    ff = _Db(db).fields(CONTROL_EARTH)
+    earth_hash = None if ff is None else _record_hash(
+        ff, exclude=tuple(SPEC_PIN.get(CONTROL_EARTH, {})))
+    ok = control_verdict(res, earth_hash)
+    print('CONTROL RESULT: %s (RED arms %s, G1 findings %d, G5 findings %d, Earth sha256 %s...; '
+          'expected RED arms [\'G1\', \'G5\'] with 35 and 1, the G5 finding naming %s at '
+          'build108 sha256 %s...)'
+          % ('PASS' if ok else 'FAIL', red, len(res['G1']), len(res['G5']),
+             (earth_hash or 'missing')[:12], CONTROL_EARTH, CONTROL_EARTH_B108[:12]))
     return 0 if ok else 1
 
 

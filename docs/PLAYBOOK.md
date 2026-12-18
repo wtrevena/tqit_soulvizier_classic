@@ -133,14 +133,14 @@ powershell -ExecutionPolicy Bypass -File scripts/upload_workshop.ps1 -SteamUser 
   run, and prints the packaged `Levels.arc` size + MD5. `upload_workshop.ps1` re-asserts the single
   wrapper before uploading. Still: ensure `work/` holds the CANONICAL map (not the hub) before packaging.
 - **Upload switches and guards (build108, `BL-b97-DEBT-1`, `BL-R266-SHIP-2`; not yet used for a real upload at the time of writing) [2026-12-16: first used for a real upload by the build108 ship (exit 0, push gate 1/4 57 of 57, note md5 written after SteamCMD exit 0; `docs/BACKLOG.md` BUILD108 SHIP RECORD)]:**
-  - **Phases.** `upload_workshop.ps1` runs PHASE A (no side effects: the change note, the same-note guard, the publishedId / `-Update` resolution, the description, the preview), then PHASE B (push gates 1/5 to 5/5), then PHASE C (the VDF, then SteamCMD). The md5 of the note is written to `local\workshop_last_note.md5` only after SteamCMD exits 0.
-  - **Same-note guard.** The md5 of the UTF-8 bytes (no BOM) of the change note the VDF carries (`-ChangeNote`, else `docs/WORKSHOP_CHANGENOTE.bbcode` with its trailing whitespace trimmed) is compared with `local\workshop_last_note.md5`. Equal = REFUSED before gate 1/5, unless `-AllowSameNote`. If the md5 file is missing, the script prints a yellow WARNING naming `-SeedLastNote` and continues (a NAMED DEFAULT, not a refusal).
+  - **Phases.** `upload_workshop.ps1` runs PHASE A (no side effects: the change note, the same-note guard, the publishedId / `-Update` resolution, the description, the preview), then PHASE B (push gates 1/6 to 6/6 since build110; 1/5 to 5/5 before), then PHASE C (the VDF, then SteamCMD). The md5 of the note is written to `local\workshop_last_note.md5` only after SteamCMD exits 0.
+  - **Same-note guard.** The md5 of the UTF-8 bytes (no BOM) of the change note the VDF carries (`-ChangeNote`, else `docs/WORKSHOP_CHANGENOTE.bbcode` with its trailing whitespace trimmed) is compared with `local\workshop_last_note.md5`. Equal = REFUSED before gate 1/6, unless `-AllowSameNote`. If the md5 file is missing, the script prints a yellow WARNING naming `-SeedLastNote` and continues (a NAMED DEFAULT, not a refusal).
   - **`-GatesOnly`** (requires `-Update`, needs no `-SteamUser`): runs phases A, B and C, writes the VDF ONLY to `local\workshop_gatesonly.vdf` (never `dist\workshop\workshop.vdf`), prints 'GATES-ONLY: all checks PASS, nothing uploaded' and exits 0 before SteamCMD. Use it to prove the gates before the real upload.
   - **`-SeedLastNote`** (no `-Update`, no `-SteamUser`): checks the note as phase A does, writes its md5 to `local\workshop_last_note.md5` and exits before the publishedId step and the gates. Seed it with the note of the build NOW on Steam, before writing the new note; refused together with `-GatesOnly`.
   - **`-AllowSameNote`**: lets an upload (or a `-GatesOnly` run) proceed with a note equal to the last uploaded one, for a deliberate identical re-upload only.
   - **Rollback note.** A rollback upload carries its own note, for example `-ChangeNote 'Rollback to build107'` (no double quotes, no backslashes), so it differs from the last note and passes the guard; or pass `-AllowSameNote`.
-  - **Push gate 1/5 compares EVERY packaged file:** `py tools/check_dist_coupling.py --work <work mod> --dist <wrapper>` mirrors `package_workshop.ps1`'s copy rule (the arz, every top-level Resources arc, every file under every Resources subfolder, Maps when it holds files), md5-compares every pair, compares names case-insensitively and names every mismatch, missing and extra file (57 of 57 at build107). It replaced the old four-artifact loop (arz, Text, Levels, Quests).
-  - **Order for a ship:** seed the last note with `-SeedLastNote` while `docs/WORKSHOP_CHANGENOTE.bbcode` still holds the note now on Steam; confirm a `-GatesOnly` run REFUSES on the same note; write the new note; `-GatesOnly` again must PASS 5/5 and upload nothing; diff `local\workshop_gatesonly.vdf` against `dist\workshop\workshop.vdf` (only the change note may differ); then the real upload.
+  - **Push gate 1/6 compares EVERY packaged file:** `py tools/check_dist_coupling.py --work <work mod> --dist <wrapper>` mirrors `package_workshop.ps1`'s copy rule (the arz, every top-level Resources arc, every file under every Resources subfolder, Maps when it holds files), md5-compares every pair, compares names case-insensitively and names every mismatch, missing and extra file (57 of 57 at build107). It replaced the old four-artifact loop (arz, Text, Levels, Quests).
+  - **Order for a ship:** seed the last note with `-SeedLastNote` while `docs/WORKSHOP_CHANGENOTE.bbcode` still holds the note now on Steam; confirm a `-GatesOnly` run REFUSES on the same note; write the new note; `-GatesOnly` again must PASS 6/6 and upload nothing; diff `local\workshop_gatesonly.vdf` against `dist\workshop\workshop.vdf` (only the change note may differ); then the real upload.
 - steamcmd is at `C:\steamcmd\steamcmd.exe`. If it self-update-loops ("Failed to load steam.dll"),
   reinstall: back up the folder, download `https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip`,
   unzip, run `steamcmd +quit` once to bootstrap.
@@ -316,9 +316,23 @@ powershell -ExecutionPolicy Bypass -File scripts/upload_workshop.ps1 -SteamUser 
   `gate_darklings_link` (K1..K4 wiring, budget, regen and cadence, tier 20 range; K5 link assets
   when Resources and the TQAE dir are given). Called unconditionally in build_svc_database after
   the A9/A9b/B107 block and before A7 (`R-268 K5 link assets` is named under SVC_REQUIRE_GATES=1),
-  and as push gate 5/5 of `scripts/upload_workshop.ps1` against the DIST pair
+  and as push gate 5/6 (5/5 until build110) of `scripts/upload_workshop.ps1` against the DIST pair
   (`tools\gate_r268.py <dist arz> <dist resources> <TQAE>`; aborts on non-zero).
   `--negtest <arz> <res> <TQAE> <build108 arz>` delegates to each gate's own negtest.
+- **build110 gates (`tools/gate_b110.py`, artifact gate, push gate 6/6) [2026-12-17, build110 integration; not yet run in a real upload]:**
+  arm D (R-269 message 9: no record in two player trees, written independently of binding B5;
+  the Spirit tree names none of the five Dream skills; no Spirit pane lists a button for them
+  and the Spirit buttons skill25..29 do not exist), arm N (R-270 NAT-1: `aura_radius.verify()`,
+  the registry's own check, with the TQAE base arz, plus N2: every `records\skills\svc_player_auras\`
+  copy is a field-for-field twin of its original apart from its radius or buffSkillName, which
+  keeps the three C-RES-DBR-1 whitelist entries of the copies honest), arm W (R-270 STORM-1: the Storm Wisp
+  passive is Skill_Passive, carries only the `WISP_KEEP` allowlist, five resists [35.0],
+  isPetDisplayable 0 and every other numeric zero, wired at level 1 on all 20 tiers, donor
+  unedited). One RESULT line. Not called inside the build (the build runs B5, aura verify and
+  the wisp `expect()` lines); it guards the UPLOADED arz: `--control <build109 arz> [<TQAE>]`
+  exits 0 only when D, N and W are all RED, so staging the wrong arz cannot pass push gate 6/6.
+  `--negtest <build110 arz> [<TQAE>]`: in memory, baseline GREEN, 9 plants each RED on its own
+  arm alone naming the record, GREEN again after the restores.
 - **Map gates (per wave):** verify_merged_bc_navmeshes, entrance_landing_check --check-merged,
   engine_corridor_full, cluster_seam_check, overcoverage_check, gate_doors_hub, portal-openness,
   blob re-parse (2282 levels to exact stream end).

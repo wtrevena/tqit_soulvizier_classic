@@ -2934,19 +2934,47 @@ def apply_mastery_wave1_boosts(db: ArzDatabase):
     print(f"  STORM wisps: characterLife -> 240 + 50/tier on {edited} tier(s) "
           f"(ult ~{240 + 50 * 19}, kept < Shadow Stalker ~1440)")
 
-    # wisp resist passive: pet-safe Skill_Passive clone wired into a free slot
+    # wisp resist passive: pet-safe Skill_Passive wired into a free slot.
+    # STORM-1 (build110 lane pets): the record is built from an ALLOWLIST. The donor
+    # (the Spirit bone-pet passive, shared by 40 bone-pet records and never edited here)
+    # only lends the Skill_Passive record shape; every donor field outside the allowlist
+    # is removed, so the wisps get the five approved resists and nothing else (no flat
+    # physical, pierce ratio, mana or mana regeneration, no borrowed Occult name or icon).
+    # Not displayable in the pet panel (no Storm text tag exists for it; none is added).
     donor = (r'records\skills\spirit\drxpet\drxpet_skills'
              r'\bonepet_passive_attributes.dbr')
     newp = r'records\skills\storm\pet\stormwisp_resists_passive.dbr'
     expect(db.has_record(donor), f"passive donor missing: {donor}")
     if not db.has_record(newp):
         db.clone_record(donor, newp)
-    for f_, val in [('characterLife', 0.0), ('characterLifeModifier', 0.0),
-                    ('defensiveFreeze', 35.0), ('defensiveStun', 35.0),
-                    ('defensiveFire', 35.0), ('defensiveLightning', 35.0),
-                    ('defensiveCold', 35.0)]:
-        db.set_field(newp, f_, val)
+    WISP_RESISTS = ('defensiveFreeze', 'defensiveStun', 'defensiveFire',
+                    'defensiveLightning', 'defensiveCold')
+    WISP_KEEP = {'templateName', 'Class', 'skillMaxLevel', 'skillUltimateLevel',
+                 'FileDescription', 'isPetDisplayable'} | set(WISP_RESISTS)
+    for key in list(db.get_fields(newp).keys()):
+        fname = key.split('###')[0]
+        if fname not in WISP_KEEP:
+            db.remove_field(newp, fname)
+    expect(db._record_types.get(newp) == 'Skill_Passive',
+           f"wisp passive is not Skill_Passive: {db._record_types.get(newp)}")
+    db.set_field(newp, 'FileDescription', 'Storm Wisp resists passive (Wave 1 Storm item 3)')
+    db.set_field(newp, 'isPetDisplayable', 0)
+    for f_ in WISP_RESISTS:
+        db.set_field(newp, f_, 35.0)
     db._modified.add(newp)
+    # allowlist assertion: nothing outside WISP_KEEP survives, nothing numeric outside
+    # the five resists is non-zero
+    for key, tf in db.get_fields(newp).items():
+        fname = key.split('###')[0]
+        expect(fname in WISP_KEEP, f"wisp passive carries a field outside the allowlist: {fname}")
+        if fname in WISP_RESISTS:
+            expect(tf.values == [35.0], f"wisp passive {fname} != [35.0]: {tf.values}")
+        elif fname in ('FileDescription', 'templateName', 'Class',
+                       'skillMaxLevel', 'skillUltimateLevel'):
+            continue
+        else:
+            expect(all(not v for v in tf.values),
+                   f"wisp passive {fname} is non-zero: {tf.values}")
     wired = 0
     for wp in wisp_paths:
         rec = namemap[wp.replace('/', '\\').lower()]
@@ -3775,8 +3803,8 @@ def restore_legacy_skills(db: ArzDatabase, db41: ArzDatabase):
     Changes:
       A. Rogue/Occult: Replace Breach → Darklings, Shadow Grasp → Breach modifier
       B. Nature: Replace Elemental Flurry → Thorn Sprites, Dissemination → Fabrical Tear
-      C. Spirit: Add Sands of Sleep (+ Troubled Dreams), Distortion Wave
-         (+ Chaotic Resonance + Psionic Immolation) from Dream mastery
+      C. Spirit: retired (Will 2026-12-17: yes take the five dream skills out of
+         spirit); the five Dream skills stay in the Dream mastery only
       D. Warfare: Add original Hamstring as new record alongside Lineal Chains
     """
     print("\n=== Patch 11: Restore legacy skills from SV 0.4.1 ===")
@@ -3861,44 +3889,16 @@ def restore_legacy_skills(db: ArzDatabase, db41: ArzDatabase):
             print("  Replaced: %s" % label)
             total += 1
 
-    # ── C. Spirit: Add Dream skills ───────────────────────────────────
-    spirit_tree = nm98.get(
-        r'records\skills\spirit\drxspiritskilltree.dbr'.lower())
-    dream_additions = [
-        (26, r'Records\XPack\Skills\Dream\DRXSandsofSleep.dbr',
-         'Sands of Sleep'),
-        (27, r'records\xpack\skills\dream\drxsandsofsleep_troubleddreams.dbr',
-         'Troubled Dreams'),
-        (28, r'Records\XPack\Skills\Dream\DRXDistortionWave.dbr',
-         'Distortion Wave'),
-        (29, r'Records\XPack\Skills\Dream\DRXDistortionWave_ChaoticResonance.dbr',
-         'Chaotic Resonance'),
-        (30, r'Records\XPack\Skills\Dream\DRXDistortionWave_PsionicImmolation.dbr',
-         'Psionic Immolation'),
-    ]
-    if spirit_tree:
-        for slot, ref, label in dream_additions:
-            db.set_field(spirit_tree, 'skillName%d' % slot, ref, DATA_TYPE_STRING)
-            print("  Spirit skillName%d = %s" % (slot, label))
-            total += 1
-
-    # Spirit UI slots (mastery 7 UI folder holds Spirit content)
-    spirit_ui_slots = [
-        (25, r'Records\XPack\Skills\Dream\DRXSandsofSleep.dbr',
-         128, 403, False, 'Sands of Sleep'),
-        (26, r'records\xpack\skills\dream\drxsandsofsleep_troubleddreams.dbr',
-         128, 279, True, 'Troubled Dreams'),
-        (27, r'Records\XPack\Skills\Dream\DRXDistortionWave.dbr',
-         328, 403, False, 'Distortion Wave'),
-        (28, r'Records\XPack\Skills\Dream\DRXDistortionWave_ChaoticResonance.dbr',
-         328, 217, True, 'Chaotic Resonance'),
-        (29, r'Records\XPack\Skills\Dream\DRXDistortionWave_PsionicImmolation.dbr',
-         328, 93, True, 'Psionic Immolation'),
-    ]
-    for slot, ref, x, y, circ, label in spirit_ui_slots:
-        if _create_ui_slot(db, 7, slot, ref, x, y, circ, label):
-            print("  Spirit UI Skill%02d: (%d,%d) %s" % (slot, x, y, label))
-            total += 1
+    # ── C. Spirit: (retired) no Dream skills in the Spirit mastery ───────
+    # Will 2026-12-17: yes take the five dream skills out of spirit
+    # Until build108 this block also listed the five Dream records (Sands of Sleep,
+    # Troubled Dreams, Distortion Wave, Chaotic Resonance, Psionic Immolation) in
+    # drxspiritskilltree slots 26..30 and cloned Spirit pane buttons skill25..29 for
+    # them. That made them the only records held by two player trees (Spirit and
+    # Dream); no Soulvizier version, SVAERA or the base game does that, and the shared
+    # tier 1 skills stayed locked for Dream characters. The Spirit tree now ends at
+    # slot 25 as in SV 0.98i; the Dream tree and pane keep the five unchanged.
+    # tools/gate_mastery_binding.py B5 SHARED fails any record held by two trees.
 
     # ── D. Warfare: Original Hamstring ────────────────────────────────
     hamstring_src_fields = _get_src_fields(
@@ -5359,7 +5359,7 @@ def main():
     if _r268 != 0:
         raise SystemExit(
             "R-268 gates FAILED on the written .arz; this build does not ship "
-            "(tools/gate_r268.py: recharge, growth, Darklings link)")
+            "(tools/gate_r268.py: recharge, growth, Darklings link, speed fields)")
 
     # ── A7 golden freeze guard (fail-loud): the owner's hand-tuned Occult (UI
     # slot 5) + Hunting (UI slot 6) state must match tools/occult_hunting_golden

@@ -5,6 +5,11 @@
    "ruling": "R-266",
    "date": "2026-12-15",
    "what": "Pinned as built (no path changed). Generated from the vetted build107 integration arz 6c2f73e13582644d92e2a84ce3156c85 (branch fix/mastery-audit-b107, build commit ddbdb8b). Proven equal (12 trees, same skillTreeN slots, same path sets) to build106 c4f9fabaf407b4cfbdc80fabc1987877 and build105 8317da993e1cce43d27bd75b2cc81074 (py tools/gate_mastery_binding.py --tree-paths <arz> <game dir>). Added under R-266 as a NAMED DEFAULT of the orchestrator (the integration vet minor M1), not a decision of Will."
+  },
+  {
+   "ruling": "R-269",
+   "date": "2026-12-17",
+   "what": "Will 2026-12-17: yes take the five dream skills out of spirit. The five Dream records drxsandsofsleep, drxsandsofsleep_troubleddreams, drxdistortionwave, drxdistortionwave_chaoticresonance and drxdistortionwave_psionicimmolation (records\\xpack\\skills\\dream\\) are removed from skillTree8 drxspiritskilltree (its slots 26..30); the Spirit tree keeps its 25 paths and ends at drxsoulsiphontotem as in SV 0.98i. skillTree10 drxdreamskilltree keeps all five. No other tree or path changed. Recorded as R-269 (docs/WILL_RULINGS.md, Will's message 9 of 2026-12-17). Branch feat/b110-dream-spirit."
   }
  ],
  "trees": [
@@ -269,12 +274,7 @@
     "records\\skills\\spirit\\drxwraithlord_petmodifier_arcaneblast.dbr",
     "records\\skills\\spirit\\drxwraithlord_petmodifier_deathnova.dbr",
     "records\\skills\\spirit\\drxwraithlord_petmodifier_wraithshell.dbr",
-    "records\\skills\\spirit\\drxwraithlordsummons.dbr",
-    "records\\xpack\\skills\\dream\\drxdistortionwave.dbr",
-    "records\\xpack\\skills\\dream\\drxdistortionwave_chaoticresonance.dbr",
-    "records\\xpack\\skills\\dream\\drxdistortionwave_psionicimmolation.dbr",
-    "records\\xpack\\skills\\dream\\drxsandsofsleep.dbr",
-    "records\\xpack\\skills\\dream\\drxsandsofsleep_troubleddreams.dbr"
+    "records\\skills\\spirit\\drxwraithlordsummons.dbr"
    ]
   },
   {

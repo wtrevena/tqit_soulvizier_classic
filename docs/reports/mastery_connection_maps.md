@@ -1,5 +1,8 @@
 # Mastery Skill-Tree CONNECTION MAPS (texture-decoded ground truth)
 
+> [2026-12-17, build110 integration: this report is the build40 snapshot of 2026-07-14 and was not rewritten. The machine-readable `tools/mastery_connection_maps.json` was regenerated for build110 with `py tools/build_connection_maps.py local/b109/lane_dream/c2/SoulvizierClassic/Database/SoulvizierClassic.arz <TQAE database.arz> --json tools/mastery_connection_maps.json` (run from the repo root; the dream lane arz `a0fd5f6f`, whose UI records equal build110's), so the json no longer lists the five Dream skills in the Spirit pane (R-269, Will's message 9). The Spirit (m7) lines below that name `drxsandsofsleep` and `drxdistortionwave` describe the build40 pane.]
+
+
 **Author:** TEXTURE DECODER, 2026-07-14. Branch `feat/mastery-ui-vet`.
 **Subject arz:** build40 golden `work/SoulvizierClassic/Database/SoulvizierClassic.arz`
 (md5 `b33c5a44...`, 51,029 records) - the arz the next integration build ships against.

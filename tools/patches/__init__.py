@@ -1596,6 +1596,16 @@ REGISTRY = [
                             # Self test: py tools/patches/recharge_r268.py --selftest <arz>
                             # Negative test: py tools/patches/recharge_r268.py --negtest <arz>
     'mastery_growth_r268',  # build109 R-268 C (Will 2026-12-16, "Extend at same rate"): the 35 non-zero Str/Dex/Int/Life/Mana ladders of the nine Soulvizier masteries extended 40 -> 72 by rule P (ND-C1), Nature Dex level 40 = 60 (ND-C2), Hunting mana to 288 at 72 (Will 2026-12-17 "Extend to 288 (Recommended)"; 160 at 40 unchanged). Expected S4b collision WARN on records\skills\hunting\drxhuntingmastery.dbr with hunting_occult_improvements (H4 writes its 40-value characterMana first; this module extends it). Self test: py tools/patches/mastery_growth_r268.py --selftest <arz>; gate: py tools/gate_mastery_growth.py
+    'aura_radius_nat1',     # build110 lane pets NAT-1 (audit 2026-12-17): the 13 auras that player
+                            # pets AND spawnable enemies cast stay at their Soulvizier radius for
+                            # the enemies (aura_radius no longer widens them); this module gives
+                            # the player pets widened copies under records\skills\svc_player_auras
+                            # and repoints them. LATE on purpose: r247_boss_forms builds some of
+                            # the pets (toxeus_hunt_1..3) and the copies must clone FINAL records.
+                            # Skills/pets only, disjoint from the loot modules above. Expected S4b
+                            # WARNs: the repointed pets with the modules that built or edited them.
+                            # Gate: aura_radius.verify(); py tools/patches/aura_radius.py --verify
+                            # <arz>; negative test: py tools/patches/aura_radius.py --negtest <arz>
     'visuals',              # build37: DB precondition invariant (writes nothing) - keep LAST
 ]
 
