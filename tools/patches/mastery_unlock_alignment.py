@@ -26,6 +26,9 @@ docs/reports/b77_unlock_alignment_fix.md for his DEV pass.
 
 THE FIX LIST (see the report for the two ladder diagrams + the E decision):
 
+(historical, b77; superseded by BUILD107 CORRECTIONS A and by build110: the Spirit-pane
+   copies skill25..29 no longer exist, Will 2026-12-17: yes take the five dream skills out
+   of spirit)
 A. SPIRIT (m7) Distortion-Wave GT FIX-ROWS. The Spirit Distortion-Wave modifier
    BUTTONS reference the SHARED xpack\skills\dream records (verified: skill28 ->
    ...dream\drxdistortionwave_chaoticresonance, skill29 -> ...psionicimmolation), so

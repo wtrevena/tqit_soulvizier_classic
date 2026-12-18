@@ -88,6 +88,9 @@ from gate_mastery_live_panes import (Overlay, load_context, pc_trees, live_windo
 PIN_PATH = Path(__file__).resolve().parent / 'mastery_modifier_parents.json'
 TREE_PIN_PATH = Path(__file__).resolve().parent / 'mastery_tree_paths.json'
 PIN_EVERYWHERE = ('PIN', 'PATHS')     # arms that fail on the golden panes too
+# B5 SHARED fails on the golden panes too: a record listed in two PC trees fails by name
+# with no exception, even when every tree holding it is golden (vet m1, build110 dream).
+FAIL_EVERYWHERE = PIN_EVERYWHERE + ('SHARED',)
 _RULING_ID = re.compile(r'^R-\d+')    # BL-R266-INTEG-11 (b): a bare 'R-' is not a ruling id
 MOD_CLASSES = ('Skill_Modifier', 'Skill_ProjectileModifier')
 ARMS = ('PIN', 'COLUMN', 'PET_CARRY', 'DEP_CHAIN', 'SHARED', 'PATHS')
@@ -505,7 +508,7 @@ def classify(findings, exceptions):
         if e is not None and (len(e) < 3 or e[2] == f.cell):
             fired.add(f.key())
             excepted.append(f)
-        elif f.arm not in PIN_EVERYWHERE and f.pn in GOLDEN_PANES:
+        elif f.arm not in FAIL_EVERYWHERE and f.pn in GOLDEN_PANES:
             reported.append(f)
         else:
             failing.append(f)
@@ -930,6 +933,26 @@ def negtest(arz_path, game_dir):
     print('  NEG %-66s %s  %s' % ('B5: Sands of Sleep in Spirit slot 26, SHARED arm alone',
                                   'RED (as required)' if hit else 'MISSED',
                                   msgs[0] if msgs else sorted(got)[:4]))
+    # vet m1: a GOLDEN-ONLY pair (an Occult record planted into the Hunting tree, B6 pin
+    # patched to match) must also go RED on ('SHARED', <record>) alone, never GOLDEN-REPORT.
+    occ_slot = next(i for i, (t, _s) in tpin.items() if 'stealth' in t)
+    hun_slot = next(i for i, (t, _s) in tpin.items() if 'hunting' in t)
+    occ_rec = sorted(tpin[occ_slot][1])[0]
+    hun_tree = tpin[hun_slot][0]
+    hun_f = ov.fields(hun_tree) or {}
+    free = max([int(k[9:]) for k in hun_f if k.startswith('skillName') and k[9:].isdigit()]
+               + [0]) + 1
+    tpin_g = dict(tpin)
+    tpin_g[hun_slot] = (tpin[hun_slot][0], tpin[hun_slot][1] | {occ_rec})
+    patch = {}
+    m_field(hun_tree, 'skillName%d' % free, occ_rec)(patch)
+    fs, _ = run(ov.with_patch(patch), pin, tpin_g)
+    failing, reported, _, stale = classify(fs, EXCEPTIONS)
+    got = {f.key() for f in failing} | {('STALE', k[1]) for k in stale}
+    hit = got == {('SHARED', occ_rec)} and not any(f.arm == 'SHARED' for f in reported)
+    results.append(hit)
+    print('  NEG %-66s %s  %s' % ('B5: Occult record in the Hunting tree (golden pair), SHARED alone',
+                                  'RED (as required)' if hit else 'MISSED', sorted(got)[:4]))
     msg_plants = [
         ('WIRING-5: sylvannymph_10 specialAttack3Chance 0 (the root wave trigger never fires)',
          m_field(NYMPH10, 'specialAttack3Chance', 0), ('PET_CARRY', norm(RW)),
@@ -987,7 +1010,7 @@ def negtest(arz_path, game_dir):
             results.append(hit)
             print('  NEG %-66s %s  %s' % (label, 'RED (as required)' if hit else 'MISSED',
                                           m_[:150]))
-    n_all = len(plants) + 1 + len(msg_plants) + len(pin_plants)
+    n_all = len(plants) + 2 + len(msg_plants) + len(pin_plants)   # +2: the two explicit B5 plants
     Fr, _ = run(ov, pin, tpin)
     rcr = 0 if not any(classify(Fr, EXCEPTIONS)[i] for i in (0, 3)) else 1
     n = sum(results)
