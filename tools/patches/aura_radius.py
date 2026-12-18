@@ -450,22 +450,153 @@ def apply_nat1_split(db):
     print("  [aura_radius_nat1] %d NAT-1 split(s) done" % len(plan['split']))
 
 
-_CREATURE = {'monster', 'pet', 'questpet', 'boss', 'npc'}
-_MONSTER_SIDE = {'monster', 'boss'}
+# Monster-side creature classes (lowercase): Monster and its engine subclasses
+# (SpiritHost, the named boss classes, turrets and barriers), plus records that carry
+# no Class and inherit Monster.tpl (their class reads as the template path).
+_MONSTER_SIDE = {'monster', 'boss', 'spirithost', 'hades', 'cerberus', 'typhon',
+                 'typhonstatue', 'megalesios', 'megalesiosconduit', 'ormenos',
+                 'turret', 'dynamicbarrier', r'database\templates\monster.tpl'}
+
+# Records that summon pets but are NOT a player caster (named default: the Pandora box
+# monster generator, an artifact that spawns monster banners; R-pets default 6).
+_NOT_PLAYER_GENERATORS = {r'records\drxitem\eggs\zzz_pandorasbox.dbr'}
+
+# Classes that never sit on a creature -> skill or skill -> pet chain (scenery, sound,
+# loot tables, spawn proxies); skipped when indexing references, for speed only.
+_SCAN_SKIP_PREFIXES = ('Decoration', 'SoundPak', 'SoundObject', 'AmbientSession',
+                       'MusicSession', 'EventMusicSession', 'Tile', 'TerrainType',
+                       'BoundingVolume', 'FxPak', 'FxMesh', 'EffectEntity',
+                       'LootItemTable', 'LootMasterTable', 'LootRandomizer', 'Proxy')
+
+_REF_MEMO = {}                  # (id(db), record) -> (raw bytes object, refs)
+_BASE_DB = {'path': None}       # CLI override of the base arz (--base-arz)
 
 
-def _monster_casters(db, targets):
-    """{target_norm: {monster_norm}} - Monster/Boss-class records that cast each
-    target through a creature -> skill chain (any .dbr string field, up to 6 hops
-    of Skill* / classless records), read on the given db."""
-    types = db._record_types
-    refs_into = {}
-    for n in db.record_names():
-        cls = (types.get(n) or '')
-        if not (cls == '' or cls.startswith('Skill') or cls.lower() in _CREATURE):
+def _rec_refs(db, n):
+    """((field, normalized .dbr value), ...) for record n. Uses the db's decoded
+    cache when the record was touched (so in-memory plants are seen); otherwise
+    decodes the raw bytes WITHOUT caching them and memoizes on the bytes object."""
+    cache = getattr(db, '_decoded_cache', None) or {}
+    ff = cache.get(n)
+    if ff is None:
+        raw = db._raw_records.get(n)
+        if raw is None:
+            return ()
+        key = (id(db), n)
+        m = _REF_MEMO.get(key)
+        if m is not None and m[0] is raw[1]:
+            return m[1]
+        ff = db._decode_fields(raw[1])
+        refs = _refs_of(ff)
+        _REF_MEMO[key] = (raw[1], refs)
+        return refs
+    return _refs_of(ff)
+
+
+def _refs_of(ff):
+    out = []
+    for key, tf in ff.items():
+        if int(tf.dtype) != 2:
             continue
-        for _k, _i, v in _str_refs(db, n):
-            refs_into.setdefault(v, set()).add(n)
+        for v in tf.values:
+            if isinstance(v, str) and v.lower().endswith('.dbr'):
+                out.append((key.split('###')[0], _norm(v)))
+    return tuple(out)
+
+
+def _load_base_db():
+    """The base-game (TQAE) database.arz, through recharge_display's cached loader
+    (check_build_inputs 'base_arz' -> $SVC_BASE_ARZ -> the Steam default). The
+    A-AURA-MON arm needs it: base-game Monster records cast mod records too. Missing
+    base = named hard failure (the build already requires it)."""
+    try:
+        from . import recharge_display as _RD
+    except ImportError:          # standalone: tools/patches is sys.path[0]
+        import recharge_display as _RD
+    base = _RD.load_base(_BASE_DB['path'])
+    if base is None:
+        raise SystemExit("aura_radius verify: the base-game database.arz was not found "
+                         "(set SVC_BASE_ARZ, pass --base-arz, or see "
+                         "tools/check_build_inputs.py). The A-AURA-MON arm scans base-game "
+                         "Monster records as casters and cannot run without it.")
+    return base
+
+
+def _union_index(db, base):
+    """recs {norm: class} over base + mod (mod overrides base, the runtime order) and
+    refs_into {norm target: {norm referrer}} over every record that can sit on a
+    caster chain."""
+    recs = {}
+    owner = {}
+    for d in (base, db):
+        if d is None:
+            continue
+        types = d._record_types
+        for n in d.record_names():
+            k = _norm(n)
+            recs[k] = types.get(n) or ''
+            owner[k] = (d, n)
+    refs_into = {}
+    for k, (d, n) in owner.items():
+        if recs[k].startswith(_SCAN_SKIP_PREFIXES):
+            continue
+        for _f, v in _rec_refs(d, n):
+            refs_into.setdefault(v, set()).add(k)
+    return recs, refs_into
+
+
+def _is_hop(cls):
+    return cls == '' or cls.startswith('Skill')
+
+
+def _monster_only_pets(recs, refs_into):
+    """Pet records summoned ONLY from the monster side: walking back from the pet
+    through Skill* / classless records (up to 6 hops), every non-skill referrer is a
+    Monster/Boss record or another monster-only pet (least fixpoint), and there is at
+    least one. A player tree, item, soul, player pet or any other referrer makes the
+    pet player side. The Pandora generator is ignored on both sides."""
+    terms = {}
+    for p, cls in recs.items():
+        if cls != 'Pet':
+            continue
+        found, seen, frontier = set(), {p}, [p]
+        for _ in range(6):
+            nxt = []
+            for c in frontier:
+                for s in refs_into.get(c, ()):
+                    if s in seen:
+                        continue
+                    seen.add(s)
+                    if _is_hop(recs.get(s, '')):
+                        nxt.append(s)
+                    elif s not in _NOT_PLAYER_GENERATORS:
+                        found.add(s)
+            frontier = nxt
+            if not frontier:
+                break
+        if found:
+            terms[p] = found
+    mon = set()
+    changed = True
+    while changed:
+        changed = False
+        for p, found in terms.items():
+            if p in mon:
+                continue
+            if all(recs.get(t, '').lower() in _MONSTER_SIDE or t in mon for t in found):
+                mon.add(p)
+                changed = True
+    return mon
+
+
+def _monster_casters(db, targets, base=None):
+    """{target_norm: {caster_norm}} - monster-side records that cast each target
+    through a creature -> skill chain (any .dbr string field, up to 6 hops of Skill* /
+    classless records), read on mod + base (mod overrides base). Monster side =
+    Class Monster or Boss, in the mod OR the base game, plus Pet records summoned
+    only from the monster side (_monster_only_pets)."""
+    recs, refs_into = _union_index(db, base)
+    mon_pets = _monster_only_pets(recs, refs_into)
     out = {}
     for t in targets:
         found = set()
@@ -475,15 +606,14 @@ def _monster_casters(db, targets):
             nxt = []
             for c in frontier:
                 for s in refs_into.get(c, ()):
-                    ns = _norm(s)
-                    if ns in seen:
+                    if s in seen:
                         continue
-                    seen.add(ns)
-                    cls = types.get(s) or ''
-                    if cls.lower() in _MONSTER_SIDE:
-                        found.add(ns)
-                    elif cls == '' or cls.startswith('Skill'):
-                        nxt.append(ns)
+                    seen.add(s)
+                    cls = recs.get(s, '')
+                    if cls.lower() in _MONSTER_SIDE or s in mon_pets:
+                        found.add(s)
+                    elif _is_hop(cls):
+                        nxt.append(s)
             frontier = nxt
             if not frontier:
                 break
@@ -491,7 +621,7 @@ def _monster_casters(db, targets):
     return out
 
 
-def _nat1_problems(db, plan, nat1):
+def _nat1_problems(db, plan, nat1, base=None):
     """Every NAT-1 split pin and the A-AURA-MON arm; returns a list of strings."""
     bad = []
     dbmap = {_norm(n): n for n in db.record_names()}
@@ -551,14 +681,15 @@ def _nat1_problems(db, plan, nat1):
                     bad.append("NAT-1 Pet %s.%s still names the monster-side %s "
                                "(repoint it to the player copy or pin it in "
                                "monster_pets)" % (n, k.split('###')[0], v))
-    casters = _monster_casters(db, sorted(widened))
+    casters = _monster_casters(db, sorted(widened), base)
     for t in sorted(widened):
         if t in nat1['held']:
             continue
         extra = sorted(casters.get(t, set()) - nat1['unspawned'].get(t, set()))
         if extra:
-            bad.append("A-AURA-MON: widened %s [%s] is cast by %d Monster-class "
-                       "record(s) not pinned as unspawned: %s"
+            bad.append("A-AURA-MON: widened %s [%s] is cast by %d monster-side "
+                       "record(s) (Monster/Boss in mod or base, or a monster-only Pet) "
+                       "not pinned as unspawned: %s"
                        % (t, widened[t], len(extra), extra[:6]))
     return bad
 
@@ -581,7 +712,7 @@ def verify(db, tags):
             lines.append("  %-62s %-16s = %g  (< target %g)  [%s]"
                          % (e['edit'], e['field'], e['old'], e['target'], e['display']))
         raise SystemExit("\n".join(lines))
-    bad = _nat1_problems(db, plan, nat1)
+    bad = _nat1_problems(db, plan, nat1, _load_base_db())
     if bad:
         raise SystemExit("aura_radius verify FAIL (NAT-1 / A-AURA-MON): %d problem(s):\n  %s"
                          % (len(bad), "\n  ".join(bad)))
