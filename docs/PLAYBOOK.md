@@ -319,7 +319,7 @@ powershell -ExecutionPolicy Bypass -File scripts/upload_workshop.ps1 -SteamUser 
   and as push gate 5/6 (5/5 until build110) of `scripts/upload_workshop.ps1` against the DIST pair
   (`tools\gate_r268.py <dist arz> <dist resources> <TQAE>`; aborts on non-zero).
   `--negtest <arz> <res> <TQAE> <build108 arz>` delegates to each gate's own negtest.
-- **build110 gates (`tools/gate_b110.py`, artifact gate, push gate 6/6) [2026-12-17, build110 integration; not yet run in a real upload]:**
+- **build110 gates (`tools/gate_b110.py`, artifact gate, push gate 6/6) [2026-12-17, build110 integration; not yet run in a real upload] [2026-12-18: first run as push gate 6/6 in a real upload by the build110 ship (PASS: D D1..D3, N N1 + N2, W W1..W6; ManifestID `4195962711180284935`; `docs/BACKLOG.md` BUILD110 SHIP RECORD). It aborts the upload on any arz without the build110 changes, so a rollback to an earlier arz must first take push gate 6/6 out]:**
   arm D (R-269 message 9: no record in two player trees, written independently of binding B5;
   the Spirit tree names none of the five Dream skills; no Spirit pane lists a button for them
   and the Spirit buttons skill25..29 do not exist), arm N (R-270 NAT-1: `aura_radius.verify()`,

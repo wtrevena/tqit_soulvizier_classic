@@ -562,6 +562,8 @@ Arz only (Text.arc unchanged). Ordered by Will (R-268, 2026-12-16 and 2026-12-17
 
 ## 9) BUILD110 (R-269 message 9 and R-270; integrated and built on `feat/b110-will-1217` 2026-12-17, arz `026bf823`; NOT on `main`, NOT on DEV, NOT shipped)
 
+[2026-12-18 BUILD110-SHIP: SHIPPED as build110. Integration vet GO 2026-12-17 (at `f607bc9` and `9a8c9cf`, 0 blockers, 0 majors), merged to `main` (`c7d3044`), on DEV and ON STEAM (ManifestID `4195962711180284935`, 2026-12-18T21:43:18Z), after the pre-upload verifier's GO in rounds 0, 1 and 2; uploaded as the orchestrator's decision, not on an approval of Will's for build110; nothing seen in game. The heading above was true when written. Record: `docs/BACKLOG.md` BUILD110 SHIP RECORD.]
+
 Arz only (Text.arc unchanged). Nothing seen in game. Full record: `docs/BACKLOG.md` BUILD110 INTEGRATION and BUILD110 GATE blocks.
 
 - **Spirit (slot 8), R-269 message 9 (Will's decision):** `records\skills\spirit\drxspiritskilltree.dbr` loses skillName26..30 (Sands of Sleep, Troubled Dreams, Distortion Wave, Chaotic Resonance, Psionic Immolation); the three Spirit pane records (`records\xpack3\ui\skills\mastery 7\panectrl.dbr`, `records\ingameui\player skills\mastery 7\panectrl.dbr`, `records\xpack\ui\skills\mastery 7\panectrl.dbr`) drop their last five tabSkillButtons; the button records `records\ingameui\player skills\mastery 7\skill25..skill29.dbr` are removed (Will's narrow R-26 exception). The Spirit tree now equals SV 0.98i (25 slots). This removes our Patch 11.C deviation.
