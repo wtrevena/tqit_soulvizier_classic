@@ -26,6 +26,11 @@ ARMS (one RESULT line; every finding names its record):
      over the mod arz plus the TQAE base arz). With the TQAE dir the base arz is
      <TQAE>\Database\database.arz, as `--verify ... --base-arz` does; without it
      aura_radius finds the base itself (SVC_BASE_ARZ, check_build_inputs) or stops.
+     N2 every NAT-1 player copy under records\svc_player_auras\ (payload and delivery) is
+        a field-for-field twin of its original (key, dtype, values, order, class), except
+        skillTargetRadius on a payload copy and buffSkillName on a delivery copy. This keeps
+        the three C-RES-DBR-1 whitelist entries of the copies honest (their dangling sound
+        refs are the originals' Soulvizier refs, inherited byte for byte).
   W  R-270 STORM-1, the Storm Wisp resist passive
      records\skills\storm\pet\stormwisp_resists_passive.dbr:
      W1 it exists and its class is Skill_Passive.
@@ -253,15 +258,50 @@ def _aura():
     return aura_radius
 
 
-def check_n(db, game_dir):
+def _twin(v, copy, orig, skip):
+    """N2: the copy equals the original field for field (key, dtype, values, order) and
+    in class, except the one field named in skip."""
+    cf, of = v.fields(copy), v.fields(orig)
+    if cf is None or of is None:
+        return ['N2: %s or its original %s is missing' % (copy, orig)]
+    ck = [(k, int(t.dtype), list(t.values)) for k, t in cf.items() if k.split('###')[0] != skip]
+    ok = [(k, int(t.dtype), list(t.values)) for k, t in of.items() if k.split('###')[0] != skip]
+    out = []
+    if v.cls(copy) != v.cls(orig):
+        out.append('N2: %s class %r differs from its original %s (%r)'
+                   % (copy, v.cls(copy), orig, v.cls(orig)))
+    if ck != ok:
+        extra = sorted({x[0] for x in ck} ^ {x[0] for x in ok})
+        diff = sorted(a[0] for a, b in zip(ck, ok) if a != b)
+        out.append('N2: %s is not a field-for-field twin of %s apart from %s (fields only in '
+                   'one: %s; differing: %s)' % (copy, orig, skip, extra[:6], diff[:6]))
+    return out
+
+
+def check_n(db, game_dir, view=None):
+    """N1: aura_radius.verify(). N2: every NAT-1 player copy under the copy folder is a
+    field-for-field twin of its original (payload: all but skillTargetRadius; delivery: all
+    but buffSkillName). N2 is what makes the three C-RES-DBR-1 whitelist entries of the
+    copies safe: a copy can only carry the dangling SV sound refs its original carries."""
     ar = _aura()
     if game_dir:
         ar._BASE_DB['path'] = str(Path(game_dir) / 'Database' / 'database.arz')
+    out = []
     try:
         ar.verify(db, {})
     except SystemExit as e:
-        return ['N: ' + line for line in str(e).splitlines() if line.strip()]
-    return []
+        out += ['N: ' + line for line in str(e).splitlines() if line.strip()]
+    v = view or _View(db)
+    nat1 = ar._load_nat1()
+    for sp in nat1['splits']:
+        pc = ar._copy_path(nat1['copy_dir'], sp['buff'])
+        if v.has(pc):
+            out += _twin(v, pc, sp['buff'], 'skillTargetRadius')
+        for d in sp['player_deliveries']:
+            dc = ar._copy_path(nat1['copy_dir'], d)
+            if v.has(dc):
+                out += _twin(v, dc, d, 'buffSkillName')
+    return out
 
 
 def _base(game_dir):
@@ -275,7 +315,7 @@ def _base(game_dir):
 
 def check(db, game_dir=None, base=None, view=None):
     v = view or _View(db, base)
-    return {'D': check_d(v), 'N': check_n(db, game_dir), 'W': check_w(v)}
+    return {'D': check_d(v), 'N': check_n(db, game_dir, v), 'W': check_w(v)}
 
 
 def _report(res):
@@ -308,7 +348,7 @@ def validate(arz, game_dir=None):
     if red:
         print('gate_b110 RESULT: FAIL (RED arm(s): %s)' % ', '.join(red))
         return 1
-    print('gate_b110 RESULT: PASS (D D1..D3, N aura_radius verify, W W1..W6)')
+    print('gate_b110 RESULT: PASS (D D1..D3, N N1 aura_radius verify + N2 copy twins, W W1..W6)')
     return 0
 
 
@@ -384,6 +424,9 @@ def negtest(arz, game_dir=None):
     sp = [x for x in nat1['splits'] if _norm(x['buff']).endswith('damage_lightningbonusbuff.dbr')][0]
     run('N: split monster buff damage_lightningbonusbuff radius back to 36.0', 'N', sp['buff'],
         setf('skillTargetRadius', [36.0], 1))
+    run('N: a dangling sound ref added to a player copy (N2 twin)', 'N',
+        ar._copy_path(nat1['copy_dir'], sp['buff']),
+        setf('skillActivatedSound', [r'records\sounds\soundpak\spells\svc_planted_missing.dbr'], 2))
     # W
     run('W: offensivePhysicalMin [7.5] added to the wisp passive', 'W', WISP,
         setf('offensivePhysicalMin', [7.5], 1))

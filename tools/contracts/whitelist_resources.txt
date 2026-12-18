@@ -41,3 +41,21 @@
 C-RES-DBR-1 records\xpack\item\containers\svc_akremon_orb_01.dbr
 C-RES-DBR-1 records\xpack\item\containers\svc_akremon_orb_02.dbr
 C-RES-DBR-1 records\xpack\item\containers\svc_akremon_orb_03.dbr
+
+# OWNER-ACCEPTED inherited finding (build110 integration, R-270 NAT-1, 2026-12-17; the same
+# shape as the R-247 svc_akremon_orb entries above):
+#   C-RES-DBR-1  records\skills\svc_player_auras\{damage_lightningbonusbuff,
+#                buffradiustoggled_speedbuff, buffself_frenzyaurabuff}_player.dbr
+#     -> the player-side copies of three split NAT-1 auras carry the SAME dangling SV sound
+#        refs as their originals (stormstrikecastpak / stormstrikeuncastpak; callwildcastpak),
+#        which sit in the P2 'sv' net under records\skills\monster skills\... The P1 arises
+#        only because the copy path (svc_player_auras, absent from SV 0.98i and the base game)
+#        classifies the record 'authored' while every byte but the radius / buffSkillName is
+#        the original's. tools/gate_b110.py arm N2 pins each copy as a field-for-field twin of
+#        its original (apart from that one field), so a copy cannot gain a new dangling ref
+#        behind this entry. Removing the dead sound fields would break the twin and change the
+#        copies against their originals; fixing the originals is outside R-270. Flagged for
+#        Will in docs/BACKLOG.md BUILD110 (BL-R270-DEBT-5).
+C-RES-DBR-1 records\skills\svc_player_auras\damage_lightningbonusbuff_player.dbr
+C-RES-DBR-1 records\skills\svc_player_auras\buffradiustoggled_speedbuff_player.dbr
+C-RES-DBR-1 records\skills\svc_player_auras\buffself_frenzyaurabuff_player.dbr
