@@ -2859,14 +2859,26 @@ def apply_mastery_wave1_boosts(db: ArzDatabase):
            f"earthmastery mana anchors {mn and (mn[0], mn[39])} != (8, 320)")
     db.set_field(EM, 'characterMana',
                  [float(12 * (i + 1)) for i in range(40)] + mn[40:])
-    expect(arr(EM, 'characterSpellCastSpeed') in (None, [0.0]),
-           "earthmastery already grants cast speed")
-    db.set_field(EM, 'characterSpellCastSpeed',
+    # build109 (Will's report of 2026-12-17: Earth "gives one base movement speed
+    # and it is doubling the movement speed"): the approved design is PERCENT
+    # (+20% cast speed, +12% run speed at ML40), but this block wrote the FLAT
+    # creature fields characterSpellCastSpeed / characterRunSpeed. The same
+    # numbers now go to the percent ...Modifier fields; the flat fields are no
+    # longer written and keep the Soulvizier 0.98i state ([0.0]). The percent
+    # fields exist on the SV 0.98i record ([0.0], FLOAT), so set_field gets no
+    # dtype. 40 values each; after ML40 the last value holds.
+    # Way back (the build108 defect): write the flat fields again.
+    for fld in ('characterSpellCastSpeed', 'characterRunSpeed',
+                'characterSpellCastSpeedModifier', 'characterRunSpeedModifier'):
+        expect(arr(EM, fld) in (None, [0.0]),
+               f"earthmastery {fld} already set ({arr(EM, fld)}), expected empty")
+    db.set_field(EM, 'characterSpellCastSpeedModifier',
                  [round(0.5 * (i + 1), 1) for i in range(40)])
-    db.set_field(EM, 'characterRunSpeed',
+    db.set_field(EM, 'characterRunSpeedModifier',
                  [round(0.3 * (i + 1), 1) for i in range(40)])
-    print("  EARTH drxearthmastery: mana 8..320 -> 12..480; +castSpeed 0..20%; "
-          "+runSpeed 0..12% (ML1-40)")
+    print("  EARTH drxearthmastery: mana 8..320 -> 12..480; +castSpeed 0.5..20% "
+          "(characterSpellCastSpeedModifier); +runSpeed 0.3..12% "
+          "(characterRunSpeedModifier) (ML1-40; flat fields left at SV state)")
 
     ML = r'records\skills\earth\drxeruption_moltenlava.dbr'
     expect(arr(ML, 'offensiveTotalResistanceReductionPercentMin') in (None, [0.0]),
@@ -5318,7 +5330,8 @@ def main():
         # A9 and A9b (BL-R263-DEBT-10 (a)) each get their own message; under
         # SVC_REQUIRE_GATES=1 both are collected and the build stops once, naming both.
         _unavail = []
-        for _gname in ('A9 render-chain', 'A9b Rune Golem render chain'):
+        for _gname in ('A9 render-chain', 'A9b Rune Golem render chain',
+                       'R-268 K5 link assets'):
             try:
                 _gate_unavailable(
                     _gname,
@@ -5331,6 +5344,22 @@ def main():
                 _unavail.append(str(_e))
         if _unavail:
             raise SystemExit('\n'.join(_unavail))
+
+    # R-268 gates (build109, fail-loud, UNCONDITIONAL): recharge A (R1..R4), growth C
+    # (G0..G5) and Darklings link B (K1..K4 always; K5 link assets only when the game dir
+    # AND the mod Resources beside the output both exist). Without them K5 is skipped
+    # by name here, and 'R-268 K5 link assets' is in the _unavail tuple above, so
+    # SVC_REQUIRE_GATES=1 stops the build naming it. See tools/gate_r268.py.
+    from gate_r268 import validate as _validate_r268
+    if _game_dir and _game_dir.is_dir() and _mod_resources.is_dir():
+        _r268 = _validate_r268(str(output_path), str(_mod_resources), str(_game_dir),
+                               require_assets=True)
+    else:
+        _r268 = _validate_r268(str(output_path), None, None, require_assets=False)
+    if _r268 != 0:
+        raise SystemExit(
+            "R-268 gates FAILED on the written .arz; this build does not ship "
+            "(tools/gate_r268.py: recharge, growth, Darklings link)")
 
     # ── A7 golden freeze guard (fail-loud): the owner's hand-tuned Occult (UI
     # slot 5) + Hunting (UI slot 6) state must match tools/occult_hunting_golden

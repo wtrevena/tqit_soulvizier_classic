@@ -224,7 +224,7 @@ Audit diagnosis: **BELOW bar**; headline Meteor uncastable, ST throttled, mana-s
   mana ladder 8..320→12..480 + new `characterSpellCastSpeed` 0→+20%@ML40 + `characterRunSpeed`
   0→+12%@ML40; `drxeruption_moltenlava` add enemy total-resist shred 25..40%/3s (verified base field
   family); HYG: cleared SandBox `UnarmedProjectile_FX01` danglers on `drxvolcanicorb`/`drxflamesurge`
-  + Wildfire soundpak danglers on `eruption_aeprojectile`.
+  + Wildfire soundpak danglers on `eruption_aeprojectile`. [**2026-12-17 (R-269): these two were written into the FLAT fields by mistake (the approved numbers are percent); build109 moves them to `characterRunSpeedModifier` / `characterSpellCastSpeedModifier` (section 8, `BL-R269-EARTH-1`; merged and built, not shipped).**]
 - **Core Dweller pet overhaul (D17, build31 Group 3 `ed552ea`, `_apply_group3_tunes`; Will: "make the
   volcano guy much stronger"):** the Earth summon's pet bodies
   `records\skills\earth\pet\coredweller_01..20.dbr` (×20) - `characterLife` **×1.75** (781→1367 @ tier 1,
@@ -546,3 +546,14 @@ Text only; the arz is build107's `6c2f73e1` byte for byte, so no record, slot, v
 - **Earth (slot 3):** Flare (`records\skills\earth\drxflamesurge_flamearch.dbr`, the modifier of SV's Rupture) tag `tagFlareDESC`: SV's "Increases fire damage on staff attacks, turning the caster's staff into an instrument of destruction." -> "Increases fire damage on staff and thrown attacks, turning the caster's weapon into an instrument of destruction." (text, NAMED DEFAULT; follows Rupture's Staff + RangedOneHand flags; `BL-R266-TEXT-6`).
 - **Earth (slot 3):** Barrage (`records\skills\earth\drxflamesurge_barrage.dbr`) tag `tagBarrageDESC`: SV's "Reduces the cost of Rupture, and adds burn damage to staff attacks." -> "Adds burn damage and a chance to pass through enemies to Rupture's staff and thrown attacks." (text, NAMED DEFAULT; the record has burn and `projectilePiercing` and no cost cut; SVAERA's `skillManaCostReduction` is NOT added, a balance change left to Will; `BL-R266-TEXT-13`).
 - **Gate:** the Rupture family (both Rupture pairs, 5 records) joins the B100 weapon / text contract (`tools/patches/weapon_gate_truth.py` CONTRACT), so a weapon-flag change without the three texts, or the reverse, fails the build (`BL-b100-DEBT-1` contract half).
+
+## 8) BUILD109 (R-268 and R-269; integrated and built on `feat/b109-will-1216` 2026-12-17, arz `79a1717c`; NOT on `main`, NOT on DEV, NOT shipped)
+
+Arz only (Text.arc unchanged). Ordered by Will (R-268, 2026-12-16 and 2026-12-17); the named defaults are the orchestrator's (R-268 NAMED DEFAULTS TAKEN). Nothing seen in game. Full record: `docs/BACKLOG.md` BUILD109 INTEGRATION block.
+
+- **Earth (slot 3), R-269 fix, merged at `f73ff02`, built:** `records\skills\earth\drxearthmastery.dbr` run speed 0.3 to 12 and cast speed 0.5 to 20 (40 values each, the numbers approved in July, `docs/MASTERY_AUDIT_2026-07-09.md` Wave 1) move from the flat `characterRunSpeed` / `characterSpellCastSpeed` (build108 defect, written by `apply_mastery_wave1_boosts`, commit `abb3a69`) to the percent `characterRunSpeedModifier` / `characterSpellCastSpeedModifier`; the flat fields go back to the Soulvizier state. Restores what Will approved; not a new balance decision. Gate `tools/gate_mastery_speed_fields.py`.
+- **Earth (slot 3):** Heat Shield buff `records\skills\earth\drxheatshieldbuff.dbr` `skillCooldownTime` 90 -> 60 (Will, R-268 A; flat value ND-A1).
+- **Storm (slot 4):** Energy Shield buff `records\skills\storm\drxenergyshieldbuff.dbr` `skillCooldownTime` 90 -> 60 (Will, R-268 A).
+- **Spirit (slot 8):** Dark Covenant buff `records\skills\spirit\drxdarkcovenantbuff.dbr` `skillCooldownTime` 100 -> 80 (Will, R-268 A).
+- **Occult (slot 5, golden):** Darklings link attack on: `drx_demon_link_attack.dbr` `skillManaCost` 80000 -> 21 (ND-B1); `drx_shadowdemon_07..20` `skillName9` and `_07..19` `specialAttackSkillName` repointed from SV's `xxx` switch-off to the real record (ND-B3); `drx_shadowdemon_20` `specialAttackRange` LongRange -> AnyRange (Will 2026-12-17). Golden: 28 override objects.
+- **All nine Soulvizier masteries (Warfare, Defense, Earth, Storm, Occult, Hunting, Nature, Spirit, Dream):** the 35 non-zero Strength, Dexterity, Intelligence, Life and Mana ladders 40 -> 72 values by rule P (Will "Extend at same rate", rule P = ND-C1); Nature Dexterity 39 -> 72 with level 40 held at 60 (ND-C2); Hunting Mana 160 at 40, 288 at 72 (Will 2026-12-17). Golden: 8 new objects and 1 replaced (Occult and Hunting). Runemaster and Neidan unchanged (ND-C5).

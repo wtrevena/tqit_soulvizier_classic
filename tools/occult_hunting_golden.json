@@ -175164,7 +175164,7 @@
       "basis": "WILL"
     },
     "field::records\\skills\\hunting\\drxhuntingmastery.dbr::characterMana": {
-      "approval": "Will-authorized H/O improvement wave 2026-07-12 (H4: mana ladder capping at 160 at ML40)",
+      "approval": "Will-authorized H/O improvement wave 2026-07-12 (H4: mana ladder capping at 160 at ML40); extended to level 72 by R-268 C, Will 2026-12-16: Extend at same rate, and Will 2026-12-17: Extend to 288 (Recommended); 160 at ML40 unchanged",
       "approved_value": [
         1,
         [
@@ -175207,11 +175207,43 @@
           "148.0",
           "152.0",
           "156.0",
-          "160.0"
+          "160.0",
+          "164.0",
+          "168.0",
+          "172.0",
+          "176.0",
+          "180.0",
+          "184.0",
+          "188.0",
+          "192.0",
+          "196.0",
+          "200.0",
+          "204.0",
+          "208.0",
+          "212.0",
+          "216.0",
+          "220.0",
+          "224.0",
+          "228.0",
+          "232.0",
+          "236.0",
+          "240.0",
+          "244.0",
+          "248.0",
+          "252.0",
+          "256.0",
+          "260.0",
+          "264.0",
+          "268.0",
+          "272.0",
+          "276.0",
+          "280.0",
+          "284.0",
+          "288.0"
         ]
       ],
-      "captured": "R-267 from 6c2f73e1 / 5dc95e6e",
-      "basis": "WILL"
+      "basis": "WILL",
+      "captured": "lane growth scratch arz (build108 6c2f73e1 + mastery_growth_r268), re-confirmed by the build109 integ det-2x A7 gate, af295fe lineage"
     },
     "field::records\\skills\\hunting\\drxmonsterlure_rapidconstruction.dbr::defensiveConvert": {
       "approval": "Will-authorized H/O improvement wave 2026-07-12 (H1: strip copy-paste charm-resist penalty)",
@@ -175817,6 +175849,970 @@
       "absent": true,
       "captured": "R-267 from 6c2f73e1 / 5dc95e6e",
       "basis": "NAMED_DEFAULT R-266 3, pending Q2"
+    },
+    "petfield::records\\skills\\stealth\\drxpet\\drx_shadowdemon_07.dbr::skillName9": {
+      "approval": "R-268 B, Will 2026-12-16 verbatim: yes turn it on and make it so each demon can cast it a bunch of times like 3-5 times max. Repoint of SV's switched-off xxx reference to the real record (SVAERA's route).",
+      "approved_value": [
+        2,
+        [
+          "records\\skills\\stealth\\drxpet\\drx_demon_link_attack.dbr"
+        ]
+      ],
+      "captured": "lane link scratch arz (build108 6c2f73e1 + darklings_link_r268), re-confirmed by the build109 integ det-2x A7 gate, af295fe lineage",
+      "basis": "WILL"
+    },
+    "petfield::records\\skills\\stealth\\drxpet\\drx_shadowdemon_08.dbr::skillName9": {
+      "approval": "R-268 B, Will 2026-12-16 verbatim: yes turn it on and make it so each demon can cast it a bunch of times like 3-5 times max. Repoint of SV's switched-off xxx reference to the real record (SVAERA's route).",
+      "approved_value": [
+        2,
+        [
+          "records\\skills\\stealth\\drxpet\\drx_demon_link_attack.dbr"
+        ]
+      ],
+      "captured": "lane link scratch arz (build108 6c2f73e1 + darklings_link_r268), re-confirmed by the build109 integ det-2x A7 gate, af295fe lineage",
+      "basis": "WILL"
+    },
+    "petfield::records\\skills\\stealth\\drxpet\\drx_shadowdemon_09.dbr::skillName9": {
+      "approval": "R-268 B, Will 2026-12-16 verbatim: yes turn it on and make it so each demon can cast it a bunch of times like 3-5 times max. Repoint of SV's switched-off xxx reference to the real record (SVAERA's route).",
+      "approved_value": [
+        2,
+        [
+          "records\\skills\\stealth\\drxpet\\drx_demon_link_attack.dbr"
+        ]
+      ],
+      "captured": "lane link scratch arz (build108 6c2f73e1 + darklings_link_r268), re-confirmed by the build109 integ det-2x A7 gate, af295fe lineage",
+      "basis": "WILL"
+    },
+    "petfield::records\\skills\\stealth\\drxpet\\drx_shadowdemon_10.dbr::skillName9": {
+      "approval": "R-268 B, Will 2026-12-16 verbatim: yes turn it on and make it so each demon can cast it a bunch of times like 3-5 times max. Repoint of SV's switched-off xxx reference to the real record (SVAERA's route).",
+      "approved_value": [
+        2,
+        [
+          "records\\skills\\stealth\\drxpet\\drx_demon_link_attack.dbr"
+        ]
+      ],
+      "captured": "lane link scratch arz (build108 6c2f73e1 + darklings_link_r268), re-confirmed by the build109 integ det-2x A7 gate, af295fe lineage",
+      "basis": "WILL"
+    },
+    "petfield::records\\skills\\stealth\\drxpet\\drx_shadowdemon_11.dbr::skillName9": {
+      "approval": "R-268 B, Will 2026-12-16 verbatim: yes turn it on and make it so each demon can cast it a bunch of times like 3-5 times max. Repoint of SV's switched-off xxx reference to the real record (SVAERA's route).",
+      "approved_value": [
+        2,
+        [
+          "records\\skills\\stealth\\drxpet\\drx_demon_link_attack.dbr"
+        ]
+      ],
+      "captured": "lane link scratch arz (build108 6c2f73e1 + darklings_link_r268), re-confirmed by the build109 integ det-2x A7 gate, af295fe lineage",
+      "basis": "WILL"
+    },
+    "petfield::records\\skills\\stealth\\drxpet\\drx_shadowdemon_12.dbr::skillName9": {
+      "approval": "R-268 B, Will 2026-12-16 verbatim: yes turn it on and make it so each demon can cast it a bunch of times like 3-5 times max. Repoint of SV's switched-off xxx reference to the real record (SVAERA's route).",
+      "approved_value": [
+        2,
+        [
+          "records\\skills\\stealth\\drxpet\\drx_demon_link_attack.dbr"
+        ]
+      ],
+      "captured": "lane link scratch arz (build108 6c2f73e1 + darklings_link_r268), re-confirmed by the build109 integ det-2x A7 gate, af295fe lineage",
+      "basis": "WILL"
+    },
+    "petfield::records\\skills\\stealth\\drxpet\\drx_shadowdemon_13.dbr::skillName9": {
+      "approval": "R-268 B, Will 2026-12-16 verbatim: yes turn it on and make it so each demon can cast it a bunch of times like 3-5 times max. Repoint of SV's switched-off xxx reference to the real record (SVAERA's route).",
+      "approved_value": [
+        2,
+        [
+          "records\\skills\\stealth\\drxpet\\drx_demon_link_attack.dbr"
+        ]
+      ],
+      "captured": "lane link scratch arz (build108 6c2f73e1 + darklings_link_r268), re-confirmed by the build109 integ det-2x A7 gate, af295fe lineage",
+      "basis": "WILL"
+    },
+    "petfield::records\\skills\\stealth\\drxpet\\drx_shadowdemon_14.dbr::skillName9": {
+      "approval": "R-268 B, Will 2026-12-16 verbatim: yes turn it on and make it so each demon can cast it a bunch of times like 3-5 times max. Repoint of SV's switched-off xxx reference to the real record (SVAERA's route).",
+      "approved_value": [
+        2,
+        [
+          "records\\skills\\stealth\\drxpet\\drx_demon_link_attack.dbr"
+        ]
+      ],
+      "captured": "lane link scratch arz (build108 6c2f73e1 + darklings_link_r268), re-confirmed by the build109 integ det-2x A7 gate, af295fe lineage",
+      "basis": "WILL"
+    },
+    "petfield::records\\skills\\stealth\\drxpet\\drx_shadowdemon_15.dbr::skillName9": {
+      "approval": "R-268 B, Will 2026-12-16 verbatim: yes turn it on and make it so each demon can cast it a bunch of times like 3-5 times max. Repoint of SV's switched-off xxx reference to the real record (SVAERA's route).",
+      "approved_value": [
+        2,
+        [
+          "records\\skills\\stealth\\drxpet\\drx_demon_link_attack.dbr"
+        ]
+      ],
+      "captured": "lane link scratch arz (build108 6c2f73e1 + darklings_link_r268), re-confirmed by the build109 integ det-2x A7 gate, af295fe lineage",
+      "basis": "WILL"
+    },
+    "petfield::records\\skills\\stealth\\drxpet\\drx_shadowdemon_16.dbr::skillName9": {
+      "approval": "R-268 B, Will 2026-12-16 verbatim: yes turn it on and make it so each demon can cast it a bunch of times like 3-5 times max. Repoint of SV's switched-off xxx reference to the real record (SVAERA's route).",
+      "approved_value": [
+        2,
+        [
+          "records\\skills\\stealth\\drxpet\\drx_demon_link_attack.dbr"
+        ]
+      ],
+      "captured": "lane link scratch arz (build108 6c2f73e1 + darklings_link_r268), re-confirmed by the build109 integ det-2x A7 gate, af295fe lineage",
+      "basis": "WILL"
+    },
+    "petfield::records\\skills\\stealth\\drxpet\\drx_shadowdemon_17.dbr::skillName9": {
+      "approval": "R-268 B, Will 2026-12-16 verbatim: yes turn it on and make it so each demon can cast it a bunch of times like 3-5 times max. Repoint of SV's switched-off xxx reference to the real record (SVAERA's route).",
+      "approved_value": [
+        2,
+        [
+          "records\\skills\\stealth\\drxpet\\drx_demon_link_attack.dbr"
+        ]
+      ],
+      "captured": "lane link scratch arz (build108 6c2f73e1 + darklings_link_r268), re-confirmed by the build109 integ det-2x A7 gate, af295fe lineage",
+      "basis": "WILL"
+    },
+    "petfield::records\\skills\\stealth\\drxpet\\drx_shadowdemon_18.dbr::skillName9": {
+      "approval": "R-268 B, Will 2026-12-16 verbatim: yes turn it on and make it so each demon can cast it a bunch of times like 3-5 times max. Repoint of SV's switched-off xxx reference to the real record (SVAERA's route).",
+      "approved_value": [
+        2,
+        [
+          "records\\skills\\stealth\\drxpet\\drx_demon_link_attack.dbr"
+        ]
+      ],
+      "captured": "lane link scratch arz (build108 6c2f73e1 + darklings_link_r268), re-confirmed by the build109 integ det-2x A7 gate, af295fe lineage",
+      "basis": "WILL"
+    },
+    "petfield::records\\skills\\stealth\\drxpet\\drx_shadowdemon_19.dbr::skillName9": {
+      "approval": "R-268 B, Will 2026-12-16 verbatim: yes turn it on and make it so each demon can cast it a bunch of times like 3-5 times max. Repoint of SV's switched-off xxx reference to the real record (SVAERA's route).",
+      "approved_value": [
+        2,
+        [
+          "records\\skills\\stealth\\drxpet\\drx_demon_link_attack.dbr"
+        ]
+      ],
+      "captured": "lane link scratch arz (build108 6c2f73e1 + darklings_link_r268), re-confirmed by the build109 integ det-2x A7 gate, af295fe lineage",
+      "basis": "WILL"
+    },
+    "petfield::records\\skills\\stealth\\drxpet\\drx_shadowdemon_20.dbr::skillName9": {
+      "approval": "R-268 B, Will 2026-12-16 verbatim: yes turn it on and make it so each demon can cast it a bunch of times like 3-5 times max. Repoint of SV's switched-off xxx reference to the real record (SVAERA's route).",
+      "approved_value": [
+        2,
+        [
+          "records\\skills\\stealth\\drxpet\\drx_demon_link_attack.dbr"
+        ]
+      ],
+      "captured": "lane link scratch arz (build108 6c2f73e1 + darklings_link_r268), re-confirmed by the build109 integ det-2x A7 gate, af295fe lineage",
+      "basis": "WILL"
+    },
+    "petfield::records\\skills\\stealth\\drxpet\\drx_shadowdemon_07.dbr::specialAttackSkillName": {
+      "approval": "R-268 B, Will 2026-12-16 verbatim: yes turn it on and make it so each demon can cast it a bunch of times like 3-5 times max. Repoint of SV's switched-off xxx reference to the real record (SVAERA's route).",
+      "approved_value": [
+        2,
+        [
+          "records\\skills\\stealth\\drxpet\\drx_demon_link_attack.dbr"
+        ]
+      ],
+      "captured": "lane link scratch arz (build108 6c2f73e1 + darklings_link_r268), re-confirmed by the build109 integ det-2x A7 gate, af295fe lineage",
+      "basis": "WILL"
+    },
+    "petfield::records\\skills\\stealth\\drxpet\\drx_shadowdemon_08.dbr::specialAttackSkillName": {
+      "approval": "R-268 B, Will 2026-12-16 verbatim: yes turn it on and make it so each demon can cast it a bunch of times like 3-5 times max. Repoint of SV's switched-off xxx reference to the real record (SVAERA's route).",
+      "approved_value": [
+        2,
+        [
+          "records\\skills\\stealth\\drxpet\\drx_demon_link_attack.dbr"
+        ]
+      ],
+      "captured": "lane link scratch arz (build108 6c2f73e1 + darklings_link_r268), re-confirmed by the build109 integ det-2x A7 gate, af295fe lineage",
+      "basis": "WILL"
+    },
+    "petfield::records\\skills\\stealth\\drxpet\\drx_shadowdemon_09.dbr::specialAttackSkillName": {
+      "approval": "R-268 B, Will 2026-12-16 verbatim: yes turn it on and make it so each demon can cast it a bunch of times like 3-5 times max. Repoint of SV's switched-off xxx reference to the real record (SVAERA's route).",
+      "approved_value": [
+        2,
+        [
+          "records\\skills\\stealth\\drxpet\\drx_demon_link_attack.dbr"
+        ]
+      ],
+      "captured": "lane link scratch arz (build108 6c2f73e1 + darklings_link_r268), re-confirmed by the build109 integ det-2x A7 gate, af295fe lineage",
+      "basis": "WILL"
+    },
+    "petfield::records\\skills\\stealth\\drxpet\\drx_shadowdemon_10.dbr::specialAttackSkillName": {
+      "approval": "R-268 B, Will 2026-12-16 verbatim: yes turn it on and make it so each demon can cast it a bunch of times like 3-5 times max. Repoint of SV's switched-off xxx reference to the real record (SVAERA's route).",
+      "approved_value": [
+        2,
+        [
+          "records\\skills\\stealth\\drxpet\\drx_demon_link_attack.dbr"
+        ]
+      ],
+      "captured": "lane link scratch arz (build108 6c2f73e1 + darklings_link_r268), re-confirmed by the build109 integ det-2x A7 gate, af295fe lineage",
+      "basis": "WILL"
+    },
+    "petfield::records\\skills\\stealth\\drxpet\\drx_shadowdemon_11.dbr::specialAttackSkillName": {
+      "approval": "R-268 B, Will 2026-12-16 verbatim: yes turn it on and make it so each demon can cast it a bunch of times like 3-5 times max. Repoint of SV's switched-off xxx reference to the real record (SVAERA's route).",
+      "approved_value": [
+        2,
+        [
+          "records\\skills\\stealth\\drxpet\\drx_demon_link_attack.dbr"
+        ]
+      ],
+      "captured": "lane link scratch arz (build108 6c2f73e1 + darklings_link_r268), re-confirmed by the build109 integ det-2x A7 gate, af295fe lineage",
+      "basis": "WILL"
+    },
+    "petfield::records\\skills\\stealth\\drxpet\\drx_shadowdemon_12.dbr::specialAttackSkillName": {
+      "approval": "R-268 B, Will 2026-12-16 verbatim: yes turn it on and make it so each demon can cast it a bunch of times like 3-5 times max. Repoint of SV's switched-off xxx reference to the real record (SVAERA's route).",
+      "approved_value": [
+        2,
+        [
+          "records\\skills\\stealth\\drxpet\\drx_demon_link_attack.dbr"
+        ]
+      ],
+      "captured": "lane link scratch arz (build108 6c2f73e1 + darklings_link_r268), re-confirmed by the build109 integ det-2x A7 gate, af295fe lineage",
+      "basis": "WILL"
+    },
+    "petfield::records\\skills\\stealth\\drxpet\\drx_shadowdemon_13.dbr::specialAttackSkillName": {
+      "approval": "R-268 B, Will 2026-12-16 verbatim: yes turn it on and make it so each demon can cast it a bunch of times like 3-5 times max. Repoint of SV's switched-off xxx reference to the real record (SVAERA's route).",
+      "approved_value": [
+        2,
+        [
+          "records\\skills\\stealth\\drxpet\\drx_demon_link_attack.dbr"
+        ]
+      ],
+      "captured": "lane link scratch arz (build108 6c2f73e1 + darklings_link_r268), re-confirmed by the build109 integ det-2x A7 gate, af295fe lineage",
+      "basis": "WILL"
+    },
+    "petfield::records\\skills\\stealth\\drxpet\\drx_shadowdemon_14.dbr::specialAttackSkillName": {
+      "approval": "R-268 B, Will 2026-12-16 verbatim: yes turn it on and make it so each demon can cast it a bunch of times like 3-5 times max. Repoint of SV's switched-off xxx reference to the real record (SVAERA's route).",
+      "approved_value": [
+        2,
+        [
+          "records\\skills\\stealth\\drxpet\\drx_demon_link_attack.dbr"
+        ]
+      ],
+      "captured": "lane link scratch arz (build108 6c2f73e1 + darklings_link_r268), re-confirmed by the build109 integ det-2x A7 gate, af295fe lineage",
+      "basis": "WILL"
+    },
+    "petfield::records\\skills\\stealth\\drxpet\\drx_shadowdemon_15.dbr::specialAttackSkillName": {
+      "approval": "R-268 B, Will 2026-12-16 verbatim: yes turn it on and make it so each demon can cast it a bunch of times like 3-5 times max. Repoint of SV's switched-off xxx reference to the real record (SVAERA's route).",
+      "approved_value": [
+        2,
+        [
+          "records\\skills\\stealth\\drxpet\\drx_demon_link_attack.dbr"
+        ]
+      ],
+      "captured": "lane link scratch arz (build108 6c2f73e1 + darklings_link_r268), re-confirmed by the build109 integ det-2x A7 gate, af295fe lineage",
+      "basis": "WILL"
+    },
+    "petfield::records\\skills\\stealth\\drxpet\\drx_shadowdemon_16.dbr::specialAttackSkillName": {
+      "approval": "R-268 B, Will 2026-12-16 verbatim: yes turn it on and make it so each demon can cast it a bunch of times like 3-5 times max. Repoint of SV's switched-off xxx reference to the real record (SVAERA's route).",
+      "approved_value": [
+        2,
+        [
+          "records\\skills\\stealth\\drxpet\\drx_demon_link_attack.dbr"
+        ]
+      ],
+      "captured": "lane link scratch arz (build108 6c2f73e1 + darklings_link_r268), re-confirmed by the build109 integ det-2x A7 gate, af295fe lineage",
+      "basis": "WILL"
+    },
+    "petfield::records\\skills\\stealth\\drxpet\\drx_shadowdemon_17.dbr::specialAttackSkillName": {
+      "approval": "R-268 B, Will 2026-12-16 verbatim: yes turn it on and make it so each demon can cast it a bunch of times like 3-5 times max. Repoint of SV's switched-off xxx reference to the real record (SVAERA's route).",
+      "approved_value": [
+        2,
+        [
+          "records\\skills\\stealth\\drxpet\\drx_demon_link_attack.dbr"
+        ]
+      ],
+      "captured": "lane link scratch arz (build108 6c2f73e1 + darklings_link_r268), re-confirmed by the build109 integ det-2x A7 gate, af295fe lineage",
+      "basis": "WILL"
+    },
+    "petfield::records\\skills\\stealth\\drxpet\\drx_shadowdemon_18.dbr::specialAttackSkillName": {
+      "approval": "R-268 B, Will 2026-12-16 verbatim: yes turn it on and make it so each demon can cast it a bunch of times like 3-5 times max. Repoint of SV's switched-off xxx reference to the real record (SVAERA's route).",
+      "approved_value": [
+        2,
+        [
+          "records\\skills\\stealth\\drxpet\\drx_demon_link_attack.dbr"
+        ]
+      ],
+      "captured": "lane link scratch arz (build108 6c2f73e1 + darklings_link_r268), re-confirmed by the build109 integ det-2x A7 gate, af295fe lineage",
+      "basis": "WILL"
+    },
+    "petfield::records\\skills\\stealth\\drxpet\\drx_shadowdemon_19.dbr::specialAttackSkillName": {
+      "approval": "R-268 B, Will 2026-12-16 verbatim: yes turn it on and make it so each demon can cast it a bunch of times like 3-5 times max. Repoint of SV's switched-off xxx reference to the real record (SVAERA's route).",
+      "approved_value": [
+        2,
+        [
+          "records\\skills\\stealth\\drxpet\\drx_demon_link_attack.dbr"
+        ]
+      ],
+      "captured": "lane link scratch arz (build108 6c2f73e1 + darklings_link_r268), re-confirmed by the build109 integ det-2x A7 gate, af295fe lineage",
+      "basis": "WILL"
+    },
+    "petfield::records\\skills\\stealth\\drxpet\\drx_shadowdemon_20.dbr::specialAttackRange": {
+      "approval": "R-268 B, Will 2026-12-17, his pick \"Any range (Recommended)\": at skill level 20 the link attack may fire at any distance.",
+      "approved_value": [
+        2,
+        [
+          "AnyRange"
+        ]
+      ],
+      "captured": "lane link amend scratch arz (build108 6c2f73e1 + darklings_link_r268 as amended 2026-12-17), re-confirmed by the build109 integ det-2x A7 gate, af295fe lineage",
+      "basis": "WILL"
+    },
+    "field::records\\skills\\hunting\\drxhuntingmastery.dbr::characterDexterity": {
+      "approval": "R-268 C, Will 2026-12-16, his pick \"Extend at same rate\": mastery levels 41 to 72 add attributes, life and mana at the level 1 to 40 rate (rule P, ND-C1)",
+      "approved_value": [
+        1,
+        [
+          "2.0",
+          "5.0",
+          "7.0",
+          "10.0",
+          "12.0",
+          "15.0",
+          "17.0",
+          "20.0",
+          "22.0",
+          "25.0",
+          "27.0",
+          "30.0",
+          "32.0",
+          "35.0",
+          "37.0",
+          "40.0",
+          "42.0",
+          "45.0",
+          "47.0",
+          "50.0",
+          "52.0",
+          "55.0",
+          "57.0",
+          "60.0",
+          "62.0",
+          "65.0",
+          "67.0",
+          "70.0",
+          "72.0",
+          "75.0",
+          "77.0",
+          "80.0",
+          "83.0",
+          "85.0",
+          "88.0",
+          "90.0",
+          "93.0",
+          "95.0",
+          "98.0",
+          "100.0",
+          "102.0",
+          "105.0",
+          "107.0",
+          "110.0",
+          "112.0",
+          "115.0",
+          "117.0",
+          "120.0",
+          "122.0",
+          "125.0",
+          "127.0",
+          "130.0",
+          "132.0",
+          "135.0",
+          "137.0",
+          "140.0",
+          "142.0",
+          "145.0",
+          "147.0",
+          "150.0",
+          "152.0",
+          "155.0",
+          "157.0",
+          "160.0",
+          "162.0",
+          "165.0",
+          "167.0",
+          "170.0",
+          "172.0",
+          "175.0",
+          "177.0",
+          "180.0"
+        ]
+      ],
+      "basis": "NAMED_DEFAULT R-268 3, pending Will's test",
+      "captured": "lane growth scratch arz (build108 6c2f73e1 + mastery_growth_r268), re-confirmed by the build109 integ det-2x A7 gate, af295fe lineage"
+    },
+    "field::records\\skills\\hunting\\drxhuntingmastery.dbr::characterLife": {
+      "approval": "R-268 C, Will 2026-12-16, his pick \"Extend at same rate\": mastery levels 41 to 72 add attributes, life and mana at the level 1 to 40 rate (rule P, ND-C1)",
+      "approved_value": [
+        1,
+        [
+          "32.5",
+          "65.0",
+          "97.5",
+          "130.0",
+          "162.5",
+          "195.0",
+          "227.5",
+          "260.0",
+          "292.5",
+          "325.0",
+          "357.5",
+          "390.0",
+          "422.5",
+          "455.0",
+          "487.5",
+          "520.0",
+          "552.5",
+          "585.0",
+          "617.5",
+          "650.0",
+          "682.5",
+          "715.0",
+          "747.5",
+          "780.0",
+          "812.5",
+          "845.0",
+          "877.5",
+          "910.0",
+          "942.5",
+          "975.0",
+          "1007.5",
+          "1040.0",
+          "1072.5",
+          "1105.0",
+          "1137.5",
+          "1170.0",
+          "1202.5",
+          "1235.0",
+          "1267.5",
+          "1300.0",
+          "1332.5",
+          "1365.0",
+          "1397.5",
+          "1430.0",
+          "1462.5",
+          "1495.0",
+          "1527.5",
+          "1560.0",
+          "1592.5",
+          "1625.0",
+          "1657.5",
+          "1690.0",
+          "1722.5",
+          "1755.0",
+          "1787.5",
+          "1820.0",
+          "1852.5",
+          "1885.0",
+          "1917.5",
+          "1950.0",
+          "1982.5",
+          "2015.0",
+          "2047.5",
+          "2080.0",
+          "2112.5",
+          "2145.0",
+          "2177.5",
+          "2210.0",
+          "2242.5",
+          "2275.0",
+          "2307.5",
+          "2340.0"
+        ]
+      ],
+      "basis": "WILL",
+      "captured": "lane growth scratch arz (build108 6c2f73e1 + mastery_growth_r268), re-confirmed by the build109 integ det-2x A7 gate, af295fe lineage"
+    },
+    "field::records\\skills\\hunting\\drxhuntingmastery.dbr::characterStrength": {
+      "approval": "R-268 C, Will 2026-12-16, his pick \"Extend at same rate\": mastery levels 41 to 72 add attributes, life and mana at the level 1 to 40 rate (rule P, ND-C1)",
+      "approved_value": [
+        1,
+        [
+          "2.0",
+          "3.0",
+          "5.0",
+          "7.0",
+          "9.0",
+          "10.0",
+          "12.0",
+          "14.0",
+          "16.0",
+          "17.0",
+          "19.0",
+          "21.0",
+          "23.0",
+          "24.0",
+          "26.0",
+          "28.0",
+          "30.0",
+          "31.0",
+          "33.0",
+          "35.0",
+          "37.0",
+          "38.0",
+          "40.0",
+          "42.0",
+          "44.0",
+          "45.0",
+          "47.0",
+          "49.0",
+          "51.0",
+          "52.0",
+          "54.0",
+          "56.0",
+          "58.0",
+          "60.0",
+          "61.0",
+          "63.0",
+          "65.0",
+          "67.0",
+          "68.0",
+          "70.0",
+          "72.0",
+          "73.0",
+          "75.0",
+          "77.0",
+          "79.0",
+          "80.0",
+          "82.0",
+          "84.0",
+          "86.0",
+          "87.0",
+          "89.0",
+          "91.0",
+          "93.0",
+          "94.0",
+          "96.0",
+          "98.0",
+          "100.0",
+          "101.0",
+          "103.0",
+          "105.0",
+          "107.0",
+          "108.0",
+          "110.0",
+          "112.0",
+          "114.0",
+          "115.0",
+          "117.0",
+          "119.0",
+          "121.0",
+          "122.0",
+          "124.0",
+          "126.0"
+        ]
+      ],
+      "basis": "NAMED_DEFAULT R-268 3, pending Will's test",
+      "captured": "lane growth scratch arz (build108 6c2f73e1 + mastery_growth_r268), re-confirmed by the build109 integ det-2x A7 gate, af295fe lineage"
+    },
+    "field::records\\skills\\stealth\\drxstealthmastery.dbr::characterDexterity": {
+      "approval": "R-268 C, Will 2026-12-16, his pick \"Extend at same rate\": mastery levels 41 to 72 add attributes, life and mana at the level 1 to 40 rate (rule P, ND-C1)",
+      "approved_value": [
+        1,
+        [
+          "2.0",
+          "5.0",
+          "7.0",
+          "10.0",
+          "12.0",
+          "15.0",
+          "17.0",
+          "20.0",
+          "22.0",
+          "25.0",
+          "27.0",
+          "30.0",
+          "32.0",
+          "35.0",
+          "37.0",
+          "40.0",
+          "42.0",
+          "45.0",
+          "47.0",
+          "50.0",
+          "52.0",
+          "55.0",
+          "57.0",
+          "60.0",
+          "62.0",
+          "65.0",
+          "67.0",
+          "70.0",
+          "72.0",
+          "75.0",
+          "77.0",
+          "80.0",
+          "83.0",
+          "85.0",
+          "88.0",
+          "90.0",
+          "93.0",
+          "95.0",
+          "98.0",
+          "100.0",
+          "102.0",
+          "105.0",
+          "107.0",
+          "110.0",
+          "112.0",
+          "115.0",
+          "117.0",
+          "120.0",
+          "122.0",
+          "125.0",
+          "127.0",
+          "130.0",
+          "132.0",
+          "135.0",
+          "137.0",
+          "140.0",
+          "142.0",
+          "145.0",
+          "147.0",
+          "150.0",
+          "152.0",
+          "155.0",
+          "157.0",
+          "160.0",
+          "162.0",
+          "165.0",
+          "167.0",
+          "170.0",
+          "172.0",
+          "175.0",
+          "177.0",
+          "180.0"
+        ]
+      ],
+      "basis": "NAMED_DEFAULT R-268 3, pending Will's test",
+      "captured": "lane growth scratch arz (build108 6c2f73e1 + mastery_growth_r268), re-confirmed by the build109 integ det-2x A7 gate, af295fe lineage"
+    },
+    "field::records\\skills\\stealth\\drxstealthmastery.dbr::characterIntelligence": {
+      "approval": "R-268 C, Will 2026-12-16, his pick \"Extend at same rate\": mastery levels 41 to 72 add attributes, life and mana at the level 1 to 40 rate (rule P, ND-C1)",
+      "approved_value": [
+        1,
+        [
+          "1.2",
+          "2.4",
+          "3.6",
+          "5.8",
+          "7.0",
+          "8.2",
+          "10.4",
+          "11.6",
+          "12.8",
+          "15.0",
+          "16.200001",
+          "17.4",
+          "19.6",
+          "20.799999",
+          "22.0",
+          "24.200001",
+          "25.4",
+          "26.6",
+          "27.799999",
+          "30.0",
+          "31.200001",
+          "32.400002",
+          "34.599998",
+          "35.799999",
+          "37.0",
+          "39.200001",
+          "40.400002",
+          "41.599998",
+          "43.799999",
+          "45.0",
+          "46.200001",
+          "48.400002",
+          "49.599998",
+          "50.799999",
+          "52.0",
+          "54.200001",
+          "55.400002",
+          "56.599998",
+          "58.799999",
+          "60.0",
+          "61.200001",
+          "62.400002",
+          "63.599998",
+          "65.800003",
+          "67.0",
+          "68.199997",
+          "70.400002",
+          "71.599998",
+          "72.800003",
+          "75.0",
+          "76.199997",
+          "77.400002",
+          "79.599998",
+          "80.800003",
+          "82.0",
+          "84.199997",
+          "85.400002",
+          "86.599998",
+          "87.800003",
+          "90.0",
+          "91.199997",
+          "92.400002",
+          "94.599998",
+          "95.800003",
+          "97.0",
+          "99.199997",
+          "100.400002",
+          "101.599998",
+          "103.800003",
+          "105.0",
+          "106.199997",
+          "108.400002"
+        ]
+      ],
+      "basis": "NAMED_DEFAULT R-268 3, pending Will's test",
+      "captured": "lane growth scratch arz (build108 6c2f73e1 + mastery_growth_r268), re-confirmed by the build109 integ det-2x A7 gate, af295fe lineage"
+    },
+    "field::records\\skills\\stealth\\drxstealthmastery.dbr::characterLife": {
+      "approval": "R-268 C, Will 2026-12-16, his pick \"Extend at same rate\": mastery levels 41 to 72 add attributes, life and mana at the level 1 to 40 rate (rule P, ND-C1)",
+      "approved_value": [
+        1,
+        [
+          "30.0",
+          "60.0",
+          "90.0",
+          "120.0",
+          "150.0",
+          "180.0",
+          "210.0",
+          "240.0",
+          "270.0",
+          "300.0",
+          "330.0",
+          "360.0",
+          "390.0",
+          "420.0",
+          "450.0",
+          "480.0",
+          "510.0",
+          "540.0",
+          "570.0",
+          "600.0",
+          "630.0",
+          "660.0",
+          "690.0",
+          "720.0",
+          "750.0",
+          "780.0",
+          "810.0",
+          "840.0",
+          "870.0",
+          "900.0",
+          "930.0",
+          "960.0",
+          "990.0",
+          "1020.0",
+          "1050.0",
+          "1080.0",
+          "1110.0",
+          "1140.0",
+          "1170.0",
+          "1200.0",
+          "1230.0",
+          "1260.0",
+          "1290.0",
+          "1320.0",
+          "1350.0",
+          "1380.0",
+          "1410.0",
+          "1440.0",
+          "1470.0",
+          "1500.0",
+          "1530.0",
+          "1560.0",
+          "1590.0",
+          "1620.0",
+          "1650.0",
+          "1680.0",
+          "1710.0",
+          "1740.0",
+          "1770.0",
+          "1800.0",
+          "1830.0",
+          "1860.0",
+          "1890.0",
+          "1920.0",
+          "1950.0",
+          "1980.0",
+          "2010.0",
+          "2040.0",
+          "2070.0",
+          "2100.0",
+          "2130.0",
+          "2160.0"
+        ]
+      ],
+      "basis": "WILL",
+      "captured": "lane growth scratch arz (build108 6c2f73e1 + mastery_growth_r268), re-confirmed by the build109 integ det-2x A7 gate, af295fe lineage"
+    },
+    "field::records\\skills\\stealth\\drxstealthmastery.dbr::characterMana": {
+      "approval": "R-268 C, Will 2026-12-16, his pick \"Extend at same rate\": mastery levels 41 to 72 add attributes, life and mana at the level 1 to 40 rate (rule P, ND-C1)",
+      "approved_value": [
+        1,
+        [
+          "10.0",
+          "20.0",
+          "30.0",
+          "40.0",
+          "50.0",
+          "60.0",
+          "70.0",
+          "80.0",
+          "90.0",
+          "100.0",
+          "110.0",
+          "120.0",
+          "130.0",
+          "140.0",
+          "150.0",
+          "160.0",
+          "170.0",
+          "180.0",
+          "190.0",
+          "200.0",
+          "210.0",
+          "220.0",
+          "230.0",
+          "240.0",
+          "250.0",
+          "260.0",
+          "270.0",
+          "280.0",
+          "290.0",
+          "300.0",
+          "310.0",
+          "320.0",
+          "330.0",
+          "340.0",
+          "350.0",
+          "360.0",
+          "370.0",
+          "380.0",
+          "390.0",
+          "400.0",
+          "410.0",
+          "420.0",
+          "430.0",
+          "440.0",
+          "450.0",
+          "460.0",
+          "470.0",
+          "480.0",
+          "490.0",
+          "500.0",
+          "510.0",
+          "520.0",
+          "530.0",
+          "540.0",
+          "550.0",
+          "560.0",
+          "570.0",
+          "580.0",
+          "590.0",
+          "600.0",
+          "610.0",
+          "620.0",
+          "630.0",
+          "640.0",
+          "650.0",
+          "660.0",
+          "670.0",
+          "680.0",
+          "690.0",
+          "700.0",
+          "710.0",
+          "720.0"
+        ]
+      ],
+      "basis": "WILL",
+      "captured": "lane growth scratch arz (build108 6c2f73e1 + mastery_growth_r268), re-confirmed by the build109 integ det-2x A7 gate, af295fe lineage"
+    },
+    "field::records\\skills\\stealth\\drxstealthmastery.dbr::characterStrength": {
+      "approval": "R-268 C, Will 2026-12-16, his pick \"Extend at same rate\": mastery levels 41 to 72 add attributes, life and mana at the level 1 to 40 rate (rule P, ND-C1)",
+      "approved_value": [
+        1,
+        [
+          "1.8",
+          "2.6",
+          "4.4",
+          "6.2",
+          "8.0",
+          "8.8",
+          "10.6",
+          "12.4",
+          "14.2",
+          "15.0",
+          "16.799999",
+          "18.6",
+          "20.4",
+          "21.200001",
+          "23.0",
+          "24.799999",
+          "26.6",
+          "27.4",
+          "29.200001",
+          "31.0",
+          "32.799999",
+          "33.599998",
+          "35.400002",
+          "37.200001",
+          "39.0",
+          "39.799999",
+          "41.599998",
+          "43.400002",
+          "45.200001",
+          "46.0",
+          "47.799999",
+          "49.599998",
+          "51.400002",
+          "53.200001",
+          "54.0",
+          "55.799999",
+          "57.599998",
+          "59.400002",
+          "60.200001",
+          "62.0",
+          "63.799999",
+          "64.599998",
+          "66.400002",
+          "68.199997",
+          "70.0",
+          "70.800003",
+          "72.599998",
+          "74.400002",
+          "76.199997",
+          "77.0",
+          "78.800003",
+          "80.599998",
+          "82.400002",
+          "83.199997",
+          "85.0",
+          "86.800003",
+          "88.599998",
+          "89.400002",
+          "91.199997",
+          "93.0",
+          "94.800003",
+          "95.599998",
+          "97.400002",
+          "99.199997",
+          "101.0",
+          "101.800003",
+          "103.599998",
+          "105.400002",
+          "107.199997",
+          "108.0",
+          "109.800003",
+          "111.599998"
+        ]
+      ],
+      "basis": "NAMED_DEFAULT R-268 3, pending Will's test",
+      "captured": "lane growth scratch arz (build108 6c2f73e1 + mastery_growth_r268), re-confirmed by the build109 integ det-2x A7 gate, af295fe lineage"
     }
   },
   "pet_records": {
