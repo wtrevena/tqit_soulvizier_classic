@@ -5359,7 +5359,7 @@ def main():
     if _r268 != 0:
         raise SystemExit(
             "R-268 gates FAILED on the written .arz; this build does not ship "
-            "(tools/gate_r268.py: recharge, growth, Darklings link)")
+            "(tools/gate_r268.py: recharge, growth, Darklings link, speed fields)")
 
     # ── A7 golden freeze guard (fail-loud): the owner's hand-tuned Occult (UI
     # slot 5) + Hunting (UI slot 6) state must match tools/occult_hunting_golden
