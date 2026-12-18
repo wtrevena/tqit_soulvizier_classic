@@ -323,13 +323,15 @@ powershell -ExecutionPolicy Bypass -File scripts/upload_workshop.ps1 -SteamUser 
   arm D (R-269 message 9: no record in two player trees, written independently of binding B5;
   the Spirit tree names none of the five Dream skills; no Spirit pane lists a button for them
   and the Spirit buttons skill25..29 do not exist), arm N (R-270 NAT-1: `aura_radius.verify()`,
-  the registry's own check, with the TQAE base arz), arm W (R-270 STORM-1: the Storm Wisp
+  the registry's own check, with the TQAE base arz, plus N2: every `records\skills\svc_player_auras\`
+  copy is a field-for-field twin of its original apart from its radius or buffSkillName, which
+  keeps the three C-RES-DBR-1 whitelist entries of the copies honest), arm W (R-270 STORM-1: the Storm Wisp
   passive is Skill_Passive, carries only the `WISP_KEEP` allowlist, five resists [35.0],
   isPetDisplayable 0 and every other numeric zero, wired at level 1 on all 20 tiers, donor
   unedited). One RESULT line. Not called inside the build (the build runs B5, aura verify and
   the wisp `expect()` lines); it guards the UPLOADED arz: `--control <build109 arz> [<TQAE>]`
   exits 0 only when D, N and W are all RED, so staging the wrong arz cannot pass push gate 6/6.
-  `--negtest <build110 arz> [<TQAE>]`: in memory, baseline GREEN, 8 plants each RED on its own
+  `--negtest <build110 arz> [<TQAE>]`: in memory, baseline GREEN, 9 plants each RED on its own
   arm alone naming the record, GREEN again after the restores.
 - **Map gates (per wave):** verify_merged_bc_navmeshes, entrance_landing_check --check-merged,
   engine_corridor_full, cluster_seam_check, overcoverage_check, gate_doors_hub, portal-openness,
